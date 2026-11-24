@@ -1,7 +1,7 @@
 {
   "name": "praxis",
   "displayName": "Praxis",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Work as your Praxis assume agent from Claude Code: the agent's MCP tools, its letters and memory pushed into the session, and remote control from the Praxis Console (/praxis:agent connect).",
   "author": { "name": "Praxis", "url": "https://deepraxis.com" },
   "homepage": "https://docs.deepraxis.com",
