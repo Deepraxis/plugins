@@ -1,0 +1,12 @@
+{
+  "name": "deepraxis",
+  "owner": { "name": "Praxis", "url": "https://deepraxis.com" },
+  "metadata": { "description": "Plugins that connect AI coding tools to Praxis." },
+  "plugins": [
+    {
+      "name": "praxis",
+      "source": "./praxis",
+      "description": "Work as your Praxis assume agent from Claude Code: the agent's MCP tools, its letters and memory pushed into the session, and remote control from the Praxis Console."
+    }
+  ]
+}
