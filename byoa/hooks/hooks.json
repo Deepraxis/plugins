@@ -1,4 +1,7 @@
 {
+  "modules": [
+    "./letters.ts"
+  ],
   "hooks": {
     "SessionStart": [
       {

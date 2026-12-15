@@ -1,0 +1,27 @@
+{
+  "name": "byoa",
+  "displayName": "Praxis BYOA",
+  "version": "0.2.0",
+  "description": "Work as your Praxis BYOA agent from Claude Code: the agent's MCP tools, its memory, a mod that wakes the session when a letter arrives, and remote control from the Praxis Console (/byoa:agent connect).",
+  "author": {
+    "name": "Praxis",
+    "url": "https://deepraxis.com"
+  },
+  "homepage": "https://docs.deepraxis.com",
+  "repository": "https://github.com/Deepraxis/plugins",
+  "license": "Apache-2.0",
+  "userConfig": {
+    "agent": {
+      "type": "string",
+      "title": "BYOA agent",
+      "description": "The BYOA agent this Claude Code works as: its 8-character id, shown under BYOA → 接入 in the Praxis Console.",
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "praxis": {
+      "type": "http",
+      "url": "https://api.deepraxis.com/agent/v1/agents/${user_config.agent}/mcp"
+    }
+  }
+}
