@@ -1,6 +1,6 @@
 {
   "modules": [
-    "./letters.ts"
+    "./register.ts"
   ],
   "hooks": {
     "SessionStart": [

@@ -1,14 +1,30 @@
 {
   "mcpServers": {
     "praxis": {
-      "command": "npx",
-      "args": ["-y", "@deepraxis/agent-cli@0.1.0", "mcp"],
-      "startup_timeout_sec": 120,
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec node \"$(ls -td \"${CODEX_HOME:-$HOME/.codex}\"/plugins/cache/*/praxis-agent/*/cli/praxis-agent.js | head -1)\" mcp"
+      ],
+      "startup_timeout_sec": 30,
+      "tool_timeout_sec": 300,
       "tools": {
-        "praxis_assume_inbox": { "approval_mode": "approve" },
-        "praxis_assume_memory": { "approval_mode": "approve" },
-        "praxis_assume_recall": { "approval_mode": "approve" }
-      }
+        "praxis_login": {
+          "approval_mode": "approve"
+        },
+        "praxis_assume_inbox": {
+          "approval_mode": "approve"
+        },
+        "praxis_assume_memory": {
+          "approval_mode": "approve"
+        },
+        "praxis_assume_recall": {
+          "approval_mode": "approve"
+        }
+      },
+      "env_vars": [
+        "CODEX_HOME"
+      ]
     }
   }
 }

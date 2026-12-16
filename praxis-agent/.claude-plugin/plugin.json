@@ -1,8 +1,8 @@
 {
-  "name": "agent",
+  "name": "praxis-agent",
   "displayName": "Praxis Agent",
-  "version": "0.3.0",
-  "description": "Work as your Praxis agent from Claude Code: the agent's MCP tools, its memory, a mod that wakes the session when a letter arrives, and its own login (/agent:login).",
+  "version": "0.5.0",
+  "description": "Work as your Praxis agent from Claude Code: the agent's MCP tools, its memory, a mod that wakes the session when a letter arrives, and its own login (/praxis-agent:login).",
   "author": {
     "name": "Praxis",
     "url": "https://deepraxis.com"
