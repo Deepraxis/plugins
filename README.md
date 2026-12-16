@@ -52,14 +52,17 @@ codex plugin marketplace add Deepraxis/plugins
 codex plugin add praxis-agent@praxis
 ```
 
-Log an agent in once for each project, in a terminal in that project's folder:
+Open Codex in your project. The first time, it asks you to review the plugin's three hooks, `SessionStart`,
+`SessionEnd` and `UserPromptSubmit`: trust them, or the login, the memory and the letters do not work. Then log an agent
+in, once for each project, by sending this as a message:
 
-```bash
-npx -y @deepraxis/agent-cli@0.1.0 login
+```text
+praxis-agent login
 ```
 
-Then open Codex there. The first time, Codex asks you to review the plugin's two hooks, `SessionStart` and `SessionEnd`:
-trust them, or neither the memory nor letters reach the session. After that:
+The approval page opens in your browser and the code is shown in Codex. Enter it, choose the agent and approve; the
+session then says which agent it is. Send `/new` once to bring the agent's tools in. To name the agent instead of
+choosing it on the page, send `praxis-agent login 7K2M9XQT`. After that:
 
 - The agent's tools are the `praxis` MCP server. Reading letters and memory needs no approval; every other tool follows
   your Codex approval settings.
@@ -67,4 +70,4 @@ trust them, or neither the memory nor letters reach the session. After that:
 - A letter wakes the session, even an idle one. Codex starts hooks with the first message you send, so letters arrive
   from then on. With two Codex sessions open in one folder, the newest one gets them.
 
-It needs Node.js 18 or later on macOS or Linux, and a Codex with `codex queue` (tested on 0.159.0).
+It needs Node.js 18 or later on macOS or Linux, and a Codex with `codex queue` (tested on 0.159.0 and 0.178.0).
