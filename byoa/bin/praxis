@@ -1,5 +1,0 @@
-#!/bin/sh
-# The Praxis CLI this plugin depends on (package.json), installed with the plugin. The plugin holds no behaviour of
-# its own: every command, hook and server it declares runs this CLI (ADR-180 §3).
-here="$(cd "$(dirname "$0")/.." && pwd)"
-exec node "$here/node_modules/@deepraxis/cli/dist/praxis.js" "$@"

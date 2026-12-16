@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PRAXIS_ASSUME_AGENT=\"$CLAUDE_PLUGIN_OPTION_AGENT\" \"${CLAUDE_PLUGIN_ROOT}/bin/praxis\" agent memory --hook SessionStart",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/praxis-agent\" memory --hook SessionStart",
             "timeout": 40
           }
         ]

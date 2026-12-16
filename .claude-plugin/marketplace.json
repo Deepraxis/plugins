@@ -4,9 +4,9 @@
   "metadata": { "description": "Plugins that connect AI coding tools to Praxis." },
   "plugins": [
     {
-      "name": "byoa",
-      "source": "./byoa",
-      "description": "Work as your Praxis BYOA agent from Claude Code: the agent's MCP tools, its memory, letters that wake the session, and remote control from the Praxis Console."
+      "name": "agent",
+      "source": "./agent",
+      "description": "Work as your Praxis agent from Claude Code: the agent's MCP tools, its memory, letters that wake the session, and its own login."
     }
   ]
 }

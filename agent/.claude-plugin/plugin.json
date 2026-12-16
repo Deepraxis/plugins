@@ -1,0 +1,20 @@
+{
+  "name": "agent",
+  "displayName": "Praxis Agent",
+  "version": "0.3.0",
+  "description": "Work as your Praxis agent from Claude Code: the agent's MCP tools, its memory, a mod that wakes the session when a letter arrives, and its own login (/agent:login).",
+  "author": {
+    "name": "Praxis",
+    "url": "https://deepraxis.com"
+  },
+  "homepage": "https://docs.deepraxis.com",
+  "repository": "https://github.com/Deepraxis/plugins",
+  "license": "Apache-2.0",
+  "mcpServers": {
+    "praxis": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/praxis-agent",
+      "args": ["mcp"]
+    }
+  }
+}

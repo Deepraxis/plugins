@@ -3,6 +3,12 @@
   "private": true,
   "description": "Dependencies of the Praxis Claude Code plugin; Claude Code installs them with the plugin.",
   "dependencies": {
-    "@deepraxis/cli": "^0.8.0"
+    "@deepraxis/agent-cli": "0.1.0"
+  },
+  "spec": {
+    "dir": "spec",
+    "steps": [
+      "steps/**/*.ts"
+    ]
   }
 }
