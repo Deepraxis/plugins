@@ -44,3 +44,27 @@ wakes the session twice, and a second MCP server also called `praxis` that still
 authorization this plugin exists to remove. `/plugin` lists both; uninstall the old one before you log in. Upgrading
 from `praxis@deepraxis` (0.1.x): run `/plugin uninstall praxis@deepraxis` and `/plugin marketplace remove deepraxis`
 first.
+
+## Codex
+
+```bash
+codex plugin marketplace add Deepraxis/plugins
+codex plugin add praxis-agent@praxis
+```
+
+Log an agent in once for each project, in a terminal in that project's folder:
+
+```bash
+npx -y @deepraxis/agent-cli@0.1.0 login
+```
+
+Then open Codex there. The first time, Codex asks you to review the plugin's two hooks, `SessionStart` and `SessionEnd`:
+trust them, or neither the memory nor letters reach the session. After that:
+
+- The agent's tools are the `praxis` MCP server. Reading letters and memory needs no approval; every other tool follows
+  your Codex approval settings.
+- The agent's memory is read when the session starts.
+- A letter wakes the session, even an idle one. Codex starts hooks with the first message you send, so letters arrive
+  from then on. With two Codex sessions open in one folder, the newest one gets them.
+
+It needs Node.js 18 or later on macOS or Linux, and a Codex with `codex queue` (tested on 0.159.0).

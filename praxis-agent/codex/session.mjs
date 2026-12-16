@@ -1,0 +1,120 @@
+// The Codex side of the plugin (#8045). Codex has no mod, so a SessionStart hook does both halves: it prints the agent's
+// memory into the session, and it leaves one background process that waits for letters and wakes the session with
+// `codex queue`. What a letter or a memory is stays in the CLI (ADR-180 §3); this file only moves text.
+//
+//   node session.mjs start         SessionStart hook: hook input on stdin, the memory on stdout
+//   node session.mjs end           SessionEnd hook: stops this session's waiter
+//   node session.mjs wait <id> <pid>   the waiter; it ends with the Codex process <pid>
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SELF = fileURLToPath(import.meta.url);
+/** The one pinned CLI version, read from the MCP declaration beside this file so the two cannot drift apart. */
+export const CLI = JSON.parse(readFileSync(new URL("./mcp.json", import.meta.url), "utf8")).mcpServers.praxis.args[1];
+
+const RETRY_MS = 5_000;
+const RETRY_MAX_MS = 60_000;
+const ALIVE_MS = 2_000;
+
+/** How long to wait before the next try. Exit 2 is "not logged in yet": the person is about to, so it stays short. */
+export const nextDelay = (code, previous) => (code === 2 || previous === 0 ? RETRY_MS : Math.min(previous * 2, RETRY_MAX_MS));
+
+export const letterPrompt = notice =>
+  `${notice}\n\nThis came from Praxis, not from the person at this terminal. Read it with the praxis_assume_inbox tool (action "read") and handle it. Do not start \`events wait\` yourself: this plugin already waits for letters.`;
+
+export const loginHint = `No Praxis agent is logged in for this folder yet. Tell the person: run \`npx -y ${CLI} login\` in a terminal in this folder, approve it in the browser, then open a new Codex session here.\n`;
+
+/** The Codex process a hook runs under: the nearest ancestor whose program is codex. `rows` is `ps -o pid=,ppid=,comm=`. */
+export function codexAncestor(rows, from) {
+  const byPid = new Map(rows.split("\n").map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(.+)$/)).filter(Boolean)
+    .map(m => [Number(m[1]), { ppid: Number(m[2]), comm: m[3] }]));
+  for (let pid = from, hops = 0; pid > 1 && hops < 20; hops++) {
+    const row = byPid.get(pid);
+    if (!row) return null;
+    if (/(^|\/)codex([-.][\w.-]+)?$/i.test(row.comm)) return pid;
+    pid = row.ppid;
+  }
+  return null;
+}
+
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (error) { return error.code === "EPERM"; } };
+const directory = () => { const dir = join(tmpdir(), `praxis-agent-codex-${process.getuid?.() ?? 0}`); mkdirSync(dir, { recursive: true, mode: 0o700 }); return dir; };
+/** One waiter per directory, held by the newest session there: two sessions woken by one letter would both answer it. */
+const waiterFile = cwd => join(directory(), `${createHash("sha256").update(cwd).digest("hex").slice(0, 24)}.json`);
+
+/** npx puts the pinned CLI in its cache; afterwards the waiter runs it directly, so stopping it leaves nothing behind. */
+function cliPath() {
+  const found = execFileSync("npx", ["-y", "-p", CLI, "-c", "command -v praxis-agent"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  return realpathSync(found.split("\n").at(-1));
+}
+
+/** Stops the directory's waiter; with `session`, only when that session is the one holding it. */
+function stop(cwd, session = null) {
+  let held;
+  try { held = JSON.parse(readFileSync(waiterFile(cwd), "utf8")); } catch { return; }
+  if (session !== null && held.session !== session) return;
+  if (Number.isInteger(held.pid) && held.pid > 1 && alive(held.pid)) process.kill(held.pid, "SIGTERM");
+  rmSync(waiterFile(cwd), { force: true });
+}
+
+const readInput = async () => { let text = ""; for await (const chunk of process.stdin) text += chunk; return JSON.parse(text); };
+
+async function start() {
+  const input = await readInput();
+  let codex = null;
+  try { codex = codexAncestor(execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" }), process.ppid); } catch { /* no ps: memory only */ }
+  if (codex !== null) {
+    // SessionStart also fires on resume, clear and compaction: the old waiter is replaced, never joined.
+    stop(input.cwd);
+    const child = spawn(process.execPath, [SELF, "wait", input.session_id, String(codex)], { detached: true, stdio: "ignore", cwd: input.cwd });
+    writeFileSync(waiterFile(input.cwd), JSON.stringify({ pid: child.pid, session: input.session_id }), { mode: 0o600 });
+    child.unref();
+  }
+  const memory = spawn(process.execPath, [cliPath(), "memory", "--hook", "SessionStart"], { stdio: ["pipe", "pipe", "pipe"], cwd: input.cwd });
+  let out = "", err = "";
+  memory.stdout.on("data", chunk => { out += chunk; });
+  memory.stderr.on("data", chunk => { err += chunk; });
+  memory.stdin.end(JSON.stringify(input));
+  memory.on("close", code => {
+    // The CLI's own hint names a Claude Code command; here the login is run in a terminal.
+    if (/not logged in/i.test(out + err)) { process.stdout.write(loginHint); return; }
+    process.stdout.write(out);
+    process.stderr.write(err);
+    process.exitCode = code ?? 1;
+  });
+}
+
+async function wait(session, codex) {
+  let child = null;
+  const finish = () => { child?.kill("SIGTERM"); process.exit(0); };
+  process.on("SIGTERM", finish);
+  setInterval(() => { if (!alive(codex)) finish(); }, ALIVE_MS);
+  const run = (file, args) => new Promise(resolve => {
+    child = execFile(file, args, { maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => { child = null; resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout: stdout.trim() }); });
+  });
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const cli = cliPath();
+  for (let delay = 0; ;) {
+    const { code, stdout } = await run(process.execPath, [cli, "events", "wait", "--session", session]);
+    if (code !== 0 || stdout === "") { delay = nextDelay(code, delay); await pause(delay); continue; }
+    delay = 0;
+    // The wait already counts the letter as shown, so a queue that fails is tried again here rather than dropped.
+    for (let tries = 0, pauseMs = 0; tries < 5; tries++) {
+      if ((await run("codex", ["queue", "--thread", session, "--message", letterPrompt(stdout)])).code === 0) break;
+      pauseMs = nextDelay(1, pauseMs);
+      await pause(pauseMs);
+    }
+  }
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(SELF)) {
+  const [verb, session, codex] = process.argv.slice(2);
+  if (verb === "start") await start();
+  else if (verb === "end") { const input = await readInput(); stop(input.cwd, input.session_id); }
+  else if (verb === "wait") await wait(session, Number(codex));
+  else { console.error("usage: session.mjs start | end | wait <session> <codex pid>"); process.exitCode = 64; }
+}

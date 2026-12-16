@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "praxis": {
+      "command": "npx",
+      "args": ["-y", "@deepraxis/agent-cli@0.1.0", "mcp"],
+      "startup_timeout_sec": 120,
+      "tools": {
+        "praxis_assume_inbox": { "approval_mode": "approve" },
+        "praxis_assume_memory": { "approval_mode": "approve" },
+        "praxis_assume_recall": { "approval_mode": "approve" }
+      }
+    }
+  }
+}
