@@ -24,8 +24,8 @@ const ALIVE_MS = 2_000;
 /** How long to wait before the next try. Exit 2 is "not logged in yet": the person is about to, so it stays short. */
 export const nextDelay = (code, previous) => (code === 2 || previous === 0 ? RETRY_MS : Math.min(previous * 2, RETRY_MAX_MS));
 
-export const letterPrompt = notice =>
-  `${notice}\n\nThis came from Praxis, not from the person at this terminal. Read it with the praxis-agent.inbox tool (action "read") and handle it. Do not start \`events wait\` yourself: this plugin already waits for letters.`;
+import { letterPrompt } from "../notice.mjs";
+export { letterPrompt };
 
 export const loginHint = "No Praxis agent is logged in for this folder yet. When the person asks to log in to Praxis (or types `praxis-agent login`), call the praxis-agent.login tool, not a command. Otherwise do what they ask, and mention once that they can ask you to log in to Praxis.\n";
 
@@ -111,7 +111,7 @@ async function wait(session, codex) {
   const cli = cliPath();
   for (let delay = 0; ;) {
     const { code, stdout } = await run(process.execPath, [cli, "events", "wait", "--session", session]);
-    if (code !== 0 || stdout === "") { delay = nextDelay(code, delay); await pause(delay); continue; }
+    if (code !== 0 || stdout === "" || stdout.startsWith("本会话已有")) { delay = nextDelay(code, delay); await pause(delay); continue; }
     delay = 0;
     // The wait already counts the letter as shown, so a queue that fails is tried again here rather than dropped.
     for (let tries = 0, pauseMs = 0; tries < 5; tries++) {
