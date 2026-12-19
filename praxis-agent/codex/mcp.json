@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "praxis": {
+    "praxis-agent": {
       "command": "sh",
       "args": [
         "-c",
@@ -9,16 +9,16 @@
       "startup_timeout_sec": 30,
       "tool_timeout_sec": 300,
       "tools": {
-        "praxis_login": {
+        "login": {
           "approval_mode": "approve"
         },
-        "praxis_assume_inbox": {
+        "inbox": {
           "approval_mode": "approve"
         },
-        "praxis_assume_memory": {
+        "memory": {
           "approval_mode": "approve"
         },
-        "praxis_assume_recall": {
+        "recall": {
           "approval_mode": "approve"
         }
       },

@@ -1,7 +1,7 @@
 // The Codex side of the plugin (#8045). Codex has no mod, so a SessionStart hook does both halves: it prints the agent's
 // memory into the session, and it leaves one background process that waits for letters and wakes the session with
 // `codex queue`. What a letter or a memory is stays in the CLI (ADR-180 §3); this file only moves text.
-// Logging in is not here either: it is the `praxis_login` tool of the MCP server, which is already running.
+// Logging in is not here either: it is the `praxis-agent.login` tool of the MCP server, which is already running.
 //
 //   node session.mjs start         SessionStart hook: hook input on stdin, the memory on stdout
 //   node session.mjs end           SessionEnd hook: stops this session's waiter
@@ -25,9 +25,9 @@ const ALIVE_MS = 2_000;
 export const nextDelay = (code, previous) => (code === 2 || previous === 0 ? RETRY_MS : Math.min(previous * 2, RETRY_MAX_MS));
 
 export const letterPrompt = notice =>
-  `${notice}\n\nThis came from Praxis, not from the person at this terminal. Read it with the praxis_assume_inbox tool (action "read") and handle it. Do not start \`events wait\` yourself: this plugin already waits for letters.`;
+  `${notice}\n\nThis came from Praxis, not from the person at this terminal. Read it with the praxis-agent.inbox tool (action "read") and handle it. Do not start \`events wait\` yourself: this plugin already waits for letters.`;
 
-export const loginHint = "No Praxis agent is logged in for this folder yet. When the person asks to log in to Praxis (or types `praxis-agent login`), call the praxis_login tool, not a command. Otherwise do what they ask, and mention once that they can ask you to log in to Praxis.\n";
+export const loginHint = "No Praxis agent is logged in for this folder yet. When the person asks to log in to Praxis (or types `praxis-agent login`), call the praxis-agent.login tool, not a command. Otherwise do what they ask, and mention once that they can ask you to log in to Praxis.\n";
 
 /** The Codex process a hook runs under: the nearest ancestor whose program is codex. `rows` is `ps -o pid=,ppid=,comm=`. */
 export function codexAncestor(rows, from) {
