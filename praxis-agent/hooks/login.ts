@@ -5,11 +5,11 @@ import { retryNow } from './letters.ts'
 // `/praxis-agent:login` asks the plugin's own MCP server to log in: it is already running, so the code is one request away,
 // and the same server serves the agent's tools the moment the person approves. The server opens the page (the CLI's
 // `mcp-login.ts`). The model is never in the loop: the command file holds the name and this hook makes the calls.
-const SERVER = 'plugin:praxis-agent:praxis'
-const TOOL = 'praxis_login'
+const SERVER = 'plugin:praxis-agent:praxis-agent'
+const TOOL = 'login'
 /** A command a plugin ships as a file runs under the plugin's name: `login.md` is `/praxis-agent:login`. */
 const COMMAND = 'praxis-agent:login'
-const READ_MEMORY = 'Read your memory with the praxis_assume_memory tool first, and answer in one sentence, in the language of the person.'
+const READ_MEMORY = 'Read your memory with the praxis-agent.memory tool first, and answer in one sentence, in the language of the person.'
 
 export const register: Register = on => {
   on('command.run', { command: COMMAND }, async ($, e) => {

@@ -23,7 +23,7 @@ Then:
    memory. It runs in interactive sessions only, and needs a Claude Code version that runs plugin hook modules
    (tested on 2.1.347).
 
-The tools, and the login itself, are the plugin's own MCP server, **plugin:praxis-agent:praxis**, which runs on your
+The tools, and the login itself, are the plugin's own MCP server, **plugin:praxis-agent:praxis-agent**, which runs on your
 computer with the CLI shipped inside the plugin (`@deepraxis/agent-cli`), never with a `praxis-agent` found on PATH.
 
 Remote control from the Praxis Console is not in this plugin yet: run `praxis agent connect` from a terminal, with the
