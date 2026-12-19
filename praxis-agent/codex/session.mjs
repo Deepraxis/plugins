@@ -101,21 +101,42 @@ async function start() {
   });
 }
 
+export function groupProgress(cwd, env = process.env) {
+  if (env.PRAXIS_AGENT_COALESCE !== undefined) return env.PRAXIS_AGENT_COALESCE === "1";
+  if (!env.HOME) return false;
+  try {
+    const config = JSON.parse(readFileSync(join(env.HOME, ".praxis-agent", "codex.json"), "utf8"));
+    return Array.isArray(config.coalesceDirectories) && config.coalesceDirectories.includes(cwd);
+  } catch { return false; }
+}
+
 async function wait(session, codex) {
   let child = null;
   endWith(codex, () => child?.kill("SIGTERM"));
-  const run = (file, args) => new Promise(resolve => {
-    child = execFile(file, args, { maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => { child = null; resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout: stdout.trim() }); });
+  const run = (file, args, env = process.env) => new Promise(resolve => {
+    child = execFile(file, args, { env, maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => { child = null; resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout: stdout.trim() }); });
   });
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   const cli = cliPath();
+  let ack = "";
   for (let delay = 0; ;) {
-    const { code, stdout } = await run(process.execPath, [cli, "events", "wait", "--session", session]);
+    const mode = groupProgress(process.cwd()) ? "group" : "drain";
+    const { code, stdout } = await run(process.execPath, [cli, "events", "wait", "--session", session], {
+      ...process.env, PRAXIS_AGENT_CODEX_WAIT: mode, PRAXIS_AGENT_CODEX_ACK: ack,
+    });
     if (code !== 0 || stdout === "" || stdout.startsWith("本会话已有")) { delay = nextDelay(code, delay); await pause(delay); continue; }
     delay = 0;
+    // The bundled CLI frames every wake, so a sender cannot inject protocol fields.
+    let wake;
+    try { wake = JSON.parse(stdout); } catch { /* older CLI prints plain text */ }
+    if (wake?.praxisWake === 1 && wake.staged) continue;
+    const message = wake?.praxisWake === 1 ? wake.message : stdout;
     // The wait already counts the letter as shown, so a queue that fails is tried again here rather than dropped.
     for (let tries = 0, pauseMs = 0; tries < 5; tries++) {
-      if ((await run("codex", ["queue", "--thread", session, "--message", letterPrompt(stdout)])).code === 0) break;
+      if ((await run("codex", ["queue", "--thread", session, "--message", letterPrompt(message)])).code === 0) {
+        ack = wake?.praxisWake === 1 ? wake.token ?? "" : "";
+        break;
+      }
       pauseMs = nextDelay(1, pauseMs);
       await pause(pauseMs);
     }
