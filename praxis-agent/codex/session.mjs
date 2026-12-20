@@ -4,7 +4,7 @@
 //
 //   node session.mjs start         SessionStart hook: hook input on stdin, the memory on stdout
 //   node session.mjs end           SessionEnd hook: stops this session's waiter
-//   node session.mjs prompt        UserPromptSubmit hook: `praxis-agent login` starts a login, anything else passes untouched
+//   node session.mjs prompt        UserPromptSubmit hook: `praxis-agent login` starts a login, ordinary input is observed silently
 //   node session.mjs login <id> <pid> <log> [agent]   runs that login and tells the session how it ended
 //   node session.mjs wait <id> <pid>   the waiter; it ends with the Codex process <pid>
 import { delivery, drain } from "./notices.mjs";
@@ -134,8 +134,8 @@ async function preCompact() {
     env:{...process.env, PRAXIS_CODEX_HOOK:"1"},
   });
   cli.stdin.on("error",()=>{});
-  const {session_id,trigger,transcript_path,turn_id,hook_event_name}=input;
-  cli.stdin.end(JSON.stringify({session_id,trigger,transcript_path,turn_id,hook_event_name}));
+  const {session_id,trigger,transcript_path,turn_id,prompt_id,source,hook_event_name}=input;
+  cli.stdin.end(JSON.stringify({session_id,trigger,transcript_path,turn_id,prompt_id,source,hook_event_name}));
 }
 
 async function start() {
@@ -173,7 +173,23 @@ async function prompt() {
     return;
   }
   const request = loginRequest(input.prompt ?? "");
-  if (request === null) return;
+  if (request === null) {
+    // Observations are never hook output. An older CLI may return memory
+    // here, which would otherwise be injected as additional context.
+    if (!existsSync(bundledCli) ||
+        input.hook_event_name !== "UserPromptSubmit" || input.agent_id != null ||
+        input.agent_type != null || input.parent_session_id != null ||
+        !input.session_id || !input.turn_id || typeof input.prompt !== "string") return;
+    const cli = spawn(process.execPath, [bundledCli, "memory", "--hook", "UserPromptSubmit"], {
+      stdio: ["pipe", "ignore", "ignore"], cwd: input.cwd, timeout: 6500,
+      env: {...process.env, PRAXIS_CODEX_HOOK: "1"},
+    });
+    cli.on("error", () => {});
+    cli.stdin.on("error", () => {});
+    const {session_id, turn_id, prompt_id, transcript_path, source, hook_event_name, prompt} = input;
+    cli.stdin.end(JSON.stringify({session_id, turn_id, prompt_id, transcript_path, source, hook_event_name, prompt}));
+    return;
+  }
   const log = join(directory(), `login-${process.pid}.log`);
   writeFileSync(log, "", { mode: 0o600 });
   stop(loginFile(input.cwd));
