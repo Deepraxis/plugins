@@ -119,11 +119,11 @@ var require_visit = __commonJS((exports) => {
   visit.BREAK = BREAK;
   visit.SKIP = SKIP;
   visit.REMOVE = REMOVE;
-  function visit_(key, node2, visitor, path) {
-    const ctrl = callVisitor(key, node2, visitor, path);
+  function visit_(key2, node2, visitor, path) {
+    const ctrl = callVisitor(key2, node2, visitor, path);
     if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-      replaceNode(key, path, ctrl);
-      return visit_(key, ctrl, visitor, path);
+      replaceNode(key2, path, ctrl);
+      return visit_(key2, ctrl, visitor, path);
     }
     if (typeof ctrl !== "symbol") {
       if (identity.isCollection(node2)) {
@@ -167,11 +167,11 @@ var require_visit = __commonJS((exports) => {
   visitAsync.BREAK = BREAK;
   visitAsync.SKIP = SKIP;
   visitAsync.REMOVE = REMOVE;
-  async function visitAsync_(key, node2, visitor, path) {
-    const ctrl = await callVisitor(key, node2, visitor, path);
+  async function visitAsync_(key2, node2, visitor, path) {
+    const ctrl = await callVisitor(key2, node2, visitor, path);
     if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-      replaceNode(key, path, ctrl);
-      return visitAsync_(key, ctrl, visitor, path);
+      replaceNode(key2, path, ctrl);
+      return visitAsync_(key2, ctrl, visitor, path);
     }
     if (typeof ctrl !== "symbol") {
       if (identity.isCollection(node2)) {
@@ -221,27 +221,27 @@ var require_visit = __commonJS((exports) => {
     }
     return visitor;
   }
-  function callVisitor(key, node2, visitor, path) {
+  function callVisitor(key2, node2, visitor, path) {
     if (typeof visitor === "function")
-      return visitor(key, node2, path);
+      return visitor(key2, node2, path);
     if (identity.isMap(node2))
-      return visitor.Map?.(key, node2, path);
+      return visitor.Map?.(key2, node2, path);
     if (identity.isSeq(node2))
-      return visitor.Seq?.(key, node2, path);
+      return visitor.Seq?.(key2, node2, path);
     if (identity.isPair(node2))
-      return visitor.Pair?.(key, node2, path);
+      return visitor.Pair?.(key2, node2, path);
     if (identity.isScalar(node2))
-      return visitor.Scalar?.(key, node2, path);
+      return visitor.Scalar?.(key2, node2, path);
     if (identity.isAlias(node2))
-      return visitor.Alias?.(key, node2, path);
+      return visitor.Alias?.(key2, node2, path);
     return;
   }
-  function replaceNode(key, path, node2) {
+  function replaceNode(key2, path, node2) {
     const parent = path[path.length - 1];
     if (identity.isCollection(parent)) {
-      parent.items[key] = node2;
+      parent.items[key2] = node2;
     } else if (identity.isPair(parent)) {
-      if (key === "key")
+      if (key2 === "key")
         parent.key = node2;
       else
         parent.value = node2;
@@ -472,7 +472,7 @@ var require_anchors = __commonJS((exports) => {
 
 // ../../node_modules/yaml/dist/doc/applyReviver.js
 var require_applyReviver = __commonJS((exports) => {
-  function applyReviver(reviver, obj, key, val) {
+  function applyReviver(reviver, obj, key2, val) {
     if (val && typeof val === "object") {
       if (Array.isArray(val)) {
         for (let i = 0, len = val.length;i < len; ++i) {
@@ -512,7 +512,7 @@ var require_applyReviver = __commonJS((exports) => {
         }
       }
     }
-    return reviver.call(obj, key, val);
+    return reviver.call(obj, key2, val);
   }
   exports.applyReviver = applyReviver;
 });
@@ -845,29 +845,29 @@ var require_Collection = __commonJS((exports) => {
       if (isEmptyPath(path))
         this.add(value);
       else {
-        const [key, ...rest] = path;
-        const node2 = this.get(key, true);
+        const [key2, ...rest] = path;
+        const node2 = this.get(key2, true);
         if (identity.isCollection(node2))
           node2.addIn(rest, value);
         else if (node2 === undefined && this.schema)
-          this.set(key, collectionFromPath(this.schema, rest, value));
+          this.set(key2, collectionFromPath(this.schema, rest, value));
         else
-          throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+          throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
       }
     }
     deleteIn(path) {
-      const [key, ...rest] = path;
+      const [key2, ...rest] = path;
       if (rest.length === 0)
-        return this.delete(key);
-      const node2 = this.get(key, true);
+        return this.delete(key2);
+      const node2 = this.get(key2, true);
       if (identity.isCollection(node2))
         return node2.deleteIn(rest);
       else
-        throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+        throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
     }
     getIn(path, keepScalar) {
-      const [key, ...rest] = path;
-      const node2 = this.get(key, true);
+      const [key2, ...rest] = path;
+      const node2 = this.get(key2, true);
       if (rest.length === 0)
         return !keepScalar && identity.isScalar(node2) ? node2.value : node2;
       else
@@ -882,24 +882,24 @@ var require_Collection = __commonJS((exports) => {
       });
     }
     hasIn(path) {
-      const [key, ...rest] = path;
+      const [key2, ...rest] = path;
       if (rest.length === 0)
-        return this.has(key);
-      const node2 = this.get(key, true);
+        return this.has(key2);
+      const node2 = this.get(key2, true);
       return identity.isCollection(node2) ? node2.hasIn(rest) : false;
     }
     setIn(path, value) {
-      const [key, ...rest] = path;
+      const [key2, ...rest] = path;
       if (rest.length === 0) {
-        this.set(key, value);
+        this.set(key2, value);
       } else {
-        const node2 = this.get(key, true);
+        const node2 = this.get(key2, true);
         if (identity.isCollection(node2))
           node2.setIn(rest, value);
         else if (node2 === undefined && this.schema)
-          this.set(key, collectionFromPath(this.schema, rest, value));
+          this.set(key2, collectionFromPath(this.schema, rest, value));
         else
-          throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
+          throw new Error(`Expected YAML collection at ${key2}. Remaining path: ${rest}`);
       }
     }
   }
@@ -1112,8 +1112,8 @@ var require_stringifyString = __commonJS((exports) => {
           case "u":
             {
               str += json.slice(start, i);
-              const code = json.substr(i + 2, 4);
-              switch (code) {
+              const code2 = json.substr(i + 2, 4);
+              switch (code2) {
                 case "0000":
                   str += "\\0";
                   break;
@@ -1139,8 +1139,8 @@ var require_stringifyString = __commonJS((exports) => {
                   str += "\\P";
                   break;
                 default:
-                  if (code.substr(0, 2) === "00")
-                    str += "\\x" + code.substr(2);
+                  if (code2.substr(0, 2) === "00")
+                    str += "\\x" + code2.substr(2);
                   else
                     str += json.substr(i, 6);
               }
@@ -1487,19 +1487,19 @@ var require_stringifyPair = __commonJS((exports) => {
   var Scalar = require_Scalar();
   var stringify = require_stringify();
   var stringifyComment = require_stringifyComment();
-  function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
+  function stringifyPair({ key: key2, value }, ctx, onComment, onChompKeep) {
     const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
-    let keyComment = identity.isNode(key) && key.comment || null;
+    let keyComment = identity.isNode(key2) && key2.comment || null;
     if (simpleKeys) {
       if (keyComment) {
         throw new Error("With simple keys, key nodes cannot have comments");
       }
-      if (identity.isCollection(key) || !identity.isNode(key) && typeof key === "object") {
+      if (identity.isCollection(key2) || !identity.isNode(key2) && typeof key2 === "object") {
         const msg = "With simple keys, collection cannot be used as a key value";
         throw new Error(msg);
       }
     }
-    let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
+    let explicitKey = !simpleKeys && (!key2 || keyComment && value == null && !ctx.inFlow || identity.isCollection(key2) || (identity.isScalar(key2) ? key2.type === Scalar.Scalar.BLOCK_FOLDED || key2.type === Scalar.Scalar.BLOCK_LITERAL : typeof key2 === "object"));
     ctx = Object.assign({}, ctx, {
       allNullValues: false,
       implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1507,7 +1507,7 @@ var require_stringifyPair = __commonJS((exports) => {
     });
     let keyCommentDone = false;
     let chompKeep = false;
-    let str = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+    let str = stringify.stringify(key2, ctx, () => keyCommentDone = true, () => chompKeep = true);
     if (!explicitKey && !ctx.inFlow && str.length > 1024) {
       if (simpleKeys)
         throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
@@ -1651,7 +1651,7 @@ var require_merge = __commonJS((exports) => {
     }),
     stringify: () => MERGE_KEY
   };
-  var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+  var isMergeKey = (ctx, key2) => (merge.identify(key2) || identity.isScalar(key2) && (!key2.type || key2.type === Scalar.Scalar.PLAIN) && merge.identify(key2.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
   function addMergeToJSMap(ctx, map, value) {
     const source = resolveAliasValue(ctx, value);
     if (identity.isSeq(source))
@@ -1668,14 +1668,14 @@ var require_merge = __commonJS((exports) => {
     if (!identity.isMap(source))
       throw new Error("Merge sources must be maps or map aliases");
     const srcMap = source.toJSON(null, ctx, Map);
-    for (const [key, value2] of srcMap) {
+    for (const [key2, value2] of srcMap) {
       if (map instanceof Map) {
-        if (!map.has(key))
-          map.set(key, value2);
+        if (!map.has(key2))
+          map.set(key2, value2);
       } else if (map instanceof Set) {
-        map.add(key);
-      } else if (!Object.prototype.hasOwnProperty.call(map, key)) {
-        Object.defineProperty(map, key, {
+        map.add(key2);
+      } else if (!Object.prototype.hasOwnProperty.call(map, key2)) {
+        Object.defineProperty(map, key2, {
           value: value2,
           writable: true,
           enumerable: true,
@@ -1700,19 +1700,19 @@ var require_addPairToJSMap = __commonJS((exports) => {
   var stringify = require_stringify();
   var identity = require_identity();
   var toJS = require_toJS();
-  function addPairToJSMap(ctx, map, { key, value }) {
-    if (identity.isNode(key) && key.addToJSMap)
-      key.addToJSMap(ctx, map, value);
-    else if (merge.isMergeKey(ctx, key))
+  function addPairToJSMap(ctx, map, { key: key2, value }) {
+    if (identity.isNode(key2) && key2.addToJSMap)
+      key2.addToJSMap(ctx, map, value);
+    else if (merge.isMergeKey(ctx, key2))
       merge.addMergeToJSMap(ctx, map, value);
     else {
-      const jsKey = toJS.toJS(key, "", ctx);
+      const jsKey = toJS.toJS(key2, "", ctx);
       if (map instanceof Map) {
         map.set(jsKey, toJS.toJS(value, jsKey, ctx));
       } else if (map instanceof Set) {
         map.add(jsKey);
       } else {
-        const stringKey = stringifyKey(key, jsKey, ctx);
+        const stringKey = stringifyKey(key2, jsKey, ctx);
         const jsValue = toJS.toJS(value, stringKey, ctx);
         if (stringKey in map)
           Object.defineProperty(map, stringKey, {
@@ -1727,19 +1727,19 @@ var require_addPairToJSMap = __commonJS((exports) => {
     }
     return map;
   }
-  function stringifyKey(key, jsKey, ctx) {
+  function stringifyKey(key2, jsKey, ctx) {
     if (jsKey === null)
       return "";
     if (typeof jsKey !== "object")
       return String(jsKey);
-    if (identity.isNode(key) && ctx?.doc) {
+    if (identity.isNode(key2) && ctx?.doc) {
       const strCtx = stringify.createStringifyContext(ctx.doc, {});
       strCtx.anchors = new Set;
       for (const node2 of ctx.anchors.keys())
         strCtx.anchors.add(node2.anchor);
       strCtx.inFlow = true;
       strCtx.inStringifyKey = true;
-      const strKey = key.toString(strCtx);
+      const strKey = key2.toString(strCtx);
       if (!ctx.mapKeyWarned) {
         let jsonStr = JSON.stringify(strKey);
         if (jsonStr.length > 40)
@@ -1760,25 +1760,25 @@ var require_Pair = __commonJS((exports) => {
   var stringifyPair = require_stringifyPair();
   var addPairToJSMap = require_addPairToJSMap();
   var identity = require_identity();
-  function createPair(key, value, ctx) {
-    const k = createNode.createNode(key, undefined, ctx);
+  function createPair(key2, value, ctx) {
+    const k = createNode.createNode(key2, undefined, ctx);
     const v = createNode.createNode(value, undefined, ctx);
     return new Pair(k, v);
   }
 
   class Pair {
-    constructor(key, value = null) {
+    constructor(key2, value = null) {
       Object.defineProperty(this, identity.NODE_TYPE, { value: identity.PAIR });
-      this.key = key;
+      this.key = key2;
       this.value = value;
     }
     clone(schema) {
-      let { key, value } = this;
-      if (identity.isNode(key))
-        key = key.clone(schema);
+      let { key: key2, value } = this;
+      if (identity.isNode(key2))
+        key2 = key2.clone(schema);
       if (identity.isNode(value))
         value = value.clone(schema);
-      return new Pair(key, value);
+      return new Pair(key2, value);
     }
     toJSON(_, ctx) {
       const pair = ctx?.mapAsMap ? new Map : {};
@@ -1952,11 +1952,11 @@ var require_YAMLMap = __commonJS((exports) => {
   var identity = require_identity();
   var Pair = require_Pair();
   var Scalar = require_Scalar();
-  function findPair(items, key) {
-    const k = identity.isScalar(key) ? key.value : key;
+  function findPair(items, key2) {
+    const k = identity.isScalar(key2) ? key2.value : key2;
     for (const it of items) {
       if (identity.isPair(it)) {
-        if (it.key === key || it.key === k)
+        if (it.key === key2 || it.key === k)
           return it;
         if (identity.isScalar(it.key) && it.key.value === k)
           return it;
@@ -1976,20 +1976,20 @@ var require_YAMLMap = __commonJS((exports) => {
     static from(schema, obj, ctx) {
       const { keepUndefined, replacer } = ctx;
       const map = new this(schema);
-      const add = (key, value) => {
+      const add = (key2, value) => {
         if (typeof replacer === "function")
-          value = replacer.call(obj, key, value);
-        else if (Array.isArray(replacer) && !replacer.includes(key))
+          value = replacer.call(obj, key2, value);
+        else if (Array.isArray(replacer) && !replacer.includes(key2))
           return;
         if (value !== undefined || keepUndefined)
-          map.items.push(Pair.createPair(key, value, ctx));
+          map.items.push(Pair.createPair(key2, value, ctx));
       };
       if (obj instanceof Map) {
-        for (const [key, value] of obj)
-          add(key, value);
+        for (const [key2, value] of obj)
+          add(key2, value);
       } else if (obj && typeof obj === "object") {
-        for (const key of Object.keys(obj))
-          add(key, obj[key]);
+        for (const key2 of Object.keys(obj))
+          add(key2, obj[key2]);
       }
       if (typeof schema.sortMapEntries === "function") {
         map.items.sort(schema.sortMapEntries);
@@ -2023,23 +2023,23 @@ var require_YAMLMap = __commonJS((exports) => {
         this.items.push(_pair);
       }
     }
-    delete(key) {
-      const it = findPair(this.items, key);
+    delete(key2) {
+      const it = findPair(this.items, key2);
       if (!it)
         return false;
       const del = this.items.splice(this.items.indexOf(it), 1);
       return del.length > 0;
     }
-    get(key, keepScalar) {
-      const it = findPair(this.items, key);
+    get(key2, keepScalar) {
+      const it = findPair(this.items, key2);
       const node2 = it?.value;
       return (!keepScalar && identity.isScalar(node2) ? node2.value : node2) ?? undefined;
     }
-    has(key) {
-      return !!findPair(this.items, key);
+    has(key2) {
+      return !!findPair(this.items, key2);
     }
-    set(key, value) {
-      this.add(new Pair.Pair(key, value), true);
+    set(key2, value) {
+      this.add(new Pair.Pair(key2, value), true);
     }
     toJSON(_, ctx, Type) {
       const map = Type ? new Type : ctx?.mapAsMap ? new Map : {};
@@ -2110,28 +2110,28 @@ var require_YAMLSeq = __commonJS((exports) => {
     add(value) {
       this.items.push(value);
     }
-    delete(key) {
-      const idx = asItemIndex(key);
+    delete(key2) {
+      const idx = asItemIndex(key2);
       if (typeof idx !== "number")
         return false;
       const del = this.items.splice(idx, 1);
       return del.length > 0;
     }
-    get(key, keepScalar) {
-      const idx = asItemIndex(key);
+    get(key2, keepScalar) {
+      const idx = asItemIndex(key2);
       if (typeof idx !== "number")
         return;
       const it = this.items[idx];
       return !keepScalar && identity.isScalar(it) ? it.value : it;
     }
-    has(key) {
-      const idx = asItemIndex(key);
+    has(key2) {
+      const idx = asItemIndex(key2);
       return typeof idx === "number" && idx < this.items.length;
     }
-    set(key, value) {
-      const idx = asItemIndex(key);
+    set(key2, value) {
+      const idx = asItemIndex(key2);
       if (typeof idx !== "number")
-        throw new Error(`Expected a valid index, not ${key}.`);
+        throw new Error(`Expected a valid index, not ${key2}.`);
       const prev = this.items[idx];
       if (identity.isScalar(prev) && Scalar.isScalarValue(value))
         prev.value = value;
@@ -2165,8 +2165,8 @@ var require_YAMLSeq = __commonJS((exports) => {
         let i = 0;
         for (let it of obj) {
           if (typeof replacer === "function") {
-            const key = obj instanceof Set ? it : String(i++);
-            it = replacer.call(obj, key, it);
+            const key2 = obj instanceof Set ? it : String(i++);
+            it = replacer.call(obj, key2, it);
           }
           seq.items.push(createNode.createNode(it, undefined, ctx));
         }
@@ -2174,8 +2174,8 @@ var require_YAMLSeq = __commonJS((exports) => {
       return seq;
     }
   }
-  function asItemIndex(key) {
-    let idx = identity.isScalar(key) ? key.value : key;
+  function asItemIndex(key2) {
+    let idx = identity.isScalar(key2) ? key2.value : key2;
     if (idx && typeof idx === "string")
       idx = Number(idx);
     return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
@@ -2548,25 +2548,25 @@ ${cn.comment}` : item.comment;
       for (let it of iterable) {
         if (typeof replacer === "function")
           it = replacer.call(iterable, String(i++), it);
-        let key, value;
+        let key2, value;
         if (Array.isArray(it)) {
           if (it.length === 2) {
-            key = it[0];
+            key2 = it[0];
             value = it[1];
           } else
             throw new TypeError(`Expected [key, value] tuple: ${it}`);
         } else if (it && it instanceof Object) {
           const keys = Object.keys(it);
           if (keys.length === 1) {
-            key = keys[0];
-            value = it[key];
+            key2 = keys[0];
+            value = it[key2];
           } else {
             throw new TypeError(`Expected tuple with one key, not ${keys.length} keys`);
           }
         } else {
-          key = it;
+          key2 = it;
         }
-        pairs2.items.push(Pair.createPair(key, value, ctx));
+        pairs2.items.push(Pair.createPair(key2, value, ctx));
       }
     return pairs2;
   }
@@ -2607,16 +2607,16 @@ var require_omap = __commonJS((exports) => {
       if (ctx?.onCreate)
         ctx.onCreate(map);
       for (const pair of this.items) {
-        let key, value;
+        let key2, value;
         if (identity.isPair(pair)) {
-          key = toJS.toJS(pair.key, "", ctx);
-          value = toJS.toJS(pair.value, key, ctx);
+          key2 = toJS.toJS(pair.key, "", ctx);
+          value = toJS.toJS(pair.value, key2, ctx);
         } else {
-          key = toJS.toJS(pair, "", ctx);
+          key2 = toJS.toJS(pair, "", ctx);
         }
-        if (map.has(key))
+        if (map.has(key2))
           throw new Error("Ordered maps must not include duplicate keys");
-        map.set(key, value);
+        map.set(key2, value);
       }
       return map;
     }
@@ -2637,12 +2637,12 @@ var require_omap = __commonJS((exports) => {
     resolve(seq, onError) {
       const pairs$1 = pairs.resolvePairs(seq, onError);
       const seenKeys = [];
-      for (const { key } of pairs$1.items) {
-        if (identity.isScalar(key)) {
-          if (seenKeys.includes(key.value)) {
-            onError(`Ordered maps must not include duplicate keys: ${key.value}`);
+      for (const { key: key2 } of pairs$1.items) {
+        if (identity.isScalar(key2)) {
+          if (seenKeys.includes(key2.value)) {
+            onError(`Ordered maps must not include duplicate keys: ${key2.value}`);
           } else {
-            seenKeys.push(key.value);
+            seenKeys.push(key2.value);
           }
         }
       }
@@ -2816,30 +2816,30 @@ var require_set = __commonJS((exports) => {
       super(schema);
       this.tag = YAMLSet.tag;
     }
-    add(key) {
+    add(key2) {
       let pair;
-      if (identity.isPair(key))
-        pair = key;
-      else if (key && typeof key === "object" && "key" in key && "value" in key && key.value === null)
-        pair = new Pair.Pair(key.key, null);
+      if (identity.isPair(key2))
+        pair = key2;
+      else if (key2 && typeof key2 === "object" && "key" in key2 && "value" in key2 && key2.value === null)
+        pair = new Pair.Pair(key2.key, null);
       else
-        pair = new Pair.Pair(key, null);
+        pair = new Pair.Pair(key2, null);
       const prev = YAMLMap.findPair(this.items, pair.key);
       if (!prev)
         this.items.push(pair);
     }
-    get(key, keepPair) {
-      const pair = YAMLMap.findPair(this.items, key);
+    get(key2, keepPair) {
+      const pair = YAMLMap.findPair(this.items, key2);
       return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
     }
-    set(key, value) {
+    set(key2, value) {
       if (typeof value !== "boolean")
         throw new Error(`Expected boolean value for set(key, value) in a YAML set, not ${typeof value}`);
-      const prev = YAMLMap.findPair(this.items, key);
+      const prev = YAMLMap.findPair(this.items, key2);
       if (prev && !value) {
         this.items.splice(this.items.indexOf(prev), 1);
       } else if (!prev && value) {
-        this.items.push(new Pair.Pair(key));
+        this.items.push(new Pair.Pair(key2));
       }
     }
     toJSON(_, ctx) {
@@ -3074,7 +3074,7 @@ var require_tags = __commonJS((exports) => {
       if (Array.isArray(customTags))
         tags = [];
       else {
-        const keys = Array.from(schemas.keys()).filter((key) => key !== "yaml11").map((key) => JSON.stringify(key)).join(", ");
+        const keys = Array.from(schemas.keys()).filter((key2) => key2 !== "yaml11").map((key2) => JSON.stringify(key2)).join(", ");
         throw new Error(`Unknown schema "${schemaName}"; use one of ${keys} or define customTags array`);
       }
     }
@@ -3090,7 +3090,7 @@ var require_tags = __commonJS((exports) => {
       const tagObj = typeof tag === "string" ? tagsByName[tag] : tag;
       if (!tagObj) {
         const tagName = JSON.stringify(tag);
-        const keys = Object.keys(tagsByName).map((key) => JSON.stringify(key)).join(", ");
+        const keys = Object.keys(tagsByName).map((key2) => JSON.stringify(key2)).join(", ");
         throw new Error(`Unknown custom tag ${tagName}; use one of ${keys}`);
       }
       if (!tags2.includes(tagObj))
@@ -3325,13 +3325,13 @@ var require_Document = __commonJS((exports) => {
       setAnchors();
       return node2;
     }
-    createPair(key, value, options = {}) {
-      const k = this.createNode(key, null, options);
+    createPair(key2, value, options = {}) {
+      const k = this.createNode(key2, null, options);
       const v = this.createNode(value, null, options);
       return new Pair.Pair(k, v);
     }
-    delete(key) {
-      return assertCollection(this.contents) ? this.contents.delete(key) : false;
+    delete(key2) {
+      return assertCollection(this.contents) ? this.contents.delete(key2) : false;
     }
     deleteIn(path) {
       if (Collection.isEmptyPath(path)) {
@@ -3342,27 +3342,27 @@ var require_Document = __commonJS((exports) => {
       }
       return assertCollection(this.contents) ? this.contents.deleteIn(path) : false;
     }
-    get(key, keepScalar) {
-      return identity.isCollection(this.contents) ? this.contents.get(key, keepScalar) : undefined;
+    get(key2, keepScalar) {
+      return identity.isCollection(this.contents) ? this.contents.get(key2, keepScalar) : undefined;
     }
     getIn(path, keepScalar) {
       if (Collection.isEmptyPath(path))
         return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
       return identity.isCollection(this.contents) ? this.contents.getIn(path, keepScalar) : undefined;
     }
-    has(key) {
-      return identity.isCollection(this.contents) ? this.contents.has(key) : false;
+    has(key2) {
+      return identity.isCollection(this.contents) ? this.contents.has(key2) : false;
     }
     hasIn(path) {
       if (Collection.isEmptyPath(path))
         return this.contents !== undefined;
       return identity.isCollection(this.contents) ? this.contents.hasIn(path) : false;
     }
-    set(key, value) {
+    set(key2, value) {
       if (this.contents == null) {
-        this.contents = Collection.collectionFromPath(this.schema, [key], value);
+        this.contents = Collection.collectionFromPath(this.schema, [key2], value);
       } else if (assertCollection(this.contents)) {
-        this.contents.set(key, value);
+        this.contents.set(key2, value);
       }
     }
     setIn(path, value) {
@@ -3450,24 +3450,24 @@ var require_Document = __commonJS((exports) => {
 // ../../node_modules/yaml/dist/errors.js
 var require_errors = __commonJS((exports) => {
   class YAMLError extends Error {
-    constructor(name, pos, code, message2) {
+    constructor(name, pos, code2, message2) {
       super();
       this.name = name;
-      this.code = code;
+      this.code = code2;
       this.message = message2;
       this.pos = pos;
     }
   }
 
   class YAMLParseError extends YAMLError {
-    constructor(pos, code, message2) {
-      super("YAMLParseError", pos, code, message2);
+    constructor(pos, code2, message2) {
+      super("YAMLParseError", pos, code2, message2);
     }
   }
 
   class YAMLWarning extends YAMLError {
-    constructor(pos, code, message2) {
-      super("YAMLWarning", pos, code, message2);
+    constructor(pos, code2, message2) {
+      super("YAMLWarning", pos, code2, message2);
     }
   }
   var prettifyError = (src, lc) => (error) => {
@@ -3644,25 +3644,25 @@ var require_resolve_props = __commonJS((exports) => {
 
 // ../../node_modules/yaml/dist/compose/util-contains-newline.js
 var require_util_contains_newline = __commonJS((exports) => {
-  function containsNewline(key) {
-    if (!key)
+  function containsNewline(key2) {
+    if (!key2)
       return null;
-    switch (key.type) {
+    switch (key2.type) {
       case "alias":
       case "scalar":
       case "double-quoted-scalar":
       case "single-quoted-scalar":
-        if (key.source.includes(`
+        if (key2.source.includes(`
 `))
           return true;
-        if (key.end) {
-          for (const st of key.end)
+        if (key2.end) {
+          for (const st of key2.end)
             if (st.type === "newline")
               return true;
         }
         return false;
       case "flow-collection":
-        for (const it of key.items) {
+        for (const it of key2.items) {
           for (const st of it.start)
             if (st.type === "newline")
               return true;
@@ -3727,10 +3727,10 @@ var require_resolve_block_map = __commonJS((exports) => {
     let offset = bm.offset;
     let commentEnd = null;
     for (const collItem of bm.items) {
-      const { start, key, sep, value } = collItem;
+      const { start, key: key2, sep, value } = collItem;
       const keyProps = resolveProps.resolveProps(start, {
         indicator: "explicit-key-ind",
-        next: key ?? sep?.[0],
+        next: key2 ?? sep?.[0],
         offset,
         onError,
         parentIndent: bm.indent,
@@ -3738,10 +3738,10 @@ var require_resolve_block_map = __commonJS((exports) => {
       });
       const implicitKey = !keyProps.found;
       if (implicitKey) {
-        if (key) {
-          if (key.type === "block-seq")
+        if (key2) {
+          if (key2.type === "block-seq")
             onError(offset, "BLOCK_AS_IMPLICIT_KEY", "A block sequence may not be used as an implicit map key");
-          else if ("indent" in key && key.indent !== bm.indent)
+          else if ("indent" in key2 && key2.indent !== bm.indent)
             onError(offset, "BAD_INDENT", startColMsg);
         }
         if (!keyProps.anchor && !keyProps.tag && !sep) {
@@ -3755,17 +3755,17 @@ var require_resolve_block_map = __commonJS((exports) => {
           }
           continue;
         }
-        if (keyProps.newlineAfterProp || utilContainsNewline.containsNewline(key)) {
-          onError(key ?? start[start.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
+        if (keyProps.newlineAfterProp || utilContainsNewline.containsNewline(key2)) {
+          onError(key2 ?? start[start.length - 1], "MULTILINE_IMPLICIT_KEY", "Implicit keys need to be on a single line");
         }
       } else if (keyProps.found?.indent !== bm.indent) {
         onError(offset, "BAD_INDENT", startColMsg);
       }
       ctx.atKey = true;
       const keyStart = keyProps.end;
-      const keyNode = key ? composeNode(ctx, key, keyProps, onError) : composeEmptyNode(ctx, keyStart, start, null, keyProps, onError);
+      const keyNode = key2 ? composeNode(ctx, key2, keyProps, onError) : composeEmptyNode(ctx, keyStart, start, null, keyProps, onError);
       if (ctx.schema.compat)
-        utilFlowIndentCheck.flowIndentCheck(bm.indent, key, onError);
+        utilFlowIndentCheck.flowIndentCheck(bm.indent, key2, onError);
       ctx.atKey = false;
       if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
         onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
@@ -3775,7 +3775,7 @@ var require_resolve_block_map = __commonJS((exports) => {
         offset: keyNode.range[2],
         onError,
         parentIndent: bm.indent,
-        startOnNewline: !key || key.type === "block-scalar"
+        startOnNewline: !key2 || key2.type === "block-scalar"
       });
       offset = valueProps.end;
       if (valueProps.found) {
@@ -3931,11 +3931,11 @@ var require_resolve_flow_collection = __commonJS((exports) => {
     let offset = fc.offset + fc.start.source.length;
     for (let i = 0;i < fc.items.length; ++i) {
       const collItem = fc.items[i];
-      const { start, key, sep, value } = collItem;
+      const { start, key: key2, sep, value } = collItem;
       const props = resolveProps.resolveProps(start, {
         flow: fcName,
         indicator: "explicit-key-ind",
-        next: key ?? sep?.[0],
+        next: key2 ?? sep?.[0],
         offset,
         onError,
         parentIndent: fc.indent,
@@ -3957,8 +3957,8 @@ var require_resolve_flow_collection = __commonJS((exports) => {
           offset = props.end;
           continue;
         }
-        if (!isMap && ctx.options.strict && utilContainsNewline.containsNewline(key))
-          onError(key, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
+        if (!isMap && ctx.options.strict && utilContainsNewline.containsNewline(key2))
+          onError(key2, "MULTILINE_IMPLICIT_KEY", "Implicit keys of flow sequence pairs need to be on a single line");
       }
       if (i === 0) {
         if (props.comma)
@@ -4003,8 +4003,8 @@ var require_resolve_flow_collection = __commonJS((exports) => {
       } else {
         ctx.atKey = true;
         const keyStart = props.end;
-        const keyNode = key ? composeNode(ctx, key, props, onError) : composeEmptyNode(ctx, keyStart, start, null, props, onError);
-        if (isBlock(key))
+        const keyNode = key2 ? composeNode(ctx, key2, props, onError) : composeEmptyNode(ctx, keyStart, start, null, props, onError);
+        if (isBlock(key2))
           onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
         ctx.atKey = false;
         const valueProps = resolveProps.resolveProps(sep ?? [], {
@@ -4359,7 +4359,7 @@ var require_resolve_flow_scalar = __commonJS((exports) => {
     const { offset, type, source, end } = scalar;
     let _type;
     let value;
-    const _onError = (rel, code, msg) => onError(offset + rel, code, msg);
+    const _onError = (rel, code2, msg) => onError(offset + rel, code2, msg);
     switch (type) {
       case "scalar":
         _type = Scalar.Scalar.PLAIN;
@@ -4555,9 +4555,9 @@ var require_resolve_flow_scalar = __commonJS((exports) => {
   function parseCharCode(source, offset, length, onError) {
     const cc = source.substr(offset, length);
     const ok = cc.length === length && /^[0-9a-fA-F]+$/.test(cc);
-    const code = ok ? parseInt(cc, 16) : NaN;
+    const code2 = ok ? parseInt(cc, 16) : NaN;
     try {
-      return String.fromCodePoint(code);
+      return String.fromCodePoint(code2);
     } catch {
       const raw = source.substr(offset - 2, length + 2);
       onError(offset - 2, "BAD_DQ_ESCAPE", `Invalid escape sequence ${raw}`);
@@ -4868,12 +4868,12 @@ var require_composer = __commonJS((exports) => {
       this.prelude = [];
       this.errors = [];
       this.warnings = [];
-      this.onError = (source, code, message2, warning) => {
+      this.onError = (source, code2, message2, warning) => {
         const pos = getErrorPos(source);
         if (warning)
-          this.warnings.push(new errors.YAMLWarning(pos, code, message2));
+          this.warnings.push(new errors.YAMLWarning(pos, code2, message2));
         else
-          this.errors.push(new errors.YAMLParseError(pos, code, message2));
+          this.errors.push(new errors.YAMLParseError(pos, code2, message2));
       };
       this.directives = new directives.Directives({ version: options.version || "1.2" });
       this.options = options;
@@ -5014,12 +5014,12 @@ var require_cst_scalar = __commonJS((exports) => {
   var stringifyString = require_stringifyString();
   function resolveAsScalar(token, strict = true, onError) {
     if (token) {
-      const _onError = (pos, code, message2) => {
+      const _onError = (pos, code2, message2) => {
         const offset = typeof pos === "number" ? pos : Array.isArray(pos) ? pos[0] : pos.offset;
         if (onError)
-          onError(offset, code, message2);
+          onError(offset, code2, message2);
         else
-          throw new errors.YAMLParseError([offset, offset + 1], code, message2);
+          throw new errors.YAMLParseError([offset, offset + 1], code2, message2);
       };
       switch (token.type) {
         case "scalar":
@@ -5133,9 +5133,9 @@ var require_cst_scalar = __commonJS((exports) => {
       if (!addEndtoBlockProps(props, "end" in token ? token.end : undefined))
         props.push({ type: "newline", offset: -1, indent, source: `
 ` });
-      for (const key of Object.keys(token))
-        if (key !== "type" && key !== "offset")
-          delete token[key];
+      for (const key2 of Object.keys(token))
+        if (key2 !== "type" && key2 !== "offset")
+          delete token[key2];
       Object.assign(token, { type: "block-scalar", indent, props, source: body });
     }
   }
@@ -5184,9 +5184,9 @@ var require_cst_scalar = __commonJS((exports) => {
       default: {
         const indent = "indent" in token ? token.indent : -1;
         const end = "end" in token && Array.isArray(token.end) ? token.end.filter((st) => st.type === "space" || st.type === "comment" || st.type === "newline") : [];
-        for (const key of Object.keys(token))
-          if (key !== "type" && key !== "offset")
-            delete token[key];
+        for (const key2 of Object.keys(token))
+          if (key2 !== "type" && key2 !== "offset")
+            delete token[key2];
         Object.assign(token, { type, indent, source, end });
       }
     }
@@ -5238,12 +5238,12 @@ var require_cst_stringify = __commonJS((exports) => {
       }
     }
   }
-  function stringifyItem({ start, key, sep, value }) {
+  function stringifyItem({ start, key: key2, sep, value }) {
     let res = "";
     for (const st of start)
       res += st.source;
-    if (key)
-      res += stringifyToken(key);
+    if (key2)
+      res += stringifyToken(key2);
     if (sep)
       for (const st of sep)
         res += st.source;
@@ -6557,7 +6557,7 @@ var require_parser = __commonJS((exports) => {
                 });
               } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                 const start2 = getFirstKeyStartProps(it.start);
-                const key = it.key;
+                const key2 = it.key;
                 const sep = it.sep;
                 sep.push(this.sourceToken);
                 delete it.key;
@@ -6566,7 +6566,7 @@ var require_parser = __commonJS((exports) => {
                   type: "block-map",
                   offset: this.offset,
                   indent: this.indent,
-                  items: [{ start: start2, key, sep }]
+                  items: [{ start: start2, key: key2, sep }]
                 });
               } else if (start.length > 0) {
                 it.sep = it.sep.concat(start, this.sourceToken);
@@ -7172,15 +7172,15 @@ function bindingReferences(config, environment2) {
     }
   };
   const env = config?.env;
-  const blocks = env !== null && typeof env === "object" && !Array.isArray(env) ? env : {};
+  const blocks2 = env !== null && typeof env === "object" && !Array.isArray(env) ? env : {};
   if (environment2 === undefined) {
     collect(config);
-    for (const block of Object.values(blocks))
+    for (const block of Object.values(blocks2))
       collect(block);
   } else if (environment2 === "production") {
-    collect(blocks.production);
+    collect(blocks2.production);
   } else {
-    const block = blocks[environment2];
+    const block = blocks2[environment2];
     collect(block !== null && typeof block === "object" ? block : config);
   }
   return own === undefined ? references : references.filter((reference) => reference.name !== own);
@@ -7408,8 +7408,8 @@ function wranglerEdgeDetails(nodes, environment2) {
     const name = workerNameOf(node2.config);
     if (name === undefined)
       continue;
-    const key = stripEnvironment(name);
-    byName.set(key, [...byName.get(key) ?? [], node2.id]);
+    const key2 = stripEnvironment(name);
+    byName.set(key2, [...byName.get(key2) ?? [], node2.id]);
   }
   const edges = new Map;
   for (const node2 of nodes) {
@@ -7838,12 +7838,12 @@ function lambdaFunctionOf(text2) {
     return null;
   if (parsed.diskSizeMb !== undefined && !isCount(parsed.diskSizeMb, 512, 10240))
     return null;
-  let code;
+  let code2;
   if (parsed.code !== undefined) {
     const declared = lambdaFunctionCodeOf(parsed.code);
     if (declared === null)
       return null;
-    code = declared;
+    code2 = declared;
   }
   return {
     name: parsed.name,
@@ -7856,7 +7856,7 @@ function lambdaFunctionOf(text2) {
     timeoutSeconds: parsed.timeoutSeconds,
     concurrency: parsed.concurrency,
     ...parsed.diskSizeMb === undefined ? {} : { diskSizeMb: parsed.diskSizeMb },
-    ...code === undefined ? {} : { code }
+    ...code2 === undefined ? {} : { code: code2 }
   };
 }
 async function scanRecipes(facts) {
@@ -8072,18 +8072,18 @@ var init_workspace_kit = __esm(() => {
 
 // ../../packages/praxis/deploy-core/src/workspace-cloudflare.ts
 function readWorkspaces(facts, options = {}) {
-  const key = options.defaultPatterns === undefined ? "" : options.defaultPatterns.join(",");
+  const key2 = options.defaultPatterns === undefined ? "" : options.defaultPatterns.join(",");
   const holder = facts;
   let byKey = holder[WORKSPACE_PASSES];
   if (byKey === undefined) {
     byKey = new Map;
     Object.defineProperty(holder, WORKSPACE_PASSES, { value: byKey, enumerable: false });
   }
-  const cached = byKey.get(key);
+  const cached = byKey.get(key2);
   if (cached !== undefined)
     return cached;
   const started = readWorkspacesOnce(facts, options);
-  byKey.set(key, started);
+  byKey.set(key2, started);
   return started;
 }
 async function readWorkspacesOnce(facts, options) {
@@ -9290,8 +9290,8 @@ function directoryTargets(tree) {
     const dir = posix2.join(posix2.dirname(file), path).replace(/\/$/, "");
     if (!dir || dir === "." || dir === ".." || dir.startsWith("../"))
       return [];
-    const key = dir + "\x00" + (suffix ?? "");
-    const prior = cache.get(key);
+    const key2 = dir + "\x00" + (suffix ?? "");
+    const prior = cache.get(key2);
     if (prior)
       return prior;
     const matches = [];
@@ -9302,7 +9302,7 @@ function directoryTargets(tree) {
         return [];
       matches.push(name);
     }
-    cache.set(key, matches);
+    cache.set(key2, matches);
     return matches;
   };
 }
@@ -9320,21 +9320,21 @@ function leaves(value) {
     return value.flatMap(leaves);
   return Object.values(dict(value)).flatMap(leaves);
 }
-function inside(dir, relative3) {
-  if (relative3.startsWith("/") || relative3.includes("\\") || /^[A-Za-z]:/.test(relative3))
+function inside(dir, relative4) {
+  if (relative4.startsWith("/") || relative4.includes("\\") || /^[A-Za-z]:/.test(relative4))
     return;
-  const result = posix3.join(dir, relative3);
+  const result = posix3.join(dir, relative4);
   return result === ".." || result.startsWith("../") ? undefined : result;
 }
 function lookup(patterns, name) {
   if (Object.hasOwn(patterns, name))
     return leaves(patterns[name]);
-  for (const key of Object.keys(patterns).sort((a, b) => b.length - a.length)) {
-    const [prefix, suffix, extra] = key.split("*");
+  for (const key2 of Object.keys(patterns).sort((a, b) => b.length - a.length)) {
+    const [prefix, suffix, extra] = key2.split("*");
     if (suffix === undefined || extra !== undefined || !name.startsWith(prefix) || !name.endsWith(suffix) || name.length < prefix.length + suffix.length)
       continue;
     const middle = name.slice(prefix.length, name.length - suffix.length);
-    return leaves(patterns[key]).map((value) => value.replaceAll("*", () => middle));
+    return leaves(patterns[key2]).map((value) => value.replaceAll("*", () => middle));
   }
 }
 function resolveFile(files, path) {
@@ -9390,9 +9390,9 @@ function resolver(tree, configs, roots, warn) {
       packages.set(manifest.name, dirs);
     }
     for (const field of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
-      for (const [key, value] of Object.entries(dict(manifest[field]))) {
+      for (const [key2, value] of Object.entries(dict(manifest[field]))) {
         if (typeof value === "string" && value.startsWith("workspace:"))
-          local.add(key);
+          local.add(key2);
       }
     }
   }
@@ -9436,7 +9436,7 @@ function resolver(tree, configs, roots, warn) {
     options.set(dir, result);
     return result;
   }
-  function resolve10(file, name) {
+  function resolve11(file, name) {
     if (name.startsWith("node:") || name.startsWith("bun:") || name === "bun")
       return [];
     const dir = posix3.dirname(file);
@@ -9482,7 +9482,7 @@ function resolver(tree, configs, roots, warn) {
       return targets(root, entries, "unresolved workspace import");
     });
   }
-  return resolve10;
+  return resolve11;
 }
 var suffixes;
 var init_impact_graph_resolve = __esm(() => {
@@ -9558,10 +9558,10 @@ async function readImpactGraph(root, base, head) {
   const risks = new Set;
   const seen = new Set;
   function warn(file, reason) {
-    const key = file + "\x00" + reason;
-    if (!risks.has(key))
+    const key2 = file + "\x00" + reason;
+    if (!risks.has(key2))
       unknown.push({ file, reason });
-    risks.add(key);
+    risks.add(key2);
   }
   const scans = trees.map((tree) => ({
     tree,
@@ -9571,13 +9571,13 @@ async function readImpactGraph(root, base, head) {
   const sources = trees.flatMap((tree) => tree.sources);
   for (const extension of new Set(sources.map((blob) => posix4.extname(blob.file)))) {
     const syntax = readBlobs(root, sources.filter((blob) => posix4.extname(blob.file) === extension), (file, text3) => imports(ts, file, text3));
-    for (const { tree, resolve: resolve10, targets } of scans) {
+    for (const { tree, resolve: resolve11, targets } of scans) {
       for (const { file, oid } of tree.sources) {
         let connect = function(imported) {
-          const key = file + "\x00" + imported;
-          if (seen.has(key))
+          const key2 = file + "\x00" + imported;
+          if (seen.has(key2))
             return;
-          seen.add(key);
+          seen.add(key2);
           edges.push({ importer: file, imported });
         };
         if (posix4.extname(file) !== extension)
@@ -9586,7 +9586,7 @@ async function readImpactGraph(root, base, head) {
         for (const reason of parsed.risks)
           warn(file, reason);
         for (const name of parsed.names)
-          for (const imported of resolve10(file, name))
+          for (const imported of resolve11(file, name))
             connect(imported);
         for (const directory of parsed.directories) {
           const matches = targets(file, directory);
@@ -9640,10 +9640,10 @@ function impactScope(input) {
     for (const path of bound.imported)
       add(path, bound.importer);
   }
-  for (const row of input.history ?? []) {
-    if (!row.test.includes("\x00"))
-      for (const file of row.files ?? [])
-        add(file, row.test);
+  for (const row3 of input.history ?? []) {
+    if (!row3.test.includes("\x00"))
+      for (const file of row3.files ?? [])
+        add(file, row3.test);
   }
   const queue = sorted2(changed);
   const previous = new Map(queue.map((path) => [path, null]));
@@ -9679,9 +9679,9 @@ function impactScope(input) {
       widen(root, all);
   for (const root of input.wholePackages ?? [])
     widen(root, "shared-input");
-  for (const row of gate ?? [])
-    if (row.required)
-      packages.add(row.package);
+  for (const row3 of gate ?? [])
+    if (row3.required)
+      packages.add(row3.package);
   const sensitive2 = changed.some((path) => !unit(path) && (risk.test(path) || shared.test(path)));
   const added = new Set(input.added);
   const uncertainTests = new Map;
@@ -9705,14 +9705,14 @@ function impactScope(input) {
     if (previous.has(edge.imported) && !files.has(edge.importer))
       problems.add("missing consumer: " + edge.importer);
   }
-  for (const row of input.history ?? []) {
-    if (!row.test.includes("\x00") || !row.files?.some((file) => previous.has(file)))
+  for (const row3 of input.history ?? []) {
+    if (!row3.test.includes("\x00") || !row3.files?.some((file) => previous.has(file)))
       continue;
-    const consumer = owner(row.test.split("\x00")[0]);
+    const consumer = owner(row3.test.split("\x00")[0]);
     if (consumer)
       packages.add(consumer);
     else
-      problems.add("missing coverage consumer: " + row.test);
+      problems.add("missing coverage consumer: " + row3.test);
   }
   const unresolved = [];
   for (const { file, reason } of graph.unknown) {
@@ -9750,16 +9750,16 @@ function selectImpact(input, cases, scope = impactScope(input)) {
   const decisions = [];
   const problems = new Set(scope.problems);
   const gates = new Map;
-  for (const row of input.gate ?? []) {
-    if (gates.has(row.case))
-      problems.add("duplicate gate id: " + row.case);
-    gates.set(row.case, row);
+  for (const row3 of input.gate ?? []) {
+    if (gates.has(row3.case))
+      problems.add("duplicate gate id: " + row3.case);
+    gates.set(row3.case, row3);
   }
   const history = new Map;
-  for (const row of input.history ?? []) {
-    for (const file of row.files ?? [])
+  for (const row3 of input.history ?? []) {
+    for (const file of row3.files ?? [])
       if (previous.has(file))
-        history.set(row.test, file);
+        history.set(row3.test, file);
   }
   for (const file of scope.tests) {
     const pkg = owner(file);
@@ -9812,12 +9812,12 @@ function selectImpact(input, cases, scope = impactScope(input)) {
     if (gate.required && !matched.has(gate.case))
       problems.add("missing local case: " + gate.case);
   }
-  const known = new Set(decisions.map((row) => row.test));
-  for (const key of history.keys())
-    if (!known.has(key))
-      problems.add("missing coverage test: " + key);
-  const selected = decisions.filter((row) => row.action === "run");
-  const proved = new Set(decisions.filter((row) => row.action !== "skip").map((row) => row.package));
+  const known = new Set(decisions.map((row3) => row3.test));
+  for (const key2 of history.keys())
+    if (!known.has(key2))
+      problems.add("missing coverage test: " + key2);
+  const selected = decisions.filter((row3) => row3.action === "run");
+  const proved = new Set(decisions.filter((row3) => row3.action !== "skip").map((row3) => row3.package));
   for (const pkg of packages) {
     if (!proved.has(pkg))
       problems.add("no selected tests: " + pkg);
@@ -9831,8 +9831,8 @@ function selectImpact(input, cases, scope = impactScope(input)) {
     decisions,
     problems: sorted2(problems),
     selected: selected.length,
-    reused: decisions.filter((row) => row.action === "reuse").length,
-    skipped: decisions.filter((row) => row.action === "skip").length,
+    reused: decisions.filter((row3) => row3.action === "reuse").length,
+    skipped: decisions.filter((row3) => row3.action === "skip").length,
     privateLeaves: sorted2(scope.privateLeaves),
     unresolved: scope.unresolved,
     widened: Object.fromEntries(wide),
@@ -9865,17 +9865,17 @@ function applicableReaders(input, pkg, audit, blobs) {
   });
   if (!paired)
     return [];
-  const valid = (row) => safe(row.path) && /^[0-9a-f]{40,64}$/.test(row.blob) && blobs.get(row.path) === row.blob;
+  const valid = (row3) => safe(row3.path) && /^[0-9a-f]{40,64}$/.test(row3.blob) && blobs.get(row3.path) === row3.blob;
   if (!audit.guards.every(valid))
     return [];
-  return audit.readers.filter((row) => valid(row) && row.reason.trim()).map((row) => ({
-    importer: pkg + "/" + row.path,
-    reason: row.reason,
-    blob: row.blob
+  return audit.readers.filter((row3) => valid(row3) && row3.reason.trim()).map((row3) => ({
+    importer: pkg + "/" + row3.path,
+    reason: row3.reason,
+    blob: row3.blob
   }));
 }
 function auditedReaders(root, pkg, input, audit) {
-  const paths = [...audit.readers, ...audit.guards].map((row) => row.path);
+  const paths = [...audit.readers, ...audit.guards].map((row3) => row3.path);
   if (!paths.length || !paths.every(safe))
     return [];
   const output = execFileSync2("git", ["ls-tree", "-rz", "--full-tree", input.head, "--", ...paths.map((p) => pkg + "/" + p)], { cwd: root, encoding: "utf8" });
@@ -9914,39 +9914,39 @@ function coverage(files) {
 }
 function merge(rows) {
   const index = new Map;
-  for (const row of rows) {
-    const prior = index.get(row.test);
-    index.set(row.test, prior ? {
-      test: row.test,
-      status: prior.status === row.status ? row.status : "unknown",
-      files: prior.files && row.files ? coverage([...prior.files, ...row.files]) : null
-    } : row);
+  for (const row3 of rows) {
+    const prior = index.get(row3.test);
+    index.set(row3.test, prior ? {
+      test: row3.test,
+      status: prior.status === row3.status ? row3.status : "unknown",
+      files: prior.files && row3.files ? coverage([...prior.files, ...row3.files]) : null
+    } : row3);
   }
   return index;
 }
-function object(value) {
+function object2(value) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : undefined;
 }
 function ctrfHistory(report) {
-  const results = object(object(JSON.parse(report))?.results);
+  const results = object2(object2(JSON.parse(report))?.results);
   if (!Array.isArray(results?.tests))
     throw new Error("Invalid CTRF: expected results.tests");
-  const count3 = object(results.summary)?.tests;
+  const count3 = object2(results.summary)?.tests;
   if (count3 !== undefined && count3 !== results.tests.length)
     throw new Error("Invalid CTRF: summary count differs from results.tests");
   const rows = results.tests.map((value, i) => {
-    const row = object(value);
-    if (typeof row?.name !== "string" || !row.name.trim() || row.name.includes("\x00"))
+    const row3 = object2(value);
+    if (typeof row3?.name !== "string" || !row3.name.trim() || row3.name.includes("\x00"))
       throw new Error("Invalid CTRF name at row " + i);
-    const extra = object(row.extra);
-    const feature = repoPath(row.filePath) ?? repoPath(extra?.featurePath);
+    const extra = object2(row3.extra);
+    const feature = repoPath(row3.filePath) ?? repoPath(extra?.featurePath);
     if (!feature)
       throw new Error("Invalid CTRF feature path at row " + i);
-    const files = coverage(object(extra?.impact)?.files);
-    const outcome = row.status;
-    const flaky = row.flaky || Array.isArray(row.retryAttempts) && row.retryAttempts.some((attempt) => object(attempt)?.status !== outcome);
+    const files = coverage(object2(extra?.impact)?.files);
+    const outcome = row3.status;
+    const flaky = row3.flaky || Array.isArray(row3.retryAttempts) && row3.retryAttempts.some((attempt) => object2(attempt)?.status !== outcome);
     const status = !flaky && (outcome === "passed" || outcome === "failed" || outcome === "skipped") ? outcome : "unknown";
-    return { test: feature + "\x00" + row.name, files, status };
+    return { test: feature + "\x00" + row3.name, files, status };
   });
   const index = merge(rows);
   return [...index.keys()].sort().map((id) => index.get(id));
@@ -10033,7 +10033,7 @@ function readSnapshot(raw, base, head, environment2) {
   if (data.version !== 1 || !environment2 || environment2 !== data.environment || data.base !== base || data.head !== head)
     throw new Error("Impact data is for a different version, base, head or environment");
   const allowed = new Set(["version", "base", "head", "environment", "inputs", "bounds", "coverage", "historicalCtrf", "comparison"]);
-  if (Object.keys(data).some((key) => !allowed.has(key)))
+  if (Object.keys(data).some((key2) => !allowed.has(key2)))
     throw new Error("Unknown impact data field");
   const inputs = (data.inputs ?? []).map((edge) => {
     if (!path(edge.importer) || !path(edge.imported))
@@ -10062,8 +10062,8 @@ function readSnapshot(raw, base, head, environment2) {
 function compareSnapshot(decisions, comparison) {
   if (!comparison)
     return;
-  const planned = new Set(decisions.filter((row) => row.action === "run").map((row) => row.test));
-  const selected = comparison.head.filter((row) => planned.has(row.test) || planned.has(row.test.split("\x00")[0])).map((row) => row.test);
+  const planned = new Set(decisions.filter((row3) => row3.action === "run").map((row3) => row3.test));
+  const selected = comparison.head.filter((row3) => planned.has(row3.test) || planned.has(row3.test.split("\x00")[0])).map((row3) => row3.test);
   return compareImpact(selected, comparison.base, comparison.head);
 }
 var init_impact_snapshot = __esm(() => {
@@ -10114,8 +10114,8 @@ function decodeEntities(text3) {
   return text3.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[A-Za-z_][A-Za-z0-9_.:-]*);/g, (match, body) => {
     if (body.startsWith("#")) {
       const hex = body[1] === "x" || body[1] === "X";
-      const code = Number.parseInt(hex ? body.slice(2) : body.slice(1), hex ? 16 : 10);
-      return Number.isInteger(code) && code >= 0 && code <= 1114111 ? String.fromCodePoint(code) : match;
+      const code2 = Number.parseInt(hex ? body.slice(2) : body.slice(1), hex ? 16 : 10);
+      return Number.isInteger(code2) && code2 >= 0 && code2 <= 1114111 ? String.fromCodePoint(code2) : match;
     }
     return NAMED_ENTITIES[body] ?? match;
   });
@@ -10424,14 +10424,14 @@ function failureSamples(usable) {
 function countMixedKeys(usable) {
   const keys = new Map;
   for (const s of usable) {
-    const key = `${s.caseId}\x00${s.depsHash}`;
-    const k = keys.get(key) ?? { pass: false, fail: false, runs: new Set };
+    const key2 = `${s.caseId}\x00${s.depsHash}`;
+    const k = keys.get(key2) ?? { pass: false, fail: false, runs: new Set };
     if (isFailed(s))
       k.fail = true;
     else
       k.pass = true;
     k.runs.add(s.runId);
-    keys.set(key, k);
+    keys.set(key2, k);
   }
   let n = 0;
   for (const k of keys.values())
@@ -10648,8 +10648,8 @@ function shiftDays(from, days) {
 }
 async function fingerprintCase(input) {
   const material = [input.project, input.package, input.file, input.suitePath.join(">"), input.title, input.variant ?? ""].join("\x00");
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
-  return `tc_${toBase32(new Uint8Array(digest)).slice(0, 26)}`;
+  const digest2 = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
+  return `tc_${toBase32(new Uint8Array(digest2)).slice(0, 26)}`;
 }
 function rowCaseId(input) {
   return fingerprintCase({
@@ -10985,28 +10985,28 @@ function parseCtrf(text3) {
   const rows2 = tests ?? [];
   const executions = [];
   for (let index = 0;index < rows2.length; index += 1) {
-    const row = rows2[index];
-    if (row === null || typeof row !== "object")
+    const row3 = rows2[index];
+    if (row3 === null || typeof row3 !== "object")
       return { ok: false, message: `CTRF test at index ${index} is not an object` };
-    const name = typeof row.name === "string" ? row.name : "";
-    const status = toExecutionStatus(row.status);
+    const name = typeof row3.name === "string" ? row3.name : "";
+    const status = toExecutionStatus(row3.status);
     if (status === null)
-      return { ok: false, message: `CTRF test "${name}" has unknown status "${String(row.status)}"` };
-    const caseId = typeof row.extra?.caseId === "string" && row.extra.caseId !== "" ? row.extra.caseId : `tc_${slug(name)}`;
-    const attempts = Array.isArray(row.retryAttempts) ? row.retryAttempts : [];
+      return { ok: false, message: `CTRF test "${name}" has unknown status "${String(row3.status)}"` };
+    const caseId = typeof row3.extra?.caseId === "string" && row3.extra.caseId !== "" ? row3.extra.caseId : `tc_${slug(name)}`;
+    const attempts = Array.isArray(row3.retryAttempts) ? row3.retryAttempts : [];
     const failedBefore = attempts.some((attempt) => {
       const attemptStatus = toExecutionStatus(attempt?.status);
       return attemptStatus === "failed" || attemptStatus === "timed_out";
     });
-    const flaky = row.flaky === true || status === "passed" && failedBefore;
+    const flaky = row3.flaky === true || status === "passed" && failedBefore;
     executions.push({
       case: caseId,
       status,
       flaky,
       quarantined: false,
       attempt: attempts.length + 1,
-      ...typeof row.duration === "number" && Number.isFinite(row.duration) && row.duration >= 0 ? { durationMs: Math.round(row.duration) } : {},
-      ...typeof row.message === "string" && row.message !== "" ? { message: row.message } : {}
+      ...typeof row3.duration === "number" && Number.isFinite(row3.duration) && row3.duration >= 0 ? { durationMs: Math.round(row3.duration) } : {},
+      ...typeof row3.message === "string" && row3.message !== "" ? { message: row3.message } : {}
     });
   }
   return { ok: true, tool: toolVersion === undefined ? { name: toolName } : { name: toolName, version: toolVersion }, executions };
@@ -11091,7 +11091,7 @@ __export(exports_impact_plan, {
   impactDiff: () => impactDiff
 });
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { join as join10 } from "node:path";
+import { join as join12 } from "node:path";
 function git3(root, ...args) {
   return execFileSync3("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
 }
@@ -11110,8 +11110,8 @@ function impactDiff(root, since = "origin/main") {
 function validateRemote(diff, remote) {
   if (remote.base !== diff.base || remote.commit !== diff.head || remote.caseCounts != null || !["packages", "whole-catalog", "nothing"].includes(remote.selection) || [...remote.sizes].sort().join(",") !== "medium,small" || !Array.isArray(remote.cases))
     throw new Error("DevOps returned an incompatible test plan");
-  for (const row of remote.cases) {
-    if (!row.case || !row.package || typeof row.required !== "boolean" || typeof row.depsHash !== "string" || !["deps-changed", "no-impact", "unaffected", "always-affected"].includes(row.reason) || !["failed", "passed", "missing"].includes(row.evidence))
+  for (const row3 of remote.cases) {
+    if (!row3.case || !row3.package || typeof row3.required !== "boolean" || typeof row3.depsHash !== "string" || !["deps-changed", "no-impact", "unaffected", "always-affected"].includes(row3.reason) || !["failed", "passed", "missing"].includes(row3.evidence))
       throw new Error("Invalid remote test case");
   }
   return remote;
@@ -11119,7 +11119,7 @@ function validateRemote(diff, remote) {
 async function localCases(root, pkg, project) {
   const { discoverImpactCases } = await import("@deepractice-ai/devops-test-engine/test-command");
   const { rowCaseId: rowCaseId2 } = await Promise.resolve().then(() => (init_src2(), exports_src));
-  const discovered = await discoverImpactCases(join10(root, pkg));
+  const discovered = await discoverImpactCases(join12(root, pkg));
   return Promise.all(discovered.map(async ({ file, title, suite }) => ({
     package: pkg,
     file,
@@ -11131,7 +11131,7 @@ async function shadowPlan(opts) {
   const { root, project, environment: environment2 } = opts;
   const diff = impactDiff(root, opts.since);
   const { base, head, changed } = diff;
-  const snapshot = opts.snapshot === undefined ? undefined : readSnapshot(opts.snapshot, base, head, environment2);
+  const snapshot2 = opts.snapshot === undefined ? undefined : readSnapshot(opts.snapshot, base, head, environment2);
   let remote;
   let unavailable3;
   try {
@@ -11151,9 +11151,9 @@ async function shadowPlan(opts) {
     gate: remote?.cases ?? null,
     widen,
     wholePackages: named.packages,
-    inputs: snapshot?.inputs,
-    bounds: snapshot?.bounds,
-    history: snapshot?.history
+    inputs: snapshot2?.inputs,
+    bounds: snapshot2?.bounds,
+    history: snapshot2?.history
   };
   const initial = impactScope(input);
   const audited = [];
@@ -11164,7 +11164,7 @@ async function shadowPlan(opts) {
     const data = git3(root, "show", head + ":" + path2);
     audited.push(...auditedReaders(root, pkg, input, JSON.parse(data)));
   }
-  const scoped = { ...input, bounds: [...input.bounds ?? [], ...audited.map((row) => ({ importer: row.importer, imported: [] }))] };
+  const scoped = { ...input, bounds: [...input.bounds ?? [], ...audited.map((row3) => ({ importer: row3.importer, imported: [] }))] };
   const scope = audited.length ? impactScope(scoped) : initial;
   const cases = [];
   const roots = new Set(workspaceDirs);
@@ -11185,9 +11185,9 @@ async function shadowPlan(opts) {
     environment: environment2,
     changed,
     unavailable: unavailable3,
-    unknownCoverage: snapshot?.history.filter((row) => !row.files?.length).map((row) => row.test) ?? [],
+    unknownCoverage: snapshot2?.history.filter((row3) => !row3.files?.length).map((row3) => row3.test) ?? [],
     ...plan,
-    comparison: compareSnapshot(plan.decisions, snapshot?.comparison)
+    comparison: compareSnapshot(plan.decisions, snapshot2?.comparison)
   };
 }
 var init_impact_plan = __esm(() => {
@@ -11203,67 +11203,67 @@ var exports_devops_test_impact = {};
 __export(exports_devops_test_impact, {
   executeImpact: () => executeImpact
 });
-import { join as join11, relative as relative3, resolve as resolve10 } from "node:path";
-import { randomUUID as randomUUID3 } from "node:crypto";
-async function executeImpact(root, decisions, ports, read) {
+import { join as join13, relative as relative4, resolve as resolve11 } from "node:path";
+import { randomUUID as randomUUID5 } from "node:crypto";
+async function executeImpact(root, decisions, ports, read2) {
   const problems = [];
   const reports = [];
   const units = [];
   const features = [];
-  const selected = decisions.filter((row) => row.action === "run");
-  for (const pkg of new Set(selected.map((row) => row.package))) {
-    const rows2 = selected.filter((row) => row.package === pkg);
-    const dir = join11(root, pkg);
-    const cases = rows2.filter((row) => row.id !== undefined);
+  const selected = decisions.filter((row3) => row3.action === "run");
+  for (const pkg of new Set(selected.map((row3) => row3.package))) {
+    const rows2 = selected.filter((row3) => row3.package === pkg);
+    const dir = join13(root, pkg);
+    const cases = rows2.filter((row3) => row3.id !== undefined);
     if (cases.length) {
       const exactCases = cases.map(({ file, title }) => ({ file, title }));
       const run3 = await ports.engine.test({ path: dir, raw: true, exactCases });
-      const report2 = run3.ctrf && await read(run3.ctrf);
+      const report2 = run3.ctrf && await read2(run3.ctrf);
       const observed = report2 ? ctrfHistory(report2) : [];
       const required3 = new Set(cases.map((c) => c.test));
-      for (const row of observed) {
-        if (!required3.delete(row.test))
-          problems.push("unexpected scenario: " + row.test);
-        if (!row.files?.length)
-          problems.push("missing impact coverage: " + row.test);
-        if (row.status !== "passed")
-          problems.push(row.status + ": " + row.test);
+      for (const row3 of observed) {
+        if (!required3.delete(row3.test))
+          problems.push("unexpected scenario: " + row3.test);
+        if (!row3.files?.length)
+          problems.push("missing impact coverage: " + row3.test);
+        if (row3.status !== "passed")
+          problems.push(row3.status + ": " + row3.test);
       }
-      for (const key of required3)
-        problems.push("missing scenario: " + key);
+      for (const key2 of required3)
+        problems.push("missing scenario: " + key2);
       if (run3.summary.failed || run3.summary.pending || run3.summary.skipped || run3.summary.passed !== cases.length)
         problems.push("incomplete or failed features: " + pkg);
       features.push({ package: pkg, summary: run3.summary, ctrf: run3.ctrf });
       if (report2)
         reports.push({ id: run3.runId, report: report2 });
     }
-    const files = rows2.filter((row) => row.id === undefined).map((row) => row.file);
+    const files = rows2.filter((row3) => row3.id === undefined).map((row3) => row3.file);
     if (!files.length)
       continue;
     const unit2 = ports.unit;
     if (!unit2)
       throw new Error("Unit runner unavailable");
     const outfile = unit2.outfile();
-    const args = files.map((file) => "./" + relative3(dir, join11(root, file)));
+    const args = files.map((file) => "./" + relative4(dir, join13(root, file)));
     const start = unit2.now();
-    const { code } = await unit2.run(dir, [...unitBunArgs(undefined, outfile), ...args]);
+    const { code: code2 } = await unit2.run(dir, [...unitBunArgs(undefined, outfile), ...args]);
     const junit = await unit2.readJunit(outfile);
-    const lane = buildUnitLane({ pkg, code, junit, start, durationMs: unit2.now() - start, reportId: "scope-" + randomUUID3() });
+    const lane = buildUnitLane({ pkg, code: code2, junit, start, durationMs: unit2.now() - start, reportId: "scope-" + randomUUID5() });
     const required2 = new Set(files);
-    for (const row of parseJunit(junit ?? "")) {
-      if (!row.file) {
-        problems.push("unit result without file: " + row.title);
+    for (const row3 of parseJunit(junit ?? "")) {
+      if (!row3.file) {
+        problems.push("unit result without file: " + row3.title);
         continue;
       }
-      const file = relative3(root, resolve10(dir, row.file));
+      const file = relative4(root, resolve11(dir, row3.file));
       if (!files.includes(file))
         problems.push("unexpected unit: " + file);
-      if (row.status !== "skipped")
+      if (row3.status !== "skipped")
         required2.delete(file);
     }
     for (const file of required2)
       problems.push("missing unit: " + file);
-    if (code || lane.failed || !lane.passed)
+    if (code2 || lane.failed || !lane.passed)
       problems.push("incomplete or failed units: " + pkg);
     const { report, ...summary } = lane;
     units.push(summary);
@@ -11383,7 +11383,7 @@ __export(exports_check_flags, {
   UNREFERENCED_BASELINE_PATH: () => UNREFERENCED_BASELINE_PATH
 });
 import { execFileSync as execFileSync4 } from "node:child_process";
-import { join as join20 } from "node:path";
+import { join as join22 } from "node:path";
 import { readFile as readFile9 } from "node:fs/promises";
 function scanFlags(files, registry) {
   const issues = [];
@@ -11398,14 +11398,14 @@ function scanFlags(files, registry) {
   const registryFile = production.find((f) => f.path.endsWith("flag-registry.generated.ts"));
   const isRegistryFile = (file) => file === registryFile || registryFile === undefined && file.path.endsWith("flag-registry.generated.ts");
   const add = (file, offset2, message2) => issues.push({ file: file.path, line: lineOf(file.text, offset2), message: message2 });
-  const keyPatterns = [...registered].map((key) => ({
-    key,
-    literal: new RegExp(`(?:"|')${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:"|')`)
+  const keyPatterns = [...registered].map((key2) => ({
+    key: key2,
+    literal: new RegExp(`(?:"|')${key2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:"|')`)
   }));
   const referencedKeysIn = (file) => {
-    for (const { key, literal: literal2 } of keyPatterns) {
-      if (file.text.includes(key) && literal2.test(file.text))
-        referenced.add(key);
+    for (const { key: key2, literal: literal2 } of keyPatterns) {
+      if (file.text.includes(key2) && literal2.test(file.text))
+        referenced.add(key2);
     }
   };
   for (const f of production) {
@@ -11428,11 +11428,11 @@ function scanFlags(files, registry) {
       const expr = m[2].trim();
       const literal2 = /^(?:"([^"]+)"|'([^']+)')$/.exec(expr);
       if (literal2) {
-        const key = literal2[1] ?? literal2[2];
-        if (!registered.has(key))
-          add(f, m.index, `unregistered flag key "${key}"`);
+        const key2 = literal2[1] ?? literal2[2];
+        if (!registered.has(key2))
+          add(f, m.index, `unregistered flag key "${key2}"`);
         else if (countsAsReference)
-          referenced.add(key);
+          referenced.add(key2);
         continue;
       }
       if (!countsAsReference)
@@ -11443,11 +11443,11 @@ function scanFlags(files, registry) {
       }
       const declaration = flagConstants.get(expr);
       if (declaration) {
-        const key = declaration.key;
-        if (!registered.has(key))
-          add(declaration.file, declaration.offset, `unregistered flag key "${key}" from ${expr}`);
+        const key2 = declaration.key;
+        if (!registered.has(key2))
+          add(declaration.file, declaration.offset, `unregistered flag key "${key2}" from ${expr}`);
         else if (countsAsReference)
-          referenced.add(key);
+          referenced.add(key2);
         continue;
       }
       const mapParam = new RegExp(`\\.map\\s*\\(\\s*(?:async\\s*)?${expr}\\s*=>`).exec(f.text);
@@ -11463,29 +11463,29 @@ function checkFlags(files, registry, today = new Date().toISOString().slice(0, 1
   const { issues, referenced } = scanFlags(files, registry);
   const registered = new Set(Object.keys(registry));
   const registryFile = files.filter((f) => !isTest(f.path)).find((f) => f.path.endsWith("flag-registry.generated.ts"));
-  const registryLine = (key) => registryFile ? lineOf(registryFile.text, Math.max(0, registryFile.text.indexOf(`"${key}":`))) : 1;
+  const registryLine = (key2) => registryFile ? lineOf(registryFile.text, Math.max(0, registryFile.text.indexOf(`"${key2}":`))) : 1;
   const carried = new Set(unreferencedBaseline);
-  for (const key of registered) {
-    if (referenced.has(key)) {
-      if (carried.has(key))
-        issues.push({ file: UNREFERENCED_BASELINE_PATH, line: 1, key, message: `"${key}" is referenced again and must leave the baseline` });
+  for (const key2 of registered) {
+    if (referenced.has(key2)) {
+      if (carried.has(key2))
+        issues.push({ file: UNREFERENCED_BASELINE_PATH, line: 1, key: key2, message: `"${key2}" is referenced again and must leave the baseline` });
       continue;
     }
-    if (!carried.has(key))
-      issues.push({ file: "packages/praxis/flags-client/src/flag-registry.generated.ts", line: registryLine(key), key, message: `registered flag "${key}" has no non-test code reference` });
+    if (!carried.has(key2))
+      issues.push({ file: "packages/praxis/flags-client/src/flag-registry.generated.ts", line: registryLine(key2), key: key2, message: `registered flag "${key2}" has no non-test code reference` });
   }
-  const stale = [...carried].filter((key) => !registered.has(key)).sort();
-  for (const key of stale)
-    issues.push({ file: UNREFERENCED_BASELINE_PATH, line: 1, key, message: `"${key}" is no longer registered and must leave the baseline` });
-  for (const [key, def] of Object.entries(registry)) {
+  const stale = [...carried].filter((key2) => !registered.has(key2)).sort();
+  for (const key2 of stale)
+    issues.push({ file: UNREFERENCED_BASELINE_PATH, line: 1, key: key2, message: `"${key2}" is no longer registered and must leave the baseline` });
+  for (const [key2, def] of Object.entries(registry)) {
     const file = "packages/praxis/flags-client/src/flag-registry.generated.ts";
-    const line = registryLine(key);
+    const line = registryLine(key2);
     if (def.expires !== null && !isCalendarDate(def.expires))
-      issues.push({ file, line, key, message: `flag "${key}" expires must be YYYY-MM-DD` });
+      issues.push({ file, line, key: key2, message: `flag "${key2}" expires must be YYYY-MM-DD` });
     if (def.expires !== null && /^\d{4}-\d{2}-\d{2}$/.test(def.expires) && def.expires < today)
-      issues.push({ file, line, key, message: `flag "${key}" expired on ${def.expires}` });
+      issues.push({ file, line, key: key2, message: `flag "${key2}" expired on ${def.expires}` });
     if ((def.kind === "RELEASE" || def.kind === "EXPERIMENT") && def.expires === null)
-      issues.push({ file, line, key, message: `${def.kind} flag "${key}" requires expires` });
+      issues.push({ file, line, key: key2, message: `${def.kind} flag "${key2}" requires expires` });
   }
   return issues.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.message.localeCompare(b.message));
 }
@@ -11504,30 +11504,30 @@ function touchedKeys(files, base, registry) {
   const touched = new Set;
   const before = registryRows(base);
   const after = registryRows(files);
-  for (const [key, row] of after)
-    if (before.get(key) !== row)
-      touched.add(key);
-  for (const key of before.keys())
-    if (!after.has(key))
-      touched.add(key);
-  const baseRegistry = Object.fromEntries([...new Set([...Object.keys(registry), ...before.keys()])].map((key) => [key, true]));
+  for (const [key2, row3] of after)
+    if (before.get(key2) !== row3)
+      touched.add(key2);
+  for (const key2 of before.keys())
+    if (!after.has(key2))
+      touched.add(key2);
+  const baseRegistry = Object.fromEntries([...new Set([...Object.keys(registry), ...before.keys()])].map((key2) => [key2, true]));
   const was = scanFlags(base, baseRegistry).referenced;
   const is = scanFlags(files, baseRegistry).referenced;
-  for (const key of Object.keys(baseRegistry))
-    if (was.has(key) !== is.has(key))
-      touched.add(key);
+  for (const key2 of Object.keys(baseRegistry))
+    if (was.has(key2) !== is.has(key2))
+      touched.add(key2);
   return touched;
 }
 async function repositorySources(root, ports = {}) {
   const git4 = ports.git ?? ((args) => execFileSync4("git", [...args], { cwd: root, maxBuffer: 256 * 1024 * 1024 }).toString());
-  const read = ports.read ?? ((path2, base) => readFile9(base instanceof URL ? new URL(path2, base) : join20(base, path2), "utf8"));
+  const read2 = ports.read ?? ((path2, base) => readFile9(base instanceof URL ? new URL(path2, base) : join22(base, path2), "utf8"));
   const paths = git4(["ls-files", "-z", "--", "*.ts", "*.tsx", "*.js", "*.jsx"]).split("\x00").filter(Boolean);
-  return await Promise.all(paths.map(async (path2) => ({ path: path2, text: await read(path2, root) })));
+  return await Promise.all(paths.map(async (path2) => ({ path: path2, text: await read2(path2, root) })));
 }
 async function readUnreferencedBaseline(root) {
   let parsed;
   try {
-    parsed = JSON.parse(await readFile9(root instanceof URL ? new URL(UNREFERENCED_BASELINE_PATH, root) : join20(root, UNREFERENCED_BASELINE_PATH), "utf8"));
+    parsed = JSON.parse(await readFile9(root instanceof URL ? new URL(UNREFERENCED_BASELINE_PATH, root) : join22(root, UNREFERENCED_BASELINE_PATH), "utf8"));
   } catch (error) {
     if (error?.code === "ENOENT")
       return [];
@@ -11536,9 +11536,9 @@ async function readUnreferencedBaseline(root) {
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error(`${UNREFERENCED_BASELINE_PATH} must be an object of { "<key>": "<why it is still registered>" }`);
   }
-  for (const [key, reason2] of Object.entries(parsed)) {
+  for (const [key2, reason2] of Object.entries(parsed)) {
     if (typeof reason2 !== "string" || [...reason2].every((character) => INVISIBLE_OR_SPACE.has(character.codePointAt(0)))) {
-      throw new Error(`${UNREFERENCED_BASELINE_PATH}: the entry for "${key}" needs a reason — a key nobody names may stay registered only with the sentence saying why`);
+      throw new Error(`${UNREFERENCED_BASELINE_PATH}: the entry for "${key2}" needs a reason — a key nobody names may stay registered only with the sentence saying why`);
     }
   }
   return Object.keys(parsed).sort();
@@ -11650,19 +11650,19 @@ function normalizeDevopsFlags(reply) {
   if (!Array.isArray(items))
     throw new Error("devops flags list returned no items");
   return items.filter((item) => item?.lifecycle !== "archived").map((item) => {
-    const key = item?.key;
+    const key2 = item?.key;
     const kind = DEVOPS_KINDS[String(item?.kind)];
     const type = DEVOPS_TYPES[String(item?.valueType)];
-    if (!key || kind === undefined || type === undefined)
-      throw new Error(`invalid DevOps flag definition: ${String(key)} (kind ${String(item?.kind)}, valueType ${String(item?.valueType)})`);
+    if (!key2 || kind === undefined || type === undefined)
+      throw new Error(`invalid DevOps flag definition: ${String(key2)} (kind ${String(item?.kind)}, valueType ${String(item?.valueType)})`);
     const offVariation = item?.defaults?.offVariation;
     const off = Array.isArray(item?.variations) ? item.variations.find((v) => v?.id === offVariation) : undefined;
     if (off === undefined)
-      throw new Error(`invalid DevOps flag definition: ${String(key)} (no variation "${String(offVariation)}")`);
+      throw new Error(`invalid DevOps flag definition: ${String(key2)} (no variation "${String(offVariation)}")`);
     const ticket = typeof item?.removalTicket === "string" ? /(\d+)/.exec(item.removalTicket)?.[1] : undefined;
     const observeUntil = typeof item?.observeUntil === "string" ? item.observeUntil.slice(0, 10) : undefined;
     return {
-      key,
+      key: key2,
       kind,
       type,
       default: off.value,
@@ -11874,7 +11874,7 @@ __export(exports_flags_sync, {
   RETIRED_DEVELOP_PLATFORM_PROJECT: () => RETIRED_DEVELOP_PLATFORM_PROJECT,
   PLATFORM_PROJECT: () => PLATFORM_PROJECT
 });
-import { readFile as readFile10, writeFile as writeFile9 } from "node:fs/promises";
+import { readFile as readFile10, writeFile as writeFile10 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 function devopsFlagsArgv(project) {
   return ["bun", "apps/cli/src/main.ts", "api", "devops", "project", "flag", "list", "--project", project, "--all", "--json"];
@@ -11944,20 +11944,20 @@ function relativeRegistryPath(registry) {
   return path2.startsWith(root) ? path2.slice(root.length) : null;
 }
 async function baselineRegistry(registry, git4, base = "origin/main") {
-  const relative7 = relativeRegistryPath(registry);
-  if (relative7 === null)
+  const relative8 = relativeRegistryPath(registry);
+  if (relative8 === null)
     return null;
   const mergeBase2 = await git4(["merge-base", base, "HEAD"]).catch(() => ({ code: 1, output: "" }));
   const sha = mergeBase2.code === 0 ? (mergeBase2.output.trim().split(`
 `)[0] ?? "").trim() : "";
   if (sha === "")
     return null;
-  const shown = await git4(["show", `${sha}:${relative7}`]).catch(() => ({ code: 1, output: "" }));
+  const shown = await git4(["show", `${sha}:${relative8}`]).catch(() => ({ code: 1, output: "" }));
   return shown.code === 0 ? shown.output : null;
 }
 async function checkRegistrySync(ports = {}) {
   const registry = ports.registry ?? registryUrl;
-  const read = ports.read ?? ((target) => readFile10(target, "utf8"));
+  const read2 = ports.read ?? ((target) => readFile10(target, "utf8"));
   const log = ports.log ?? console.log;
   const error = ports.error ?? console.error;
   const lines = [];
@@ -11965,7 +11965,7 @@ async function checkRegistrySync(ports = {}) {
     lines.push(line2);
     log(line2);
   };
-  const pushed = await read(registry);
+  const pushed = await read2(registry);
   const baseline = ports.baseline !== undefined ? await ports.baseline(registry) : await baselineRegistry(registry, ports.git ?? defaultGit);
   const devops = baseline !== null && pushed === baseline ? { flags: null, why: null } : await (ports.devops ?? readDevopsFlags)();
   const live = devops.flags === null ? null : renderRegistry(devops.flags);
@@ -11989,17 +11989,17 @@ async function checkRegistrySync(ports = {}) {
 function reconcileBaseline(baselineText, files, registeredKeys, today) {
   const current2 = baselineText === null ? {} : JSON.parse(baselineText);
   const registered = new Set(registeredKeys);
-  const { referenced } = scanFlags(files, Object.fromEntries(registeredKeys.map((key) => [key, null])));
+  const { referenced } = scanFlags(files, Object.fromEntries(registeredKeys.map((key2) => [key2, null])));
   const next = {};
-  for (const [key, reason2] of Object.entries(current2)) {
+  for (const [key2, reason2] of Object.entries(current2)) {
     const syncOwned = typeof reason2 === "string" && reason2.includes(SYNC_BASELINE_MARKER);
-    if (syncOwned && (referenced.has(key) || !registered.has(key)))
+    if (syncOwned && (referenced.has(key2) || !registered.has(key2)))
       continue;
-    next[key] = reason2;
+    next[key2] = reason2;
   }
-  for (const key of [...registered].sort()) {
-    if (!referenced.has(key) && !(key in next))
-      next[key] = syncBaselineReason(today);
+  for (const key2 of [...registered].sort()) {
+    if (!referenced.has(key2) && !(key2 in next))
+      next[key2] = syncBaselineReason(today);
   }
   return `${JSON.stringify(next, null, 2)}
 `;
@@ -12013,12 +12013,12 @@ function repositoryBaseline() {
         return null;
       throw error;
     }),
-    write: (text3) => writeFile9(path2, text3)
+    write: (text3) => writeFile10(path2, text3)
   };
 }
 async function syncFlags(ports = {}) {
   const registry = ports.registry ?? registryUrl;
-  const write = ports.write ?? ((target, text3) => writeFile9(target, text3));
+  const write = ports.write ?? ((target, text3) => writeFile10(target, text3));
   const log = ports.log ?? console.log;
   const error = ports.error ?? console.error;
   const devops = await (ports.devops ?? readDevopsFlags)();
@@ -12072,13 +12072,13 @@ var init_deadline_signal = __esm(() => {
 
 // ../../packages/praxis/resilience/src/sleep.ts
 function sleep3(ms) {
-  return new Promise((resolve17) => setTimeout(resolve17, ms));
+  return new Promise((resolve18) => setTimeout(resolve18, ms));
 }
 
 // ../../packages/praxis/resilience/src/retry.ts
-async function retry2(fn, opts) {
+async function retry3(fn, opts) {
   const shouldRetry = opts.shouldRetry ?? (() => true);
-  const delay = opts.delay ?? (() => 0);
+  const delay2 = opts.delay ?? (() => 0);
   let lastError;
   for (let attempt = 0;attempt <= opts.retries; attempt++) {
     try {
@@ -12086,7 +12086,7 @@ async function retry2(fn, opts) {
     } catch (err) {
       lastError = err;
       if (attempt < opts.retries && shouldRetry(err, attempt)) {
-        const delayMs = delay(attempt);
+        const delayMs = delay2(attempt);
         opts.onRetry?.(err, attempt, delayMs);
         if (delayMs > 0)
           await sleep3(delayMs);
@@ -12214,9 +12214,9 @@ function bodyCode(record2) {
     return;
   for (const entry of errors2) {
     if (typeof entry === "object" && entry !== null) {
-      const code = numberField(entry, "code");
-      if (code !== undefined)
-        return code;
+      const code2 = numberField(entry, "code");
+      if (code2 !== undefined)
+        return code2;
     }
   }
   return;
@@ -12228,8 +12228,8 @@ function codeInText(text3) {
   const trailing = TRAILING_CODE_IN_TEXT.exec(text3);
   return trailing === null ? undefined : Number(trailing[1]);
 }
-function numberField(record2, key) {
-  const value = record2?.[key];
+function numberField(record2, key2) {
+  const value = record2?.[key2];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 function isResponse(error) {
@@ -12262,14 +12262,14 @@ async function withTransientRetry(operation, run5, options) {
   const baseDelayMs = options.baseDelayMs ?? 200;
   const maxDelayMs = options.maxDelayMs ?? 5000;
   const random = options.random ?? Math.random;
-  const sleep4 = options.sleep ?? ((ms) => new Promise((resolve17) => setTimeout(resolve17, ms)));
+  const sleep4 = options.sleep ?? ((ms) => new Promise((resolve18) => setTimeout(resolve18, ms)));
   const now = options.now ?? Date.now;
   const classify = options.classify ?? classifyFailure;
   const startedAt = now();
   let waitMs = 0;
   let verdict;
   try {
-    return await retry2(async (attempt) => {
+    return await retry3(async (attempt) => {
       if (attempt > 0) {
         if (verdict !== undefined && verdict.kind !== "permanent" && verdict.kind !== "unknown") {
           options.onRetry?.({
@@ -12691,7 +12691,7 @@ var init_transient = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/cdn.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash10 } from "node:crypto";
 function cdnTarget(env) {
   return { origin: env === "develop" ? "https://cdn-develop.deepraxis.com" : "https://cdn.deepraxis.com", bucket: `praxis-kit-assets-${env}` };
 }
@@ -12700,17 +12700,17 @@ function usesConsoleCdn(zones, relativePath) {
     return false;
   return zones.some((zone) => relativePath === `apps/console-${zone.name}` && zone.cdnAssets === true);
 }
-function publicPath(relative7) {
-  return /^_next\/static\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(relative7) && !relative7.includes("..") && !relative7.split("/").some((part) => part === "server" || part === "ssr");
+function publicPath(relative8) {
+  return /^_next\/static\/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(relative8) && !relative8.includes("..") && !relative8.split("/").some((part) => part === "server" || part === "ssr");
 }
-function publicConsoleAsset(relative7) {
-  if (!publicPath(relative7))
+function publicConsoleAsset(relative8) {
+  if (!publicPath(relative8))
     return null;
-  const extension = relative7.split(".").pop() ?? "";
+  const extension = relative8.split(".").pop() ?? "";
   const contentType = types6[extension];
-  if (!contentType || extension === "json" && !publicJson.test(relative7))
+  if (!contentType || extension === "json" && !publicJson.test(relative8))
     return null;
-  return { key: `console/${relative7}`, contentType };
+  return { key: `console/${relative8}`, contentType };
 }
 async function collectConsoleAssets(clientDir, ports) {
   const assets = [];
@@ -12814,10 +12814,10 @@ async function ensureCdnArtifacts(artifacts, env, ports, options = {}) {
     const bytes = await ports.get(`${source.origin}/${artifact.key}`);
     if (!bytes)
       throw new Error(`CDN artifact ${artifact.key} is on neither CDN: upload it to ${source.bucket} first`);
-    const sha256 = createHash8("sha256").update(bytes).digest("hex");
+    const sha256 = createHash10("sha256").update(bytes).digest("hex");
     if (sha256 !== artifact.sha256)
       throw new Error(`CDN artifact ${artifact.key} on develop has sha256 ${sha256}`);
-    const md5 = createHash8("md5").update(bytes).digest("hex");
+    const md5 = createHash10("md5").update(bytes).digest("hex");
     await ports.put({ key: artifact.key, contentType: artifact.contentType, md5, size: bytes.length, bytes }, target.bucket);
     const after = await headWithRetry(ports.head, `${target.origin}/${artifact.key}`, options.sleep);
     if (after.status !== 200 || !etagMatches(after.etag, md5))
@@ -12841,31 +12841,31 @@ function realCdnPorts(options) {
         throw new Error(`CDN GET failed: ${url} (HTTP ${response.status})`);
       return new Uint8Array(await response.arrayBuffer());
     },
-    async put(object2, bucket) {
+    async put(object3, bucket) {
       const account = await options.accountId();
-      const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/r2/buckets/${encodeURIComponent(bucket)}/objects/${object2.key.split("/").map(encodeURIComponent).join("/")}`;
+      const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/r2/buckets/${encodeURIComponent(bucket)}/objects/${object3.key.split("/").map(encodeURIComponent).join("/")}`;
       const redact2 = (text3) => text3.replaceAll(options.token, "[REDACTED]").replace(/Bearer\s+[^\s"']+/gi, "Bearer [REDACTED]");
-      await withTransientRetry(`CDN PUT ${object2.key}`, async () => {
+      await withTransientRetry(`CDN PUT ${object3.key}`, async () => {
         let response;
         try {
-          const body = object2.bytes ?? options.openFile(object2.file);
+          const body = object3.bytes ?? options.openFile(object3.file);
           response = await options.fetchApi(url, {
             method: "PUT",
-            headers: { Authorization: `Bearer ${options.token}`, "content-type": object2.contentType, "cache-control": CDN_CACHE_CONTROL, "content-length": String(object2.size) },
+            headers: { Authorization: `Bearer ${options.token}`, "content-type": object3.contentType, "cache-control": CDN_CACHE_CONTROL, "content-length": String(object3.size) },
             body,
             signal: AbortSignal.timeout(120000)
           });
         } catch (error) {
-          throw new Error(`CDN PUT failed: ${object2.key} (${redact2(error instanceof Error ? error.message : "network failure")})`);
+          throw new Error(`CDN PUT failed: ${object3.key} (${redact2(error instanceof Error ? error.message : "network failure")})`);
         }
         if (response.ok)
           return;
-        throw Object.assign(new Error(`CDN PUT failed: ${object2.key} (HTTP ${response.status})`), { status: response.status });
+        throw Object.assign(new Error(`CDN PUT failed: ${object3.key} (HTTP ${response.status})`), { status: response.status });
       }, { idempotent: true, ...DEPLOY_RETRY_PROFILE, sleep: sleep4 });
     }
   };
 }
-var CDN_CACHE_CONTROL = "public, max-age=31536000, immutable", types6, publicJson, realSleep = (ms) => new Promise((resolve17) => setTimeout(resolve17, ms)), artifactKey;
+var CDN_CACHE_CONTROL = "public, max-age=31536000, immutable", types6, publicJson, realSleep = (ms) => new Promise((resolve18) => setTimeout(resolve18, ms)), artifactKey;
 var init_cdn = __esm(() => {
   init_transient();
   types6 = {
@@ -12997,7 +12997,7 @@ function scheduleGaps(gaps) {
 var objects = (value) => Array.isArray(value) ? value.filter((v) => v !== null && typeof v === "object") : [], str = (value) => typeof value === "string" && value !== "" ? [value] : [];
 
 // ../cli/src/devops/adapters/frontend.ts
-import { createHash as createHash9 } from "node:crypto";
+import { createHash as createHash11 } from "node:crypto";
 import { posix as posix6 } from "node:path";
 function reExportedViteConfig(source) {
   const match = /export\s*\{\s*default\s*\}\s*from\s*["']([^"']+)["']/.exec(source);
@@ -13037,12 +13037,12 @@ function buildEnvOf(input) {
   const vars = effectiveConfig(input.wrangler, input.environment).vars;
   const env = { CLOUDFLARE_ENV: input.environment === "production" ? "production" : "" };
   if (vars !== null && typeof vars === "object") {
-    for (const [key, value] of Object.entries(vars))
-      if (key.startsWith("NEXT_PUBLIC_") && typeof value === "string")
-        env[key] = value;
+    for (const [key2, value] of Object.entries(vars))
+      if (key2.startsWith("NEXT_PUBLIC_") && typeof value === "string")
+        env[key2] = value;
   }
   if (input.commit !== "") {
-    const identity2 = (salt) => createHash9("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
+    const identity2 = (salt) => createHash11("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
     env.PRAXIS_DEVOPS_BUILD_ID = input.commit;
     env.__VINEXT_SHARED_RSC_COMPATIBILITY_ID = identity2("rsc-compatibility");
     env.__VINEXT_SHARED_RSC_BUILD_IDENTITY = identity2("rsc-build");
@@ -13076,7 +13076,7 @@ function extraModulesOf(files, mainModule) {
 function assetDigest(files) {
   const manifest = [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((file) => `${file.name}\x00${file.sha256}
 `).join("");
-  return createHash9("sha256").update(manifest).digest("hex");
+  return createHash11("sha256").update(manifest).digest("hex");
 }
 var VITE_CONFIG_FILES, REDIRECT_FILE = ".wrangler/deploy/config.json";
 var init_frontend = __esm(() => {
@@ -13224,10 +13224,10 @@ function consumerSettings(settings) {
     retry_delay: "retry_delay"
   };
   const out = {};
-  for (const [key, value] of Object.entries(settings)) {
-    if (!(key in map) || value === undefined)
+  for (const [key2, value] of Object.entries(settings)) {
+    if (!(key2 in map) || value === undefined)
       continue;
-    out[map[key]] = key === "max_batch_timeout" && typeof value === "number" ? value * 1000 : value;
+    out[map[key2]] = key2 === "max_batch_timeout" && typeof value === "number" ? value * 1000 : value;
   }
   return out;
 }
@@ -13240,8 +13240,8 @@ var init_cloudflare = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/images.ts
-import { createHash as createHash10 } from "node:crypto";
-import { dirname as dirname15, resolve as resolve17 } from "node:path";
+import { createHash as createHash12 } from "node:crypto";
+import { dirname as dirname15, resolve as resolve18 } from "node:path";
 function containerSpecs(config) {
   const specs = [];
   for (const entry of recs(config.containers)) {
@@ -13316,7 +13316,7 @@ async function contextFiles(ports, contextDir, dockerignore, dockerfile) {
       candidates2.add(source);
       continue;
     }
-    const inside4 = await ports.listFiles(resolve17(contextDir, source));
+    const inside4 = await ports.listFiles(resolve18(contextDir, source));
     if (inside4.length === 0)
       candidates2.add(source);
     else
@@ -13327,9 +13327,9 @@ async function contextFiles(ports, contextDir, dockerignore, dockerfile) {
   return { paths: paths.filter((path2) => !isEnvdBinary(path2)), envdPath: paths.find(isEnvdBinary) ?? null };
 }
 function imageDigest(input) {
-  const hash = createHash10("sha256");
+  const hash2 = createHash12("sha256");
   const add = (path2, content) => {
-    hash.update(JSON.stringify([path2, content.length]) + `
+    hash2.update(JSON.stringify([path2, content.length]) + `
 `).update(content);
   };
   add("Dockerfile", input.dockerfile);
@@ -13339,10 +13339,10 @@ function imageDigest(input) {
     add(path2, input.sources.get(path2));
   if (input.envdPath !== null)
     add(input.envdPath, input.envdSourceHash);
-  return hash.digest("hex");
+  return hash2.digest("hex");
 }
-function imageTag(digest) {
-  return digest.slice(0, 16);
+function imageTag(digest2) {
+  return digest2.slice(0, 16);
 }
 function imageRepository(wranglerName, dockerfile) {
   const suffix = "-develop";
@@ -13425,10 +13425,10 @@ async function layeredIdentity(ports, input) {
   const thinSources = await sourcesOf(thin.paths);
   if (!thinSources.ok)
     return thinSources;
-  const digest = imageDigest({ dockerfile: `${envdText}
+  const digest2 = imageDigest({ dockerfile: `${envdText}
 # praxis-base ${baseTag}
 `, dockerignore: envdIgnore, sources: thinSources.sources, envdSourceHash: await ports.envdSourceHash(), envdPath: thin.envdPath });
-  return { ok: true, digest, baseTag, baseDockerfile, envdDockerfile };
+  return { ok: true, digest: digest2, baseTag, baseDockerfile, envdDockerfile };
 }
 function containersPushArgs(tag) {
   return ["wrangler", "containers", "push", tag];
@@ -13491,7 +13491,7 @@ async function ensureImages(ports, input) {
     const repository = imageRepository(str2(wrangler.name), spec.dockerfile);
     if (repository === null)
       return { ok: false, failure: `cannot derive an environment-independent image name from Worker name ${JSON.stringify(str2(wrangler.name))} and Dockerfile ${spec.dockerfile}` };
-    const dockerfile = resolve17(targetDir2, spec.dockerfile), context = resolve17(targetDir2, spec.context);
+    const dockerfile = resolve18(targetDir2, spec.dockerfile), context = resolve18(targetDir2, spec.context);
     const text3 = await ports.read(dockerfile);
     if (text3 === null)
       return { ok: false, failure: `the container ${spec.className} names ${spec.dockerfile}, which does not exist` };
@@ -13614,10 +13614,10 @@ async function ensureImages(ports, input) {
       build2 = dockerBuildLayerArgs(source.layered.envdDockerfile, tag, source.context, baseImage);
     }
     ports.out(`$ docker ${build2.join(" ")}`);
-    const code = await ports.exec("docker", build2, targetDir2);
-    if (code !== 0) {
+    const code2 = await ports.exec("docker", build2, targetDir2);
+    if (code2 !== 0) {
       await reclaim();
-      return { ok: false, failure: `docker build of ${tag} exited ${code}` };
+      return { ok: false, failure: `docker build of ${tag} exited ${code2}` };
     }
     const pushed = await push(tag);
     if (pushed !== 0) {
@@ -13666,9 +13666,9 @@ function projectEnvironment(wrangler, environment2) {
   if (!isRec2(block))
     return null;
   const projected = { ...block };
-  for (const key of INHERITABLE)
-    if (!(key in projected) && key in wrangler)
-      projected[key] = wrangler[key];
+  for (const key2 of INHERITABLE)
+    if (!(key2 in projected) && key2 in wrangler)
+      projected[key2] = wrangler[key2];
   if (str3(projected.name) === undefined) {
     const base = str3(wrangler.name);
     if (base !== undefined)
@@ -13918,16 +13918,16 @@ function collectBindings(config, own, assetsDir) {
     if (className !== undefined && image !== undefined)
       gaps.push({ kind: "container", className, image });
   }
-  for (const key of KNOWN_UNSUPPORTED) {
-    if (config[key] !== undefined)
-      refusals.push({ kind: "unsupported-binding", binding: key, type: key });
+  for (const key2 of KNOWN_UNSUPPORTED) {
+    if (config[key2] !== undefined)
+      refusals.push({ kind: "unsupported-binding", binding: key2, type: key2 });
   }
-  for (const [key, value] of Object.entries(config)) {
-    if (NON_BINDING_KEYS.has(key) || KNOWN_UNSUPPORTED.includes(key))
+  for (const [key2, value] of Object.entries(config)) {
+    if (NON_BINDING_KEYS.has(key2) || KNOWN_UNSUPPORTED.includes(key2))
       continue;
     const shaped = Array.isArray(value) ? recs2(value).some((entry) => ("binding" in entry)) : isRec2(value) && (("binding" in value) || ("bindings" in value));
     if (shaped)
-      refusals.push({ kind: "unsupported-binding", binding: key, type: key });
+      refusals.push({ kind: "unsupported-binding", binding: key2, type: key2 });
   }
   return { bindings, refs, gaps, refusals };
 }
@@ -14053,18 +14053,18 @@ function generateTargetTf(input) {
   }
   if (isRec2(config.assets) && input.bundle.assetsDir !== null) {
     const assetConfig = {};
-    for (const key of ["html_handling", "not_found_handling", "run_worker_first"])
-      if (config.assets[key] !== undefined)
-        assetConfig[key] = config.assets[key];
+    for (const key2 of ["html_handling", "not_found_handling", "run_worker_first"])
+      if (config.assets[key2] !== undefined)
+        assetConfig[key2] = config.assets[key2];
     worker.assets = { directory: input.bundle.assetsDir, ...Object.keys(assetConfig).length > 0 ? { config: assetConfig } : {} };
   }
   if (dependsOn.length > 0)
     worker.depends_on = dependsOn;
   const resource = { cloudflare_workers_script: { worker } };
   const data2 = {};
-  const addResource = (type, key, body) => {
+  const addResource = (type, key2, body) => {
     const group = resource[type] ?? {};
-    group[key] = body;
+    group[key2] = body;
     resource[type] = group;
   };
   if (config.workers_dev === true)
@@ -14091,11 +14091,11 @@ function generateTargetTf(input) {
     if (str3(entry.zone_id))
       zoneId = entry.zone_id;
     else {
-      const key = `zone_${sanitize(zoneName)}`;
+      const key2 = `zone_${sanitize(zoneName)}`;
       const zones = data2.cloudflare_zone ?? {};
-      zones[key] = { filter: { name: zoneName } };
+      zones[key2] = { filter: { name: zoneName } };
       data2.cloudflare_zone = zones;
-      zoneId = `\${data.cloudflare_zone.${key}.zone_id}`;
+      zoneId = `\${data.cloudflare_zone.${key2}.zone_id}`;
     }
     addResource("cloudflare_workers_route", `route_${index}`, { zone_id: zoneId, pattern, script: WORKER_REF });
   });
@@ -14244,7 +14244,7 @@ var init_generate2 = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/build-inputs.ts
-import { isAbsolute as isAbsolute6, relative as relative7, resolve as resolve18 } from "node:path";
+import { isAbsolute as isAbsolute8, relative as relative8, resolve as resolve19 } from "node:path";
 function metafileInputPaths(text3, workingDir) {
   if (text3 === null)
     return { ok: false, reason: "the bundle wrote no metafile" };
@@ -14257,14 +14257,14 @@ function metafileInputPaths(text3, workingDir) {
   const inputs = value !== null && typeof value === "object" ? value.inputs : undefined;
   if (inputs === null || typeof inputs !== "object" || Array.isArray(inputs))
     return { ok: false, reason: "the metafile has no inputs" };
-  const paths = Object.keys(inputs).filter((key) => !NAMESPACED.test(key)).map((key) => resolve18(workingDir, key));
+  const paths = Object.keys(inputs).filter((key2) => !NAMESPACED.test(key2)).map((key2) => resolve19(workingDir, key2));
   return paths.length === 0 ? { ok: false, reason: "the metafile lists no input file" } : { ok: true, paths };
 }
 function repositoryInputs(paths, root, realpaths) {
   const files = new Set;
   for (const path2 of paths) {
-    const rel = relative7(root, realpaths.get(path2) ?? path2);
-    if (rel === "" || isAbsolute6(rel) || rel === ".." || rel.startsWith("../"))
+    const rel = relative8(root, realpaths.get(path2) ?? path2);
+    if (rel === "" || isAbsolute8(rel) || rel === ".." || rel.startsWith("../"))
       continue;
     const segments = rel.split("/");
     if (segments.includes("node_modules") || segments.includes(".wrangler"))
@@ -14302,7 +14302,7 @@ function viteInputPaths(texts) {
     }
     const fragment = value !== null && typeof value === "object" ? value : {};
     const files = fragment.kind === "plan" ? fragment.config : fragment.modules;
-    if (!Array.isArray(files) || !files.every((file) => typeof file === "string" && isAbsolute6(file))) {
+    if (!Array.isArray(files) || !files.every((file) => typeof file === "string" && isAbsolute8(file))) {
       return { ok: false, reason: "a front-end module record lists a path that is not absolute" };
     }
     if (fragment.kind === "plan" && Array.isArray(fragment.environments)) {
@@ -14366,9 +14366,9 @@ function dockerBuilderPort(environment2, io, hostOf) {
       const { config } = parsed;
       const dir = await io.makeDir();
       const cleanup = () => io.remove(dir);
-      const fail = async (code, failure2) => {
+      const fail = async (code2, failure2) => {
         await cleanup();
-        return { ok: false, code, failure: failure2 };
+        return { ok: false, code: code2, failure: failure2 };
       };
       const certDir = `${dir}/certs`;
       await io.exec("mkdir", ["-p", certDir]);
@@ -14484,14 +14484,14 @@ function toHex(buffer) {
 function sha256Hex3(data2) {
   return crypto.subtle.digest("SHA-256", encoder2.encode(data2)).then(toHex);
 }
-function hmacSha256Hex(key, data2) {
-  return crypto.subtle.importKey("raw", encoder2.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]).then((cryptoKey) => crypto.subtle.sign("HMAC", cryptoKey, encoder2.encode(data2))).then(toHex);
+function hmacSha256Hex(key2, data2) {
+  return crypto.subtle.importKey("raw", encoder2.encode(key2), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]).then((cryptoKey) => crypto.subtle.sign("HMAC", cryptoKey, encoder2.encode(data2))).then(toHex);
 }
 function encodeQueryValue(value) {
   return encodeURIComponent(value).replace(/!/g, "%21").replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/\*/g, "%2A");
 }
 function canonicalQuery(query) {
-  return Object.keys(query).sort().map((key) => `${key}=${encodeQueryValue(query[key])}`).join("&");
+  return Object.keys(query).sort().map((key2) => `${key2}=${encodeQueryValue(query[key2])}`).join("&");
 }
 function acs3Timestamp(now) {
   return now.toISOString().replace(/\.\d+Z$/, "Z");
@@ -14562,17 +14562,17 @@ function parseObject(text3) {
     throw error;
   }
 }
-function isSuccessCode(code) {
-  if (code === undefined || code === null)
+function isSuccessCode(code2) {
+  if (code2 === undefined || code2 === null)
     return true;
-  return code === 200 || typeof code === "string" && ["200", "success", "ok"].includes(code.trim().toLowerCase());
+  return code2 === 200 || typeof code2 === "string" && ["200", "success", "ok"].includes(code2.trim().toLowerCase());
 }
 function errorOf(status, body, text3, action) {
-  const code = asString(body?.Code) ?? asString(body?.code);
+  const code2 = asString(body?.Code) ?? asString(body?.code);
   const detail = asString(body?.Message) ?? asString(body?.message);
   const requestId = asString(body?.RequestId) ?? asString(body?.requestId);
   const message2 = detail ?? (text3 === "" ? `HTTP ${status}` : text3.slice(0, 500));
-  return new AliyunApiError(status, code, `${code === undefined ? "" : `${code}: `}${message2}`, requestId, action);
+  return new AliyunApiError(status, code2, `${code2 === undefined ? "" : `${code2}: `}${message2}`, requestId, action);
 }
 async function rpcCall(call3) {
   const query = {
@@ -14619,11 +14619,11 @@ var init_rpc = __esm(() => {
     code;
     requestId;
     action;
-    constructor(status, code, message2, requestId, action) {
+    constructor(status, code2, message2, requestId, action) {
       super(message2);
       this.name = "AliyunApiError";
       this.status = status;
-      this.code = code;
+      this.code = code2;
       this.requestId = requestId;
       this.action = action;
     }
@@ -14669,8 +14669,8 @@ function isRateLimited(signal) {
     return false;
   if (signal.status === 429)
     return true;
-  const code = (signal.cfErrorCodes ?? []).find((candidate) => candidate === 971);
-  return code !== undefined && signal.message !== undefined && CF_RATE_LIMIT_WORDING.test(signal.message);
+  const code2 = (signal.cfErrorCodes ?? []).find((candidate) => candidate === 971);
+  return code2 !== undefined && signal.message !== undefined && CF_RATE_LIMIT_WORDING.test(signal.message);
 }
 function classifySignal(signal) {
   switch (signal.kind) {
@@ -14686,14 +14686,14 @@ function classifySignal(signal) {
       if (signal.unreadableBody === true) {
         return { transient: true, reason: `HTTP ${signal.status} with no readable body` };
       }
-      const rateLimitCode = (signal.cfErrorCodes ?? []).find((code) => code === 971);
+      const rateLimitCode = (signal.cfErrorCodes ?? []).find((code2) => code2 === 971);
       if (rateLimitCode !== undefined && !(signal.message !== undefined && CF_RATE_LIMIT_WORDING.test(signal.message))) {
         return {
           transient: false,
           reason: `Cloudflare error code ${rateLimitCode} without rate-limit wording (quota or permission, not throttling)`
         };
       }
-      const knownCode = (signal.cfErrorCodes ?? []).find((code) => CLOUDFLARE_TRANSIENT_ERROR_CODES.has(code));
+      const knownCode = (signal.cfErrorCodes ?? []).find((code2) => CLOUDFLARE_TRANSIENT_ERROR_CODES.has(code2));
       if (knownCode !== undefined) {
         return { transient: true, reason: `Cloudflare error code ${knownCode} (known transient)` };
       }
@@ -14768,7 +14768,7 @@ async function withCloudflareRetry(options) {
 }
 async function abortableSleep(ms, signal) {
   signal?.throwIfAborted();
-  await new Promise((resolve19, reject) => {
+  await new Promise((resolve20, reject) => {
     const timer = setTimeout(finish, ms);
     const abort = () => finish(signal?.reason ?? new DOMException("Aborted", "AbortError"));
     function finish(error) {
@@ -14777,7 +14777,7 @@ async function abortableSleep(ms, signal) {
       if (error !== undefined)
         reject(error);
       else
-        resolve19();
+        resolve20();
     }
     signal?.addEventListener("abort", abort, { once: true });
   });
@@ -14807,12 +14807,12 @@ var init_cf_registry = __esm(() => {
 
 // ../cli/src/devops/adapters/real-ports.ts
 import { spawn as spawn5 } from "node:child_process";
-import { createHash as createHash11 } from "node:crypto";
+import { createHash as createHash13 } from "node:crypto";
 import { createReadStream as createReadStream2, existsSync as existsSync5 } from "node:fs";
-import { copyFile, mkdir as mkdir8, mkdtemp, readdir as readdir3, readFile as readFile11, realpath as realpath3, rm as rm4, writeFile as writeFile10 } from "node:fs/promises";
+import { copyFile, mkdir as mkdir9, mkdtemp, readdir as readdir3, readFile as readFile11, realpath as realpath4, rm as rm4, writeFile as writeFile11 } from "node:fs/promises";
 import { rmSync as rmSync3 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { dirname as dirname16, join as join21 } from "node:path";
+import { dirname as dirname16, join as join23 } from "node:path";
 function nodePorts() {
   const listFiles = async (base) => {
     const out = [];
@@ -14840,7 +14840,7 @@ function nodePorts() {
     exec: (cmd, args, cwd, env) => new Promise((done, fail) => {
       const child = spawn5(cmd, [...args], { cwd, stdio: "inherit", env: env === undefined ? process.env : { ...process.env, ...env } });
       child.once("error", fail);
-      child.once("close", (code) => done(code ?? 1));
+      child.once("close", (code2) => done(code2 ?? 1));
     }),
     execTee: (cmd, args, cwd, env) => new Promise((done, fail) => {
       const child = spawn5(cmd, [...args], { cwd, stdio: ["ignore", "pipe", "pipe"], env: env === undefined ? process.env : { ...process.env, ...env } });
@@ -14857,7 +14857,7 @@ function nodePorts() {
         keep(chunk);
       });
       child.once("error", fail);
-      child.once("close", (code) => done({ code: code ?? 1, tail }));
+      child.once("close", (code2) => done({ code: code2 ?? 1, tail }));
     }),
     execCapture: (cmd, args, cwd, env) => new Promise((done, fail) => {
       const child = spawn5(cmd, [...args], { cwd, stdio: ["ignore", "pipe", "inherit"], env: env === undefined ? process.env : { ...process.env, ...env } });
@@ -14866,7 +14866,7 @@ function nodePorts() {
         stdout += chunk.toString();
       });
       child.once("error", fail);
-      child.once("close", (code) => done({ code: code ?? 1, stdout }));
+      child.once("close", (code2) => done({ code: code2 ?? 1, stdout }));
     }),
     envdSourceHash: async () => {
       const file = `${process.cwd()}/apps/env/images/scripts/envd-artifact`;
@@ -14883,19 +14883,19 @@ function nodePorts() {
       }
     },
     write: async (path2, content) => {
-      await mkdir8(dirname16(path2), { recursive: true });
-      await writeFile10(path2, content);
+      await mkdir9(dirname16(path2), { recursive: true });
+      await writeFile11(path2, content);
     },
     sha256: async (path2) => {
       try {
-        return createHash11("sha256").update(await readFile11(path2)).digest("hex");
+        return createHash13("sha256").update(await readFile11(path2)).digest("hex");
       } catch {
         return null;
       }
     },
     realpath: async (path2) => {
       try {
-        return await realpath3(path2);
+        return await realpath4(path2);
       } catch {
         return null;
       }
@@ -14910,7 +14910,7 @@ function nodePorts() {
     remove: (path2) => rm4(path2, { recursive: true, force: true }),
     listFiles,
     hashFile: async (path2) => {
-      const md5 = createHash11("md5"), sha = createHash11("sha256");
+      const md5 = createHash13("md5"), sha = createHash13("sha256");
       let size = 0;
       for await (const chunk of createReadStream2(path2)) {
         md5.update(chunk);
@@ -14947,19 +14947,19 @@ function nodeDockerBuilderIo(environment2 = process.env) {
         clearTimeout(timer);
       done({ code: 127, stdout, stderr: error.message, timedOut });
     });
-    child.once("close", (code) => {
+    child.once("close", (code2) => {
       if (timer !== undefined)
         clearTimeout(timer);
-      done({ code: code ?? 1, stdout, stderr, timedOut });
+      done({ code: code2 ?? 1, stdout, stderr, timedOut });
     });
   });
   return {
     makeDir: async () => {
-      const dir = await mkdtemp(join21(tmpdir3(), "praxis-docker-builder-"));
+      const dir = await mkdtemp(join23(tmpdir3(), "praxis-docker-builder-"));
       process.once("exit", () => rmSync3(dir, { recursive: true, force: true }));
       return dir;
     },
-    writeSecret: (path2, content) => writeFile10(path2, content, { mode: 384 }),
+    writeSecret: (path2, content) => writeFile11(path2, content, { mode: 384 }),
     remove: (path2) => rm4(path2, { recursive: true, force: true }),
     exec: async (cmd, args) => (await run5(cmd, args)).code,
     capture: async (cmd, args) => {
@@ -15004,7 +15004,7 @@ function ghcrMirrorPush(environment2 = process.env) {
     child.once("error", fail);
     if (stdin !== undefined)
       child.stdin?.end(stdin);
-    child.once("close", (code) => done(code ?? 1));
+    child.once("close", (code2) => done(code2 ?? 1));
   });
   return async (local, mirror, docker) => {
     const token2 = environment2.GHCR_PUSH_TOKEN;
@@ -15016,9 +15016,9 @@ function ghcrMirrorPush(environment2 = process.env) {
     if (login2 !== 0)
       return login2;
     for (const args of mirrorPushArgs(local, mirror)) {
-      const code = await run5(args, undefined, docker);
-      if (code !== 0)
-        return code;
+      const code2 = await run5(args, undefined, docker);
+      if (code2 !== 0)
+        return code2;
     }
     return 0;
   };
@@ -15108,7 +15108,7 @@ var init_manifest = __esm(() => {
 });
 
 // ../../services/eventbus/src/manifest-build.ts
-import { join as join22, relative as relative8 } from "node:path";
+import { join as join24, relative as relative9 } from "node:path";
 async function collectSchemaFiles(root) {
   const paths = [];
   for await (const path2 of new Bun.Glob("**/events.schema.json").scan({ cwd: root, dot: false })) {
@@ -15119,9 +15119,9 @@ async function collectSchemaFiles(root) {
   const files = [];
   for (const path2 of paths) {
     try {
-      files.push(JSON.parse(await Bun.file(join22(root, path2)).text()));
+      files.push(JSON.parse(await Bun.file(join24(root, path2)).text()));
     } catch (error) {
-      throw new Error(`${relative8(root, join22(root, path2))}: not valid JSON (${error instanceof Error ? error.message : String(error)})`);
+      throw new Error(`${relative9(root, join24(root, path2))}: not valid JSON (${error instanceof Error ? error.message : String(error)})`);
     }
   }
   return files;
@@ -15266,10 +15266,10 @@ function stripReservedKeys(details) {
   return Object.keys(rest).length > 0 ? rest : undefined;
 }
 function fromAnthropicError(body, extras) {
-  const code = extras?.status === 402 ? "QUOTA_EXHAUSTED" : ANTHROPIC_TO_DOMAIN[body.error.type] ?? "PROVIDER_ERROR";
+  const code2 = extras?.status === 402 ? "QUOTA_EXHAUSTED" : ANTHROPIC_TO_DOMAIN[body.error.type] ?? "PROVIDER_ERROR";
   const retryAfterSec = pickNumber(extras?.retryAfterSec ?? body.error.retry_after_sec);
   return {
-    code,
+    code: code2,
     message: body.error.message,
     requestId: extras?.requestId,
     traceId: extras?.traceId,
@@ -15315,10 +15315,10 @@ var init_error = __esm(() => {
   DomainError = class DomainError extends Error {
     code;
     details;
-    constructor(message2, code = "DOMAIN_ERROR", details) {
+    constructor(message2, code2 = "DOMAIN_ERROR", details) {
       super(message2);
       this.name = "DomainError";
-      this.code = code;
+      this.code = code2;
       this.details = details;
     }
   };
@@ -15397,10 +15397,10 @@ var init_error = __esm(() => {
   RpcError = class RpcError extends Error {
     code;
     data;
-    constructor(message2, code, data2) {
+    constructor(message2, code2, data2) {
       super(message2);
       this.name = "RpcError";
-      this.code = code;
+      this.code = code2;
       this.data = data2;
     }
     get businessCode() {
@@ -15471,8 +15471,8 @@ var init_error = __esm(() => {
 });
 
 // ../../packages/praxis/core/src/handler/index.ts
-function err(code, message2) {
-  return { success: false, code, message: message2 };
+function err(code2, message2) {
+  return { success: false, code: code2, message: message2 };
 }
 
 class RpcHandlerRegistry {
@@ -15558,30 +15558,30 @@ var tryDecode = (str4, decoder2) => {
     value = value.replace(/\+/g, " ");
   }
   return tryDecodeURIComponent(value);
-}, _getQueryParam = (url, key, multiple) => {
+}, _getQueryParam = (url, key2, multiple) => {
   const hashIndex = url.indexOf("#", 8);
   if (hashIndex !== -1) {
     url = url.slice(0, hashIndex);
   }
   let encoded;
-  if (!multiple && key && key.indexOf("%") === -1 && key.indexOf("+") === -1) {
+  if (!multiple && key2 && key2.indexOf("%") === -1 && key2.indexOf("+") === -1) {
     let keyIndex2 = url.indexOf("?", 8);
     if (keyIndex2 === -1) {
       return;
     }
-    if (!url.startsWith(key, keyIndex2 + 1)) {
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
+    if (!url.startsWith(key2, keyIndex2 + 1)) {
+      keyIndex2 = url.indexOf(`&${key2}`, keyIndex2 + 1);
     }
     while (keyIndex2 !== -1) {
-      const trailingKeyCode = url.charCodeAt(keyIndex2 + key.length + 1);
+      const trailingKeyCode = url.charCodeAt(keyIndex2 + key2.length + 1);
       if (trailingKeyCode === 61) {
-        const valueIndex = keyIndex2 + key.length + 2;
+        const valueIndex = keyIndex2 + key2.length + 2;
         const endIndex = url.indexOf("&", valueIndex);
         return _decodeURI(url.slice(valueIndex, endIndex === -1 ? undefined : endIndex));
       } else if (trailingKeyCode == 38 || isNaN(trailingKeyCode)) {
         return "";
       }
-      keyIndex2 = url.indexOf(`&${key}`, keyIndex2 + 1);
+      keyIndex2 = url.indexOf(`&${key2}`, keyIndex2 + 1);
     }
     encoded = /[%+]/.test(url);
     if (!encoded) {
@@ -15623,9 +15623,9 @@ var tryDecode = (str4, decoder2) => {
       results[name] ??= value;
     }
   }
-  return key ? results[key] : results;
-}, getQueryParam, getQueryParams = (url, key) => {
-  return _getQueryParam(url, key, true);
+  return key2 ? results[key2] : results;
+}, getQueryParam, getQueryParams = (url, key2) => {
+  return _getQueryParam(url, key2, true);
 }, decodeURIComponent_;
 var init_url = __esm(() => {
   getQueryParam = _getQueryParam;
@@ -15849,49 +15849,49 @@ async function verifying(publicKey, alg, signature, data2) {
 function pemToBinary(pem) {
   return decodeBase642(pem.replace(/-+(BEGIN|END).*?-+/g, "").replace(/\s/g, ""));
 }
-async function importPrivateKey(key, alg) {
+async function importPrivateKey(key2, alg) {
   if (!crypto.subtle || !crypto.subtle.importKey) {
     throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
   }
-  if (isCryptoKey(key)) {
-    if (key.type !== "private" && key.type !== "secret") {
-      throw new Error(`unexpected key type: CryptoKey.type is ${key.type}, expected private or secret`);
+  if (isCryptoKey(key2)) {
+    if (key2.type !== "private" && key2.type !== "secret") {
+      throw new Error(`unexpected key type: CryptoKey.type is ${key2.type}, expected private or secret`);
     }
-    return key;
+    return key2;
   }
   const usages = [CryptoKeyUsage.Sign];
-  if (typeof key === "object") {
-    return await crypto.subtle.importKey("jwk", key, alg, false, usages);
+  if (typeof key2 === "object") {
+    return await crypto.subtle.importKey("jwk", key2, alg, false, usages);
   }
-  if (key.includes("PRIVATE")) {
-    return await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, false, usages);
+  if (key2.includes("PRIVATE")) {
+    return await crypto.subtle.importKey("pkcs8", pemToBinary(key2), alg, false, usages);
   }
-  return await crypto.subtle.importKey("raw", utf8Encoder.encode(key), alg, false, usages);
+  return await crypto.subtle.importKey("raw", utf8Encoder.encode(key2), alg, false, usages);
 }
-async function importPublicKey(key, alg) {
+async function importPublicKey(key2, alg) {
   if (!crypto.subtle || !crypto.subtle.importKey) {
     throw new Error("`crypto.subtle.importKey` is undefined. JWT auth middleware requires it.");
   }
-  if (isCryptoKey(key)) {
-    if (key.type === "public" || key.type === "secret") {
-      return key;
+  if (isCryptoKey(key2)) {
+    if (key2.type === "public" || key2.type === "secret") {
+      return key2;
     }
-    key = await exportPublicJwkFrom(key);
+    key2 = await exportPublicJwkFrom(key2);
   }
-  if (typeof key === "string" && key.includes("PRIVATE")) {
-    const privateKey = await crypto.subtle.importKey("pkcs8", pemToBinary(key), alg, true, [
+  if (typeof key2 === "string" && key2.includes("PRIVATE")) {
+    const privateKey = await crypto.subtle.importKey("pkcs8", pemToBinary(key2), alg, true, [
       CryptoKeyUsage.Sign
     ]);
-    key = await exportPublicJwkFrom(privateKey);
+    key2 = await exportPublicJwkFrom(privateKey);
   }
   const usages = [CryptoKeyUsage.Verify];
-  if (typeof key === "object") {
-    return await crypto.subtle.importKey("jwk", key, alg, false, usages);
+  if (typeof key2 === "object") {
+    return await crypto.subtle.importKey("jwk", key2, alg, false, usages);
   }
-  if (key.includes("PUBLIC")) {
-    return await crypto.subtle.importKey("spki", pemToBinary(key), alg, false, usages);
+  if (key2.includes("PUBLIC")) {
+    return await crypto.subtle.importKey("spki", pemToBinary(key2), alg, false, usages);
   }
-  return await crypto.subtle.importKey("raw", utf8Encoder.encode(key), alg, false, usages);
+  return await crypto.subtle.importKey("raw", utf8Encoder.encode(key2), alg, false, usages);
 }
 async function exportPublicJwkFrom(privateKey) {
   if (privateKey.type !== "private") {
@@ -16007,12 +16007,12 @@ function getKeyAlgorithm(name) {
       throw new JwtAlgorithmNotImplemented(name);
   }
 }
-function isCryptoKey(key) {
+function isCryptoKey(key2) {
   const runtime = getRuntimeKey();
   if (runtime === "node" && !!crypto.webcrypto) {
-    return key instanceof crypto.webcrypto.CryptoKey;
+    return key2 instanceof crypto.webcrypto.CryptoKey;
   }
-  return key instanceof CryptoKey;
+  return key2 instanceof CryptoKey;
 }
 var init_jws = __esm(() => {
   init_adapter();
@@ -16144,7 +16144,7 @@ var encodeJwtPart = (part) => encodeBase64Url(utf8Encoder.encode(JSON.stringify(
   } else if (!verifyKeys) {
     throw new Error('verifyWithJwks requires options for either "keys" or "jwks_uri" or both');
   }
-  const matchingKey = verifyKeys.find((key) => key.kid === header.kid);
+  const matchingKey = verifyKeys.find((key2) => key2.kid === header.kid);
   if (!matchingKey) {
     throw new JwtTokenInvalid(token2);
   }
@@ -16243,20 +16243,20 @@ async function parseFormData(request, options) {
 function convertFormDataToBodyData(formData, options) {
   const form = /* @__PURE__ */ Object.create(null);
   const nestingState = { count: 0 };
-  formData.forEach((value, key) => {
-    const shouldParseAllValues = options.all || key.endsWith("[]");
+  formData.forEach((value, key2) => {
+    const shouldParseAllValues = options.all || key2.endsWith("[]");
     if (!shouldParseAllValues) {
-      form[key] = value;
+      form[key2] = value;
     } else {
-      handleParsingAllValues(form, key, value);
+      handleParsingAllValues(form, key2, value);
     }
   });
   if (options.dot) {
-    Object.entries(form).forEach(([key, value]) => {
-      const shouldParseDotValues = key.includes(".");
+    Object.entries(form).forEach(([key2, value]) => {
+      const shouldParseDotValues = key2.includes(".");
       if (shouldParseDotValues) {
-        handleParsingNestedValues(form, key, value, nestingState);
-        delete form[key];
+        handleParsingNestedValues(form, key2, value, nestingState);
+        delete form[key2];
       }
     });
   }
@@ -16271,40 +16271,40 @@ var MAX_NESTING_DEPTH = 32, MAX_NESTED_OBJECTS = 1e4, isRawRequest = (request) =
     return parseFormData(request, { all, dot });
   }
   return {};
-}, handleParsingAllValues = (form, key, value) => {
-  if (form[key] !== undefined) {
-    if (Array.isArray(form[key])) {
-      form[key].push(value);
+}, handleParsingAllValues = (form, key2, value) => {
+  if (form[key2] !== undefined) {
+    if (Array.isArray(form[key2])) {
+      form[key2].push(value);
     } else {
-      form[key] = [form[key], value];
+      form[key2] = [form[key2], value];
     }
   } else {
-    if (!key.endsWith("[]")) {
-      form[key] = value;
+    if (!key2.endsWith("[]")) {
+      form[key2] = value;
     } else {
-      form[key] = [value];
+      form[key2] = [value];
     }
   }
-}, handleParsingNestedValues = (form, key, value, state) => {
-  if (/(?:^|\.)__proto__\./.test(key)) {
+}, handleParsingNestedValues = (form, key2, value, state) => {
+  if (/(?:^|\.)__proto__\./.test(key2)) {
     return;
   }
   let nestedForm = form;
-  const keys2 = key.split(".", MAX_NESTING_DEPTH + 2);
+  const keys2 = key2.split(".", MAX_NESTING_DEPTH + 2);
   if (keys2.length > MAX_NESTING_DEPTH + 1) {
     throwNestingLimitExceeded();
   }
-  keys2.forEach((key2, index) => {
+  keys2.forEach((key22, index) => {
     if (index === keys2.length - 1) {
-      nestedForm[key2] = value;
+      nestedForm[key22] = value;
     } else {
-      if (!nestedForm[key2] || typeof nestedForm[key2] !== "object" || Array.isArray(nestedForm[key2]) || nestedForm[key2] instanceof File) {
+      if (!nestedForm[key22] || typeof nestedForm[key22] !== "object" || Array.isArray(nestedForm[key22]) || nestedForm[key22] instanceof File) {
         if (state.count++ >= MAX_NESTED_OBJECTS) {
           throwNestingLimitExceeded();
         }
-        nestedForm[key2] = /* @__PURE__ */ Object.create(null);
+        nestedForm[key22] = /* @__PURE__ */ Object.create(null);
       }
-      nestedForm = nestedForm[key2];
+      nestedForm = nestedForm[key22];
     }
   });
 }, throwNestingLimitExceeded = () => {
@@ -16333,21 +16333,21 @@ var init_request = __esm(() => {
       this.path = path2;
       this.#matchResult = matchResult;
     }
-    param(key) {
-      return key ? this.#getDecodedParam(key) : this.#getAllDecodedParams();
+    param(key2) {
+      return key2 ? this.#getDecodedParam(key2) : this.#getAllDecodedParams();
     }
-    #getDecodedParam(key) {
-      const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key];
+    #getDecodedParam(key2) {
+      const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key2];
       const param = this.#getParamValue(paramKey);
       return param && tryDecodeURIComponent(param);
     }
     #getAllDecodedParams() {
       const decoded = {};
       const keys2 = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
-      for (const key of keys2) {
-        const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key]);
+      for (const key2 of keys2) {
+        const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key2]);
         if (value !== undefined) {
-          decoded[key] = tryDecodeURIComponent(value);
+          decoded[key2] = tryDecodeURIComponent(value);
         }
       }
       return decoded;
@@ -16355,28 +16355,28 @@ var init_request = __esm(() => {
     #getParamValue(paramKey) {
       return this.#matchResult[1] ? this.#matchResult[1][paramKey] : paramKey;
     }
-    query(key) {
-      return getQueryParam(this.url, key);
+    query(key2) {
+      return getQueryParam(this.url, key2);
     }
-    queries(key) {
-      return getQueryParams(this.url, key);
+    queries(key2) {
+      return getQueryParams(this.url, key2);
     }
     header(name) {
       if (name) {
         return this.raw.headers.get(name) ?? undefined;
       }
       const headerData = /* @__PURE__ */ Object.create(null);
-      this.raw.headers.forEach((value, key) => {
-        headerData[key] = value;
+      this.raw.headers.forEach((value, key2) => {
+        headerData[key2] = value;
       });
       return headerData;
     }
     async parseBody(options) {
       return parseBody(this, options);
     }
-    #cachedBody = (key) => {
+    #cachedBody = (key2) => {
       const { bodyCache, raw } = this;
-      const cachedBody = bodyCache[key];
+      const cachedBody = bodyCache[key2];
       if (cachedBody) {
         return cachedBody;
       }
@@ -16385,10 +16385,10 @@ var init_request = __esm(() => {
           if (anyCachedKey === "json") {
             body = JSON.stringify(body);
           }
-          return new Response(body)[key]();
+          return new Response(body)[key2]();
         });
       }
-      return bodyCache[key] = raw[key]();
+      return bodyCache[key2] = raw[key2]();
     };
     json() {
       return this.#cachedBody("text").then((text3) => JSON.parse(text3));
@@ -16572,12 +16572,12 @@ var TEXT_PLAIN = "text/plain; charset=UTF-8", setDefaultContentType = (contentTy
   status = (status) => {
     this.#status = status;
   };
-  set = (key, value) => {
+  set = (key2, value) => {
     this.#var ??= /* @__PURE__ */ new Map;
-    this.#var.set(key, value);
+    this.#var.set(key2, value);
   };
-  get = (key) => {
-    return this.#var ? this.#var.get(key) : undefined;
+  get = (key2) => {
+    return this.#var ? this.#var.get(key2) : undefined;
   };
   get var() {
     if (!this.#var) {
@@ -16589,11 +16589,11 @@ var TEXT_PLAIN = "text/plain; charset=UTF-8", setDefaultContentType = (contentTy
     let responseHeaders = this.#res ? new Headers(this.#res.headers) : this.#preparedHeaders;
     if (typeof arg === "object" && arg.headers) {
       responseHeaders ??= new Headers;
-      for (const [key, value] of new Headers(arg.headers)) {
-        if (key === "set-cookie") {
-          responseHeaders.append(key, value);
+      for (const [key2, value] of new Headers(arg.headers)) {
+        if (key2 === "set-cookie") {
+          responseHeaders.append(key2, value);
         } else {
-          responseHeaders.set(key, value);
+          responseHeaders.set(key2, value);
         }
       }
     }
@@ -16632,8 +16632,8 @@ var TEXT_PLAIN = "text/plain; charset=UTF-8", setDefaultContentType = (contentTy
   text = (text3, arg, headers) => {
     return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text3) : this.#newResponse(text3, arg, setDefaultContentType(TEXT_PLAIN, headers));
   };
-  json = (object2, arg, headers) => {
-    return this.#newResponse(JSON.stringify(object2), arg, setDefaultContentType("application/json", headers));
+  json = (object3, arg, headers) => {
+    return this.#newResponse(JSON.stringify(object3), arg, setDefaultContentType("application/json", headers));
   };
   html = (html, arg, headers) => {
     const res = (html2) => this.#newResponse(html2, arg, setDefaultContentType("text/html; charset=UTF-8", headers));
@@ -16937,7 +16937,7 @@ class MemoryRepository {
     const all = [...this.store.values()];
     if (!filter)
       return all;
-    return all.filter((entity) => Object.entries(filter).every(([key, value]) => entity[key] === value));
+    return all.filter((entity) => Object.entries(filter).every(([key2, value]) => entity[key2] === value));
   }
   async update(id, data2) {
     const existing = this.store.get(id);
@@ -16974,7 +16974,7 @@ var init_src8 = __esm(() => {
   init_error();
   init_logger();
   errors2 = {
-    domain: (message2, code, details) => new DomainError(message2, code, details),
+    domain: (message2, code2, details) => new DomainError(message2, code2, details),
     validation: (message2, details) => new ValidationError(message2, details),
     notFound: (message2, details) => new NotFoundError(message2, details),
     conflict: (message2, details) => new ConflictError(message2, details),
@@ -17037,7 +17037,7 @@ var init_cloudflare_api = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/deploy-lifecycle.ts
-import { existsSync as existsSync6, readFileSync as readFileSync6 } from "node:fs";
+import { existsSync as existsSync6, readFileSync as readFileSync8 } from "node:fs";
 function wranglerEnvConfig(wrangler, env) {
   if (wrangler === null)
     return null;
@@ -17048,7 +17048,7 @@ function wranglerEnvConfig(wrangler, env) {
 function readJsonc(path2) {
   if (!existsSync6(path2))
     return null;
-  return parseJsonc2(readFileSync6(path2, "utf8"));
+  return parseJsonc2(readFileSync8(path2, "utf8"));
 }
 var init_deploy_lifecycle = __esm(() => {
   init_src();
@@ -17072,8 +17072,8 @@ __export(exports_config_schema_gate, {
   CONFIG_SCHEMA_FILE: () => CONFIG_SCHEMA_FILE,
   ABSOLUTE_PARAMETER_PATH: () => ABSOLUTE_PARAMETER_PATH
 });
-import { existsSync as existsSync7, readFileSync as readFileSync7 } from "node:fs";
-import { join as join23 } from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync9 } from "node:fs";
+import { join as join25 } from "node:path";
 function parseConfigSchemaText(text3) {
   let json;
   try {
@@ -17113,10 +17113,10 @@ function parseConfigSchemaText(text3) {
   return { kind: "ok", schema: { service, namespace, required: required3, generated, references, text: text3 } };
 }
 function readConfigSchema(packagePath) {
-  const file = join23(packagePath, CONFIG_SCHEMA_FILE);
+  const file = join25(packagePath, CONFIG_SCHEMA_FILE);
   if (!existsSync7(file))
     return { kind: "none" };
-  return parseConfigSchemaText(readFileSync7(file, "utf8"));
+  return parseConfigSchemaText(readFileSync9(file, "utf8"));
 }
 function missingRequiredKeys(required3, snapshotKeys) {
   return required3.filter((path2) => !snapshotKeys.has(path2));
@@ -17130,9 +17130,9 @@ function snapshotKeyNames(text3) {
   }
   if (typeof json !== "object" || json === null)
     return null;
-  const snapshot = json;
-  const plain2 = snapshot.plain;
-  const sealed = snapshot.sealed?.values;
+  const snapshot2 = json;
+  const plain2 = snapshot2.plain;
+  const sealed = snapshot2.sealed?.values;
   if (typeof plain2 !== "object" || plain2 === null || typeof sealed !== "object" || sealed === null)
     return null;
   return new Set([...Object.keys(plain2), ...Object.keys(sealed)]);
@@ -17141,7 +17141,7 @@ function installConfigSnapshotShell(shell) {
   installedShell = shell;
 }
 function configSnapshotsNamespaceId(root, env) {
-  const wrangler = readJsonc(join23(root, "services", "config", "wrangler.jsonc"));
+  const wrangler = readJsonc(join25(root, "services", "config", "wrangler.jsonc"));
   const config2 = wranglerEnvConfig(wrangler, env);
   const id = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
   if (typeof id !== "string" || id === "") {
@@ -17153,7 +17153,7 @@ function configSnapshotsNamespaceId(root, env) {
   return id;
 }
 function configSnapshotsAreSetupPlaceholder(root, env) {
-  const wrangler = readJsonc(join23(root, "services", "config", "wrangler.jsonc"));
+  const wrangler = readJsonc(join25(root, "services", "config", "wrangler.jsonc"));
   const config2 = wranglerEnvConfig(wrangler, env);
   const id = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
   return typeof id === "string" && id.startsWith(SETUP_PLACEHOLDER_PREFIX);
@@ -17161,7 +17161,7 @@ function configSnapshotsAreSetupPlaceholder(root, env) {
 function installDeployKvWritePort(port) {
   installedKvWritePort = port;
 }
-var SETUP_PLACEHOLDER_PREFIX = "SETUP-REQUIRED:", CONFIG_SCHEMA_FILE = "config.schema.json", ABSOLUTE_PARAMETER_PATH, installedShell = null, snapshotKvKey = (namespace) => `snap:${namespace}`, manifestKvKey = (service) => `manifest:${service}`, kvValueUrl = (account, namespaceId, key) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}`, cloudflareShell, configSnapshotShell = () => installedShell ?? cloudflareShell, installedKvWritePort = null, cloudflareKvWritePort, deployKvWritePort = () => installedKvWritePort ?? cloudflareKvWritePort;
+var SETUP_PLACEHOLDER_PREFIX = "SETUP-REQUIRED:", CONFIG_SCHEMA_FILE = "config.schema.json", ABSOLUTE_PARAMETER_PATH, installedShell = null, snapshotKvKey = (namespace) => `snap:${namespace}`, manifestKvKey = (service) => `manifest:${service}`, kvValueUrl = (account, namespaceId, key2) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key2)}`, cloudflareShell, configSnapshotShell = () => installedShell ?? cloudflareShell, installedKvWritePort = null, cloudflareKvWritePort, deployKvWritePort = () => installedKvWritePort ?? cloudflareKvWritePort;
 var init_config_schema_gate = __esm(() => {
   init_deploy_io();
   init_cloudflare_api();
@@ -17199,7 +17199,7 @@ var init_config_schema_gate = __esm(() => {
     }
   };
   cloudflareKvWritePort = {
-    async put({ namespaceId, key, value, metadata }) {
+    async put({ namespaceId, key: key2, value, metadata }) {
       const token2 = process.env.CLOUDFLARE_API_TOKEN;
       if (!token2)
         throw new Error("CLOUDFLARE_API_TOKEN is required to write deploy manifests");
@@ -17213,14 +17213,14 @@ var init_config_schema_gate = __esm(() => {
         form.set("metadata", JSON.stringify(metadata));
         body = form;
       }
-      const response = await deployFetch(kvValueUrl(resolveCloudflareAccountId(token2), namespaceId, key), {
+      const response = await deployFetch(kvValueUrl(resolveCloudflareAccountId(token2), namespaceId, key2), {
         method: "PUT",
         headers,
         body,
         signal: AbortSignal.timeout(30000)
       });
       if (!response.ok)
-        throw new Error(`KV write of ${key} answered ${response.status}`);
+        throw new Error(`KV write of ${key2} answered ${response.status}`);
     }
   };
 });
@@ -17232,7 +17232,7 @@ __export(exports_eventbus_manifest_gate, {
   decideEventbusManifestStage: () => decideEventbusManifestStage
 });
 import { existsSync as existsSync8 } from "node:fs";
-import { join as join24 } from "node:path";
+import { join as join26 } from "node:path";
 function decideEventbusManifestStage(_env, targets, schemaDirs) {
   if (!targets.some((target) => target === "services/eventbus" || schemaDirs.has(target))) {
     return { kind: "skip", reason: "Eventbus manifest stage skipped: no eventbus or events.schema.json target." };
@@ -17241,7 +17241,7 @@ function decideEventbusManifestStage(_env, targets, schemaDirs) {
 }
 async function runEventbusManifestStage(input) {
   const { root, env, targets, commit, deployTime } = input;
-  const schemaDirs = new Set(targets.filter((dir) => existsSync8(join24(root, dir, "events.schema.json"))));
+  const schemaDirs = new Set(targets.filter((dir) => existsSync8(join26(root, dir, "events.schema.json"))));
   const decision = decideEventbusManifestStage(env, targets, schemaDirs);
   if (decision.kind !== "write") {
     return { ok: decision.kind === "skip", kind: decision.kind, lines: [decision.reason] };
@@ -17250,7 +17250,7 @@ async function runEventbusManifestStage(input) {
     const built = buildManifest(await collectSchemaFiles(root));
     if (!built.ok)
       return { ok: false, kind: "failed", lines: built.problems };
-    const config2 = wranglerEnvConfig(readJsonc(join24(root, "services/eventbus/wrangler.jsonc")), env);
+    const config2 = wranglerEnvConfig(readJsonc(join26(root, "services/eventbus/wrangler.jsonc")), env);
     const namespaceId = config2?.kv_namespaces?.find((kv) => kv.binding === "MANIFEST")?.id;
     if (typeof namespaceId !== "string" || namespaceId.trim() === "") {
       throw new Error(`services/eventbus/wrangler.jsonc has no MANIFEST binding for ${env}`);
@@ -17270,8 +17270,8 @@ var init_eventbus_manifest_gate = __esm(() => {
 });
 
 // ../../packages/cognition/ontology/src/types-gate.ts
-import { readdirSync as readdirSync2, readFileSync as readFileSync8 } from "node:fs";
-import { join as join25 } from "node:path";
+import { readdirSync as readdirSync3, readFileSync as readFileSync10 } from "node:fs";
+import { join as join27 } from "node:path";
 function parseRitual(raw2, where, seen, problems) {
   if (!isRecord2(raw2)) {
     problems.push(`${where} must be an object`);
@@ -17517,12 +17517,12 @@ function parseExample(raw2, where, problems) {
           return;
         }
         const input = {};
-        for (const [key, value] of Object.entries(event.input)) {
+        for (const [key2, value] of Object.entries(event.input)) {
           if (typeof value !== "string") {
-            problems.push(`${at3}.input.${key} must be a string`);
+            problems.push(`${at3}.input.${key2} must be a string`);
             return;
           }
-          input[key] = value;
+          input[key2] = value;
         }
         found.push({ name: event.name, input });
       });
@@ -17820,11 +17820,11 @@ function exampleProblems(registration) {
         ...example2.candidates.map((candidate) => candidate.node),
         ...(example2.traces ?? []).map((trace) => trace.id)
       ]);
-      const silent = example2.kind === "ambiguous" || example2.kind === "negative";
-      if (silent && example2.expect.linked.length) {
+      const silent3 = example2.kind === "ambiguous" || example2.kind === "negative";
+      if (silent3 && example2.expect.linked.length) {
         refusals.push(`${at3} is ${example2.kind} but expects ${example2.expect.linked.join(", ")} to be linked`);
       }
-      if (!silent && example2.expect.linked.length === 0) {
+      if (!silent3 && example2.expect.linked.length === 0) {
         refusals.push(`${at3} is ${example2.kind} but expects nothing to be linked`);
       }
       for (const linked of example2.expect.linked) {
@@ -17929,11 +17929,11 @@ function decideOntologyTypesStage(targets, filesByTarget, published) {
 }
 function findFiles(root, fileName) {
   const found = [];
-  const walk = (relative9) => {
-    for (const entry of readdirSync2(relative9 ? join25(root, relative9) : root, { withFileTypes: true })) {
+  const walk = (relative10) => {
+    for (const entry of readdirSync3(relative10 ? join27(root, relative10) : root, { withFileTypes: true })) {
       if (entry.name.startsWith("."))
         continue;
-      const path2 = relative9 ? `${relative9}/${entry.name}` : entry.name;
+      const path2 = relative10 ? `${relative10}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
         if (!IGNORED_DIR_NAMES.has(entry.name))
           walk(path2);
@@ -17947,12 +17947,12 @@ function findFiles(root, fileName) {
 function publishedEventTypes(root) {
   const byOwner = new Map;
   for (const path2 of findFiles(root, EVENTS_SCHEMA_FILE)) {
-    const relative9 = `${path2}`;
-    if (IGNORED_DIRS.test(relative9))
+    const relative10 = `${path2}`;
+    if (IGNORED_DIRS.test(relative10))
       continue;
-    const directory = relative9.slice(0, relative9.length - EVENTS_SCHEMA_FILE.length - 1);
+    const directory = relative10.slice(0, relative10.length - EVENTS_SCHEMA_FILE.length - 1);
     const owner = directory.slice(directory.lastIndexOf("/") + 1);
-    const parsed = JSON.parse(readFileSync8(join25(root, relative9), "utf8"));
+    const parsed = JSON.parse(readFileSync10(join27(root, relative10), "utf8"));
     const types7 = new Set;
     for (const declared of parsed.publishes ?? []) {
       if (typeof declared.type === "string")
@@ -17965,10 +17965,10 @@ function publishedEventTypes(root) {
 function collectRegistrations(root) {
   const filesByTarget = new Map;
   for (const path2 of findFiles(root, ONTOLOGY_TYPES_FILE)) {
-    const relative9 = `${path2}`;
-    if (IGNORED_DIRS.test(relative9))
+    const relative10 = `${path2}`;
+    if (IGNORED_DIRS.test(relative10))
       continue;
-    filesByTarget.set(relative9.slice(0, relative9.length - ONTOLOGY_TYPES_FILE.length - 1), readFileSync8(join25(root, relative9), "utf8"));
+    filesByTarget.set(relative10.slice(0, relative10.length - ONTOLOGY_TYPES_FILE.length - 1), readFileSync10(join27(root, relative10), "utf8"));
   }
   return new Map([...filesByTarget.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
 }
@@ -18045,15 +18045,15 @@ async function runOntologyTypesStage(input) {
     const lines = [];
     const metadata = { deployTime, commit };
     for (const document of decision.documents) {
-      const key = ontologyTypesKvKey(document.owner);
-      await deployKvWritePort().put({ namespaceId, key, value: document.text, metadata });
-      lines.push(`Wrote ${key}`);
+      const key2 = ontologyTypesKvKey(document.owner);
+      await deployKvWritePort().put({ namespaceId, key: key2, value: document.text, metadata });
+      lines.push(`Wrote ${key2}`);
     }
     const owned = new Set(decision.documents.map((document) => document.owner));
-    const stale = (await ontologyKvKeysPort().list(namespaceId, ONTOLOGY_TYPES_KV_PREFIX)).filter((key) => key.startsWith(ONTOLOGY_TYPES_KV_PREFIX)).filter((key) => !owned.has(key.slice(ONTOLOGY_TYPES_KV_PREFIX.length)));
-    for (const key of stale) {
-      await ontologyKvKeysPort().remove(namespaceId, key);
-      lines.push(`Removed ${key}: no registration is owned by ${key.slice(ONTOLOGY_TYPES_KV_PREFIX.length)} any more`);
+    const stale = (await ontologyKvKeysPort().list(namespaceId, ONTOLOGY_TYPES_KV_PREFIX)).filter((key2) => key2.startsWith(ONTOLOGY_TYPES_KV_PREFIX)).filter((key2) => !owned.has(key2.slice(ONTOLOGY_TYPES_KV_PREFIX.length)));
+    for (const key2 of stale) {
+      await ontologyKvKeysPort().remove(namespaceId, key2);
+      lines.push(`Removed ${key2}: no registration is owned by ${key2.slice(ONTOLOGY_TYPES_KV_PREFIX.length)} any more`);
     }
     for (const warning of decision.warnings)
       lines.push(`Warning: ${warning}`);
@@ -18062,7 +18062,7 @@ async function runOntologyTypesStage(input) {
     return { ok: false, kind: "failed", lines: [error instanceof Error ? error.message : String(error)] };
   }
 }
-var installedKvReadPort = null, ONTOLOGY_TYPES_KV_PREFIX = "ontology-types:", ontologyTypesKvKey = (owner) => `${ONTOLOGY_TYPES_KV_PREFIX}${owner}`, installedKvKeysPort = null, kvKeysUrl = (account, namespaceId, prefix) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/keys?prefix=${encodeURIComponent(prefix)}`, cloudflareKvKeysPort, ontologyKvKeysPort = () => installedKvKeysPort ?? cloudflareKvKeysPort, kvValueUrl2 = (account, namespaceId, key) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}`, cloudflareKvReadPort, ontologyKvReadPort = () => installedKvReadPort ?? cloudflareKvReadPort;
+var installedKvReadPort = null, ONTOLOGY_TYPES_KV_PREFIX = "ontology-types:", ontologyTypesKvKey = (owner) => `${ONTOLOGY_TYPES_KV_PREFIX}${owner}`, installedKvKeysPort = null, kvKeysUrl = (account, namespaceId, prefix) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/keys?prefix=${encodeURIComponent(prefix)}`, cloudflareKvKeysPort, ontologyKvKeysPort = () => installedKvKeysPort ?? cloudflareKvKeysPort, kvValueUrl2 = (account, namespaceId, key2) => `https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key2)}`, cloudflareKvReadPort, ontologyKvReadPort = () => installedKvReadPort ?? cloudflareKvReadPort;
 var init_ontology_types_gate = __esm(() => {
   init_config_schema_gate();
   init_cloudflare_envelope();
@@ -18097,32 +18097,32 @@ var init_ontology_types_gate = __esm(() => {
         cursor = next;
       }
     },
-    async remove(namespaceId, key) {
+    async remove(namespaceId, key2) {
       const token2 = process.env.CLOUDFLARE_API_TOKEN;
       if (!token2)
         throw new Error("CLOUDFLARE_API_TOKEN is required to write deploy manifests");
-      const response = await deployFetch(kvValueUrl2(resolveCloudflareAccountId(token2), namespaceId, key), {
+      const response = await deployFetch(kvValueUrl2(resolveCloudflareAccountId(token2), namespaceId, key2), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token2}` },
         signal: AbortSignal.timeout(30000)
       });
       if (!response.ok)
-        throw new Error(`KV delete of ${key} answered ${response.status}`);
+        throw new Error(`KV delete of ${key2} answered ${response.status}`);
     }
   };
   cloudflareKvReadPort = {
-    async read(namespaceId, key) {
+    async read(namespaceId, key2) {
       const token2 = process.env.CLOUDFLARE_API_TOKEN;
       if (!token2)
         throw new Error("CLOUDFLARE_API_TOKEN is required to read deploy manifests");
-      const response = await deployFetch(kvValueUrl2(resolveCloudflareAccountId(token2), namespaceId, key), {
+      const response = await deployFetch(kvValueUrl2(resolveCloudflareAccountId(token2), namespaceId, key2), {
         headers: { Authorization: `Bearer ${token2}` },
         signal: AbortSignal.timeout(30000)
       });
       if (response.status === 404)
         return null;
       if (!response.ok)
-        throw new Error(`KV read of ${key} answered ${response.status}`);
+        throw new Error(`KV read of ${key2} answered ${response.status}`);
       return await response.text();
     }
   };
@@ -18337,8 +18337,8 @@ var require_fast_deep_equal = __commonJS((exports, module) => {
         if (!Object.prototype.hasOwnProperty.call(b, keys2[i2]))
           return false;
       for (i2 = length;i2-- !== 0; ) {
-        var key = keys2[i2];
-        if (!equal(a[key], b[key]))
+        var key2 = keys2[i2];
+        if (!equal(a[key2], b[key2]))
           return false;
       }
       return true;
@@ -32285,9 +32285,9 @@ function validateLakeContract(json) {
   const problems = [];
   const fail = (path2, detail) => problems.push(`${path2}: ${detail}`);
   const root = json;
-  for (const key of ["id", "version", "status", "domain", "dataProduct"]) {
-    if (!nonempty(root[key]))
-      fail(`$/${key}`, "required nonempty string");
+  for (const key2 of ["id", "version", "status", "domain", "dataProduct"]) {
+    if (!nonempty(root[key2]))
+      fail(`$/${key2}`, "required nonempty string");
   }
   if (root.apiVersion !== "v3.2.0")
     fail("$/apiVersion", "must be v3.2.0");
@@ -32300,7 +32300,7 @@ function validateLakeContract(json) {
       return result;
     }
     value.forEach((entry, i2) => {
-      if (!object2(entry) || !nonempty(entry.property)) {
+      if (!object3(entry) || !nonempty(entry.property)) {
         fail(`${path2}/${i2}`, "invalid custom property");
         return;
       }
@@ -32320,7 +32320,7 @@ function validateLakeContract(json) {
     fail(hot?.path ?? "$/customProperties/hotTables", "required hotTables array");
   else
     hot.value.forEach((entry, i2) => {
-      if (!object2(entry)) {
+      if (!object3(entry)) {
         fail(`${hot.path}/${i2}`, "must be object");
         return;
       }
@@ -32362,7 +32362,7 @@ function validateLakeContract(json) {
       if (dedup && !nonempty(dedup.value))
         fail(dedup.path, "must be string");
       const mapping = props.get("fieldMap");
-      const map = mapping && object2(mapping.value) ? mapping.value : null;
+      const map = mapping && object3(mapping.value) ? mapping.value : null;
       if (!map)
         fail(mapping?.path ?? `${path2}/customProperties/fieldMap`, "required fieldMap object");
       const columns = new Set;
@@ -32401,7 +32401,7 @@ function validateLakeContract(json) {
     });
   return problems.length ? { ok: false, problems } : { ok: true, contract: json };
 }
-var odcsValidator = () => odcs_validator_default, object2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value), nonempty = (value) => typeof value === "string" && value.trim().length > 0, semver, fieldPath, pointer = (key) => key.replace(/~/g, "~0").replace(/\//g, "~1");
+var odcsValidator = () => odcs_validator_default, object3 = (value) => value !== null && typeof value === "object" && !Array.isArray(value), nonempty = (value) => typeof value === "string" && value.trim().length > 0, semver, fieldPath, pointer = (key2) => key2.replace(/~/g, "~0").replace(/\//g, "~1");
 var init_validate = __esm(() => {
   init_odcs_validator();
   semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/;
@@ -32546,8 +32546,8 @@ __export(exports_lake_gate, {
   LAKE_ENV_PLACEHOLDER: () => LAKE_ENV_PLACEHOLDER,
   LAKE_BRONZE_SCHEMA: () => LAKE_BRONZE_SCHEMA
 });
-import { existsSync as existsSync9, mkdtempSync as mkdtempSync2, readFileSync as readFileSync9, rmSync as rmSync4, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join26 } from "node:path";
+import { existsSync as existsSync9, mkdtempSync as mkdtempSync2, readFileSync as readFileSync11, rmSync as rmSync4, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join28 } from "node:path";
 import { tmpdir as tmpdir4 } from "node:os";
 function resolveLakeEnv(contract, env) {
   const resolved = structuredClone(contract);
@@ -32899,15 +32899,15 @@ function createCloudflareLakePorts(root, transport = {}) {
   }
   const port = {
     readContract(root2, dir) {
-      const path2 = join26(root2, dir, "lake.schema.json");
-      return existsSync9(path2) ? JSON.parse(readFileSync9(path2, "utf8")) : undefined;
+      const path2 = join28(root2, dir, "lake.schema.json");
+      return existsSync9(path2) ? JSON.parse(readFileSync11(path2, "utf8")) : undefined;
     },
     readContractText(root2, dir) {
-      const path2 = join26(root2, dir, "lake.schema.json");
-      return existsSync9(path2) ? readFileSync9(path2, "utf8") : undefined;
+      const path2 = join28(root2, dir, "lake.schema.json");
+      return existsSync9(path2) ? readFileSync11(path2, "utf8") : undefined;
     },
     readBinding: (root2, dir, env) => {
-      const config2 = readJsonc(join26(root2, dir, "wrangler.jsonc"));
+      const config2 = readJsonc(join28(root2, dir, "wrangler.jsonc"));
       return env === "develop" ? config2 : config2?.env?.[env];
     },
     namespaceId: configSnapshotsNamespaceId,
@@ -32946,19 +32946,19 @@ function createCloudflareLakePorts(root, transport = {}) {
     },
     async createStream(name, schema) {
       assertRealDeployIoAllowed(root);
-      const dir = mkdtempSync2(join26(tmpdir4(), "mise-lake-schema-"));
+      const dir = mkdtempSync2(join28(tmpdir4(), "mise-lake-schema-"));
       try {
-        const schemaPath = join26(dir, "bronze.schema.json");
-        writeFileSync5(schemaPath, JSON.stringify(schema));
+        const schemaPath = join28(dir, "bronze.schema.json");
+        writeFileSync6(schemaPath, JSON.stringify(schema));
         const child = Bun.spawn(["bun", "x", "--no-install", "wrangler", "pipelines", "streams", "create", name, "--schema-file", schemaPath], {
           cwd: root,
           env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: account() },
           stdout: "pipe",
           stderr: "pipe"
         });
-        const [code] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
-        if (code !== 0)
-          throw new Error(`wrangler pipelines streams create ${name} failed (exit ${code})`);
+        const [code2] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
+        if (code2 !== 0)
+          throw new Error(`wrangler pipelines streams create ${name} failed (exit ${code2})`);
         const resource = (await port.list("streams")).find((item) => item.name === name);
         if (!resource)
           throw new Error(`Created stream ${name} missing from inventory`);
@@ -32998,7 +32998,7 @@ function createCloudflareLakePorts(root, transport = {}) {
       await api2(`${catalogPath(bucket)}/credential`, "POST", { token: token2() });
       await api2(`${catalogPath(bucket)}/maintenance-configs`, "POST", { compaction: { state: "enabled", targetSizeMb: 128 } });
     },
-    sleep: transport.sleep ?? ((ms) => new Promise((resolve19) => setTimeout(resolve19, ms)))
+    sleep: transport.sleep ?? ((ms) => new Promise((resolve20) => setTimeout(resolve20, ms)))
   };
   return port;
 }
@@ -33047,15 +33047,15 @@ __export(exports_cloudflare_adapter, {
   NATIVE_DEPLOY_CONFIG: () => NATIVE_DEPLOY_CONFIG,
   D1_MIGRATIONS_FILE: () => D1_MIGRATIONS_FILE
 });
-import { dirname as dirname17, relative as relative9, resolve as resolve19 } from "node:path";
+import { dirname as dirname17, relative as relative10, resolve as resolve20 } from "node:path";
 function nativeImages(images) {
   return images.map((image) => ({ class_name: image.className, image: image.image, tag: image.tag, registry: image.registry }));
 }
 function contextFromEnv(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new Refused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new Refused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -33091,7 +33091,7 @@ async function routeImports(tf, cloudflare, scriptName) {
   const resource = tf.resource ?? {};
   const data2 = tf.data ?? {};
   const imports2 = [];
-  for (const [key, route] of Object.entries(resource.cloudflare_workers_route ?? {})) {
+  for (const [key2, route] of Object.entries(resource.cloudflare_workers_route ?? {})) {
     const zoneRef = String(route.zone_id ?? "");
     const viaData = /^\$\{data\.cloudflare_zone\.([A-Za-z0-9_]+)\.zone_id\}$/.exec(zoneRef);
     const zoneName = viaData ? data2.cloudflare_zone?.[viaData[1]]?.filter?.name : undefined;
@@ -33100,7 +33100,7 @@ async function routeImports(tf, cloudflare, scriptName) {
       continue;
     const routeId = await cloudflare.routeId(zoneId, String(route.pattern), scriptName);
     if (routeId !== null)
-      imports2.push({ to: `cloudflare_workers_route.${key}`, id: `${zoneId}/${routeId}` });
+      imports2.push({ to: `cloudflare_workers_route.${key2}`, id: `${zoneId}/${routeId}` });
   }
   return imports2;
 }
@@ -33131,10 +33131,10 @@ async function confirmedDeployedVersion(ports, tail, target) {
     return false;
   const scriptName = UPLOADED_SCRIPT_IN_TEXT.exec(tail)?.[1] ?? named[1];
   const versionId = named[2];
-  const sleep4 = ports.sleep ?? ((ms) => new Promise((resolve20) => setTimeout(resolve20, ms)));
-  for (let read = 0;read <= DEPLOY_READBACK_WAITS_MS.length; read++) {
-    if (read > 0)
-      await sleep4(DEPLOY_READBACK_WAITS_MS[read - 1]);
+  const sleep4 = ports.sleep ?? ((ms) => new Promise((resolve21) => setTimeout(resolve21, ms)));
+  for (let read2 = 0;read2 <= DEPLOY_READBACK_WAITS_MS.length; read2++) {
+    if (read2 > 0)
+      await sleep4(DEPLOY_READBACK_WAITS_MS[read2 - 1]);
     const versions = await ports.cloudflare.deploymentVersions(scriptName).catch(() => null);
     if (versions?.some((version2) => version2.versionId === versionId && version2.percentage >= 100)) {
       ports.out(`platform.deploy.readback-confirmed operation=${DEPLOY_OPERATION} target=${target} script=${scriptName} version=${versionId}`);
@@ -33147,12 +33147,12 @@ async function deployNative(ports, args, cwd, target) {
   ports.out(`$ npx ${args.join(" ")}`);
   try {
     await withTransientRetry(DEPLOY_OPERATION, async () => {
-      const { code, tail } = await ports.execTee("npx", args, cwd);
-      if (code === 0)
+      const { code: code2, tail } = await ports.execTee("npx", args, cwd);
+      if (code2 === 0)
         return tail;
       if (isVersionReadbackMiss(tail) && await confirmedDeployedVersion(ports, tail, target))
         return tail;
-      throw new DeployFailure(code, tail);
+      throw new DeployFailure(code2, tail);
     }, {
       idempotent: true,
       ...DEPLOY_RETRY,
@@ -33160,7 +33160,7 @@ async function deployNative(ports, args, cwd, target) {
       random: seededDraw(target),
       sleep: ports.sleep,
       classify: (error) => error instanceof DeployFailure ? classifyText(error.tail) : classifyFailure(error),
-      onRetry: (notice) => ports.out(`platform.failure.retried operation=${DEPLOY_OPERATION} target=${target} signature=${notice.signature} attempt=${notice.attempt} delay_ms=${notice.delayMs}`),
+      onRetry: (notice2) => ports.out(`platform.failure.retried operation=${DEPLOY_OPERATION} target=${target} signature=${notice2.signature} attempt=${notice2.attempt} delay_ms=${notice2.delayMs}`),
       onUnclassified: () => ports.out(`platform.failure.unclassified operation=${DEPLOY_OPERATION} target=${target}`)
     });
   } catch (error) {
@@ -33177,9 +33177,9 @@ async function runPhase(phase, ctx, ports) {
   const { root, target, environment: environment2, dir } = ctx;
   const step = async (cmd, args, cwd, env) => {
     ports.out(`$ ${cmd} ${args.join(" ")}`);
-    const code = await ports.exec(cmd, args, cwd, env);
-    if (code !== 0)
-      throw new Refused(`${cmd} ${args.slice(0, 2).join(" ")} exited ${code}`);
+    const code2 = await ports.exec(cmd, args, cwd, env);
+    if (code2 !== 0)
+      throw new Refused(`${cmd} ${args.slice(0, 2).join(" ")} exited ${code2}`);
   };
   const ownedD1 = async (gaps) => {
     const owned = [];
@@ -33305,7 +33305,7 @@ async function runPhase(phase, ctx, ports) {
       const from = reExportedViteConfig(viteSource);
       if (from === null)
         break;
-      const base = resolve19(viteDir, from);
+      const base = resolve20(viteDir, from);
       let next = null;
       for (const candidate of [base, ...[".ts", ".mts", ".js", ".mjs"].map((ext) => `${base}${ext}`)])
         if (next === null)
@@ -33316,7 +33316,7 @@ async function runPhase(phase, ctx, ports) {
     const pkg = await ports.read(`${targetDir2}/package.json`);
     const declaresWorkerBuild = hasWorkerBuild(pkg);
     const assetsDir = assetsDirectoryOf(effectiveConfig(wrangler, environment2));
-    const assetsAbsolute = assetsDir === null ? null : resolve19(targetDir2, assetsDir);
+    const assetsAbsolute = assetsDir === null ? null : resolve20(targetDir2, assetsDir);
     const generatedAssets = assetsAbsolute !== null && assetsAbsolute.startsWith(`${targetDir2}/`) && (await ports.execCapture("git", ["check-ignore", "-q", `${assetsAbsolute}/`], targetDir2)).code === 0;
     if (script !== null && (declaresWorkerBuild || generatedAssets || viteSource !== null && isGeneratedViteConfig(viteSource))) {
       for (const path2 of viteOutputsOf(targetDir2))
@@ -33336,7 +33336,7 @@ async function runPhase(phase, ctx, ports) {
     if (redirected === null) {
       const assets = effectiveConfig(wrangler, environment2).assets;
       const assetsDirectory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
-      clientDir = typeof assetsDirectory === "string" ? resolve19(root, target, assetsDirectory) : null;
+      clientDir = typeof assetsDirectory === "string" ? resolve20(root, target, assetsDirectory) : null;
     }
     const cdnAssets = usesConsoleCdn(ports.zones, target);
     if (cdnAssets && clientDir === null)
@@ -33357,22 +33357,22 @@ async function runPhase(phase, ctx, ports) {
           texts.push(await ports.read(`${fragments}/${name}`) ?? "");
       const vite = built ? viteInputPaths(texts) : null;
       const untraceable = untraceableBuild({ frontendBuilt: built, frontendRecorded: vite?.ok === true, redirected, config: config2, extraModules });
-      const bundled = untraceable === null ? metafileInputPaths(await ports.read(metafile), resolve19(root, target)) : null;
-      const read = vite !== null && vite.ok ? { ok: true, paths: [...vite.paths, ...bundled !== null && bundled.ok ? bundled.paths : []] } : bundled;
-      const why = untraceable === null ? read !== null && !read.ok ? read.reason : null : vite !== null && !vite.ok ? `${untraceable}: ${vite.reason}` : untraceable;
-      if (why !== null || read === null || !read.ok) {
+      const bundled = untraceable === null ? metafileInputPaths(await ports.read(metafile), resolve20(root, target)) : null;
+      const read2 = vite !== null && vite.ok ? { ok: true, paths: [...vite.paths, ...bundled !== null && bundled.ok ? bundled.paths : []] } : bundled;
+      const why = untraceable === null ? read2 !== null && !read2.ok ? read2.reason : null : vite !== null && !vite.ok ? `${untraceable}: ${vite.reason}` : untraceable;
+      if (why !== null || read2 === null || !read2.ok) {
         ports.out(`WARNING build inputs not recorded (${why ?? "no metafile"}); ${target} is diffed by its packages`);
         return;
       }
       const realpaths = new Map;
       if (ports.realpath !== undefined) {
-        for (const path2 of read.paths) {
+        for (const path2 of read2.paths) {
           const real = await ports.realpath(path2);
           if (real !== null && real !== path2)
             realpaths.set(path2, real);
         }
       }
-      const files = repositoryInputs(read.paths, resolve19(root), realpaths);
+      const files = repositoryInputs(read2.paths, resolve20(root), realpaths);
       if (files.length === 0) {
         ports.out(`WARNING build inputs not recorded (no repository file among the metafile's inputs); ${target} is diffed by its packages`);
         return;
@@ -33413,7 +33413,7 @@ async function runPhase(phase, ctx, ports) {
           const redirected2 = configPath2 === null || configText2 === null ? null : redirectedFacts(parseJsonc2(configText2) ?? {}, configPath2);
           const bundleConfig = redirected2 === null ? await writeDeployConfig(wrangler, images) : null;
           try {
-            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, bundleConfig === null ? undefined : relative9(targetDir2, bundleConfig), `${dir}/${BUILD_METAFILE}`), targetDir2);
+            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, bundleConfig === null ? undefined : relative10(targetDir2, bundleConfig), `${dir}/${BUILD_METAFILE}`), targetDir2);
           } finally {
             if (bundleConfig !== null)
               await ports.remove(bundleConfig);
@@ -33475,7 +33475,7 @@ async function runPhase(phase, ctx, ports) {
           mainModule,
           sha256: sha2562,
           extraModules,
-          assetsDir: assetsAbsolute === null ? null : relative9(dir, assetsAbsolute)
+          assetsDir: assetsAbsolute === null ? null : relative10(dir, assetsAbsolute)
         },
         liveMigrationTag: await ports.cloudflare.liveMigrationTag(scriptName),
         callees: {},
@@ -33559,7 +33559,7 @@ async function runPhase(phase, ctx, ports) {
       if (native) {
         const config2 = await nativeDeployConfig();
         try {
-          await deployNative(ports, wranglerDeployArgs(environment2, config2 === null ? undefined : relative9(`${root}/${target}`, config2)), `${root}/${target}`, target);
+          await deployNative(ports, wranglerDeployArgs(environment2, config2 === null ? undefined : relative10(`${root}/${target}`, config2)), `${root}/${target}`, target);
         } finally {
           if (config2 !== null)
             await ports.remove(config2);
@@ -33588,9 +33588,9 @@ function registriesFor(optIn, real) {
     return real;
   return { publish: async (file) => ({ ok: true, lines: [`${file}: skipped (praxis.yaml devops.deploy.platformRegistries is not set)`] }) };
 }
-async function fromCheckout(root, relative10) {
+async function fromCheckout(root, relative11) {
   const { existsSync: existsSync10 } = await import("node:fs");
-  const file = `${root}/${relative10}`;
+  const file = `${root}/${relative11}`;
   const found = [file, `${file}.ts`].find((candidate) => existsSync10(candidate));
   return found === undefined ? null : await import(found);
 }
@@ -33598,16 +33598,16 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
   try {
     if (!PHASES.includes(phase))
       throw new Refused(`usage: praxis devops deploy --adapter cloudflare:<${PHASES.join(" | ")}>`);
-    const { mkdir: mkdir9, readFile: readFile12, stat: stat5, writeFile: writeFile11 } = await import("node:fs/promises");
+    const { mkdir: mkdir10, readFile: readFile12, stat: stat5, writeFile: writeFile12 } = await import("node:fs/promises");
     const { tmpdir: tmpdir5 } = await import("node:os");
     const optIn = env.PRAXIS_DEPLOY_PLATFORM_REGISTRIES === "1";
-    const root = resolve19(cwd);
+    const root = resolve20(cwd);
     const zonesModule = await fromCheckout(root, "apps/console/zones/zones");
     const runKey = [env.PRAXIS_DEPLOY_ENVIRONMENT, env.PRAXIS_DEPLOY_COMMIT, env.PRAXIS_DEPLOY_MODE].map((part) => (part ?? "none").replace(/[^A-Za-z0-9_.-]/g, "_")).join("-");
     const cacheDir = `${tmpdir5()}/praxis-cloudflare-facts/${runKey}`;
     const factCache = {
-      read: async (key, maxAgeMs) => {
-        const file = `${cacheDir}/${key}`;
+      read: async (key2, maxAgeMs) => {
+        const file = `${cacheDir}/${key2}`;
         try {
           const info = await stat5(file);
           if (Date.now() - info.mtimeMs > maxAgeMs)
@@ -33617,9 +33617,9 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
           return null;
         }
       },
-      write: async (key, value) => {
-        await mkdir9(cacheDir, { recursive: true });
-        await writeFile11(`${cacheDir}/${key}`, value);
+      write: async (key2, value) => {
+        await mkdir10(cacheDir, { recursive: true });
+        await writeFile12(`${cacheDir}/${key2}`, value);
       }
     };
     const cloudflare = cloudflareApi(fetch, env, factCache);
@@ -33647,13 +33647,13 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
             return runLakeStage2({ root, env: environment2, targets: [target], commit, deployTime });
           }
           const { configSnapshotShell: configSnapshotShell2, readConfigSchema: readConfigSchema2 } = await Promise.resolve().then(() => (init_config_schema_gate(), exports_config_schema_gate));
-          const read = readConfigSchema2(`${root}/${target}`);
-          if (read.kind === "none")
+          const read2 = readConfigSchema2(`${root}/${target}`);
+          if (read2.kind === "none")
             return { ok: true, lines: ["no config.schema.json"] };
-          if (read.kind === "invalid")
-            return { ok: false, lines: [`config.schema.json: ${read.reason}`] };
-          await configSnapshotShell2().putManifest(environment2, root, read.schema.service, read.schema.text);
-          return { ok: true, lines: [`stored the config schema of ${read.schema.service}`] };
+          if (read2.kind === "invalid")
+            return { ok: false, lines: [`config.schema.json: ${read2.reason}`] };
+          await configSnapshotShell2().putManifest(environment2, root, read2.schema.service, read2.schema.text);
+          return { ok: true, lines: [`stored the config schema of ${read2.schema.service}`] };
         }
       })
     });
@@ -33686,9 +33686,9 @@ var init_cloudflare_adapter = __esm(() => {
   DeployFailure = class DeployFailure extends Error {
     code;
     tail;
-    constructor(code, tail) {
-      super(`npx wrangler deploy exited ${code}`);
-      this.code = code;
+    constructor(code2, tail) {
+      super(`npx wrangler deploy exited ${code2}`);
+      this.code = code2;
       this.tail = tail;
     }
   };
@@ -33719,8 +33719,8 @@ function catalogsOf(root) {
     const named = source.catalogs;
     if (named !== null && typeof named === "object" && !Array.isArray(named)) {
       for (const [name, entries] of Object.entries(named)) {
-        const key = name === "default" ? "" : name;
-        result[key] = { ...result[key] ?? {}, ...versionsOf(entries) };
+        const key2 = name === "default" ? "" : name;
+        result[key2] = { ...result[key2] ?? {}, ...versionsOf(entries) };
       }
     }
   }
@@ -33854,14 +33854,14 @@ __export(exports_npm_adapter, {
   PHASES: () => PHASES2,
   NpmAdapterRefused: () => NpmAdapterRefused
 });
-import { cp, mkdir as mkdir9, mkdtemp as mkdtemp2, readFile as readFile12, rm as rm5, stat as stat5, writeFile as writeFile11 } from "node:fs/promises";
+import { cp, mkdir as mkdir10, mkdtemp as mkdtemp2, readFile as readFile12, rm as rm5, stat as stat5, writeFile as writeFile12 } from "node:fs/promises";
 import { tmpdir as tmpdir5 } from "node:os";
-import { dirname as dirname18, isAbsolute as isAbsolute7, join as join27, relative as relative10, resolve as resolve20 } from "node:path";
+import { dirname as dirname18, isAbsolute as isAbsolute9, join as join29, relative as relative11, resolve as resolve21 } from "node:path";
 function contextFromEnv2(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new NpmAdapterRefused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new NpmAdapterRefused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -33879,11 +33879,11 @@ function contextFromEnv2(env, root) {
 function artifactDirOf(dir, packageDir) {
   if (dir === undefined || dir === "")
     return null;
-  if (isAbsolute7(dir) || dir.split(/[\\/]/).includes(".."))
+  if (isAbsolute9(dir) || dir.split(/[\\/]/).includes(".."))
     return null;
-  if (resolve20(packageDir, dir) === resolve20(packageDir))
+  if (resolve21(packageDir, dir) === resolve21(packageDir))
     return null;
-  return relative10(packageDir, resolve20(packageDir, dir));
+  return relative11(packageDir, resolve21(packageDir, dir));
 }
 function pendingPublishLine(plan, baseVersion) {
   const version2 = plan.defaultEnv === "develop" ? baseVersion : plan.version;
@@ -33941,9 +33941,9 @@ async function catalogsAt(ctx, ports) {
 }
 async function build2(ctx, ports, script, version2) {
   ports.out(`[${ctx.target}] $ bun run ${script} (PRAXIS_BUILD_VERSION=${version2}, PRAXIS_BUILD_DEFAULT_ENV=${PUBLISHED_DEFAULT_ENV})`);
-  const code = await ports.exec("bun", ["run", script], `${ctx.root}/${ctx.target}`, { PRAXIS_BUILD_VERSION: version2, PRAXIS_BUILD_DEFAULT_ENV: PUBLISHED_DEFAULT_ENV });
-  if (code !== 0)
-    throw new NpmAdapterRefused(`${ctx.target}: bun run ${script} exited ${code}`);
+  const code2 = await ports.exec("bun", ["run", script], `${ctx.root}/${ctx.target}`, { PRAXIS_BUILD_VERSION: version2, PRAXIS_BUILD_DEFAULT_ENV: PUBLISHED_DEFAULT_ENV });
+  if (code2 !== 0)
+    throw new NpmAdapterRefused(`${ctx.target}: bun run ${script} exited ${code2}`);
 }
 async function generate(ctx, ports) {
   const { manifest, npm } = await declarationOf(ctx, ports);
@@ -33982,9 +33982,9 @@ async function apply3(ctx, ports) {
     throw new NpmAdapterRefused(`${ctx.target}: the build wrote no ${artifactDir}/`);
   const temporary = await ports.tempDir();
   try {
-    const npmrc = join27(temporary, "npmrc");
+    const npmrc = join29(temporary, "npmrc");
     await ports.write(npmrc, NPMRC_CONTENT);
-    const npmEnv = { NPM_CONFIG_USERCONFIG: npmrc, NPM_CONFIG_CACHE: join27(temporary, "cache"), NPM_CONFIG_LOGS_MAX: "0" };
+    const npmEnv = { NPM_CONFIG_USERCONFIG: npmrc, NPM_CONFIG_CACHE: join29(temporary, "cache"), NPM_CONFIG_LOGS_MAX: "0" };
     const view2 = await ports.execCapture("npm", ["view", `${plan.name}@${plan.version}`, "version", "--json"], temporary, npmEnv);
     if (view2.code === 0 && viewConfirms(view2.stdout, plan.version)) {
       ports.out(`[${ctx.target}] npm: ${plan.name}@${plan.version} already published; skipped`);
@@ -33992,23 +33992,23 @@ async function apply3(ctx, ports) {
     }
     if (view2.code === 0)
       throw new NpmAdapterRefused(`${ctx.target}: npm view did not confirm ${plan.name}@${plan.version}: ${redactNpmOutput(view2.stdout.trim())}`);
-    const publishDir = join27(temporary, "package");
-    await ports.mkdirp(join27(publishDir, dirname18(artifactDir)));
-    await ports.copy(`${packageDir}/${artifactDir}`, join27(publishDir, artifactDir));
-    await ports.write(join27(publishDir, "package.json"), publishedManifestOf(ctx, manifest, plan.version, await catalogsAt(ctx, ports)));
+    const publishDir = join29(temporary, "package");
+    await ports.mkdirp(join29(publishDir, dirname18(artifactDir)));
+    await ports.copy(`${packageDir}/${artifactDir}`, join29(publishDir, artifactDir));
+    await ports.write(join29(publishDir, "package.json"), publishedManifestOf(ctx, manifest, plan.version, await catalogsAt(ctx, ports)));
     const readme = `${packageDir}/README.md`;
     if (await ports.exists(readme))
-      await ports.copy(readme, join27(publishDir, "README.md"));
+      await ports.copy(readme, join29(publishDir, "README.md"));
     const ownLicense = `${packageDir}/LICENSE`;
     const license = await ports.exists(ownLicense) ? ownLicense : `${ctx.root}/LICENSE`;
     if (await ports.exists(license))
-      await ports.copy(license, join27(publishDir, "LICENSE"));
+      await ports.copy(license, join29(publishDir, "LICENSE"));
     for (const entry of extraPublishFiles(manifest, artifactDir)) {
       const from = `${packageDir}/${entry}`;
       if (!await ports.exists(from))
         throw new NpmAdapterRefused(`${ctx.target}: ${entry} is listed in files but does not exist in ${ctx.target}`);
-      await ports.mkdirp(join27(publishDir, dirname18(entry)));
-      await ports.copy(from, join27(publishDir, entry));
+      await ports.mkdirp(join29(publishDir, dirname18(entry)));
+      await ports.copy(from, join29(publishDir, entry));
     }
     const [bin, ...argv] = publishArgs(publishDir, plan);
     const published = await ports.execCapture(bin, argv, publishDir, npmEnv);
@@ -34041,8 +34041,8 @@ function realPorts() {
     const child = Bun.spawn([cmd, ...args], { cwd, env: { ...process.env, ...env ?? {} }, stdout: inherit ? "inherit" : "pipe", stderr: inherit ? "inherit" : "pipe" });
     if (inherit)
       return { code: await child.exited, stdout: "", stderr: "" };
-    const [code, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
-    return { code, stdout, stderr };
+    const [code2, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
+    return { code: code2, stdout, stderr };
   };
   return {
     exec: async (cmd, args, cwd, env) => (await run5(cmd, args, cwd, true, env)).code,
@@ -34055,11 +34055,11 @@ function realPorts() {
       }
     },
     write: async (path2, content) => {
-      await mkdir9(dirname18(path2), { recursive: true });
-      await writeFile11(path2, content, { mode: 384 });
+      await mkdir10(dirname18(path2), { recursive: true });
+      await writeFile12(path2, content, { mode: 384 });
     },
     mkdirp: async (path2) => {
-      await mkdir9(path2, { recursive: true });
+      await mkdir10(path2, { recursive: true });
     },
     copy: async (from, to) => {
       await cp(from, to, { recursive: true, dereference: true });
@@ -34073,7 +34073,7 @@ function realPorts() {
       }
     },
     remove: (path2) => rm5(path2, { recursive: true, force: true }),
-    tempDir: () => mkdtemp2(join27(tmpdir5(), "praxis-npm-")),
+    tempDir: () => mkdtemp2(join29(tmpdir5(), "praxis-npm-")),
     token: () => process.env.NPM_TOKEN,
     out: (line) => console.log(line)
   };
@@ -34082,7 +34082,7 @@ async function runNpmAdapter(phase, env = process.env, cwd = process.cwd()) {
   try {
     if (!PHASES2.includes(phase))
       throw new NpmAdapterRefused(`usage: praxis devops deploy --adapter npm:<${PHASES2.join(" | ")}>`);
-    await runPhase2(phase, contextFromEnv2(env, resolve20(cwd)), realPorts());
+    await runPhase2(phase, contextFromEnv2(env, resolve21(cwd)), realPorts());
     return 0;
   } catch (error) {
     console.error(error instanceof NpmAdapterRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -34099,7 +34099,7 @@ var init_npm_adapter = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-toolchain.ts
-import { createHash as createHash12 } from "node:crypto";
+import { createHash as createHash14 } from "node:crypto";
 function toolchainHash(pins) {
   const canonical = JSON.stringify([
     pins.jdk.version,
@@ -34113,7 +34113,7 @@ function toolchainHash(pins) {
     pins.buildToolsVersion,
     pins.platform
   ]);
-  return createHash12("sha256").update(canonical).digest("hex").slice(0, 12);
+  return createHash14("sha256").update(canonical).digest("hex").slice(0, 12);
 }
 function toolchainLayout(home, pins) {
   const dir = `${home.replace(/\/+$/, "")}/.cache/praxis-android/${toolchainHash(pins)}`;
@@ -34257,14 +34257,14 @@ var init_android_toolchain = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-apk.ts
-import { createHash as createHash13 } from "node:crypto";
+import { createHash as createHash15 } from "node:crypto";
 function sourceIdOf(entries) {
   const sorted3 = [...entries].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  const hash = createHash13("sha256");
+  const hash2 = createHash15("sha256");
   for (const entry of sorted3)
-    hash.update(`${entry.path}\x00${entry.sha256}
+    hash2.update(`${entry.path}\x00${entry.sha256}
 `);
-  return hash.digest("hex").slice(0, 12);
+  return hash2.digest("hex").slice(0, 12);
 }
 function apkVersion(expoVersion, sourceId) {
   if (!SEMVER.test(expoVersion))
@@ -34282,12 +34282,12 @@ function apkKeys(version2) {
 function versionCodeOf(commitUnixSeconds) {
   if (!Number.isInteger(commitUnixSeconds))
     throw new Error(`commit time must be whole seconds, got ${commitUnixSeconds}`);
-  const code = commitUnixSeconds - VERSION_CODE_EPOCH_SECONDS;
-  if (code < 1)
+  const code2 = commitUnixSeconds - VERSION_CODE_EPOCH_SECONDS;
+  if (code2 < 1)
     throw new Error(`commit time ${commitUnixSeconds} is before the versionCode epoch (2026-01-01Z)`);
-  if (code > MAX_VERSION_CODE)
-    throw new Error(`versionCode ${code} is above Android's ${MAX_VERSION_CODE}`);
-  return code;
+  if (code2 > MAX_VERSION_CODE)
+    throw new Error(`versionCode ${code2} is above Android's ${MAX_VERSION_CODE}`);
+  return code2;
 }
 function missingSigning(env) {
   return SIGNING_VARIABLES.filter((name) => (env[name] ?? "") === "");
@@ -34342,18 +34342,18 @@ __export(exports_android_apk_adapter, {
   BUILD_SCRIPT: () => BUILD_SCRIPT,
   AndroidApkRefused: () => AndroidApkRefused
 });
-import { createHash as createHash14 } from "node:crypto";
+import { createHash as createHash16 } from "node:crypto";
 import { once } from "node:events";
 import { createWriteStream } from "node:fs";
-import { mkdir as mkdir10, mkdtemp as mkdtemp3, readdir as readdir4, readFile as readFile13, rename as rename6, rm as rm6, stat as stat6, writeFile as writeFile12 } from "node:fs/promises";
+import { mkdir as mkdir11, mkdtemp as mkdtemp3, readdir as readdir4, readFile as readFile13, rename as rename7, rm as rm6, stat as stat6, writeFile as writeFile13 } from "node:fs/promises";
 import { homedir as homedir4, tmpdir as tmpdir6 } from "node:os";
-import { dirname as dirname19, join as join28, resolve as resolve21 } from "node:path";
+import { dirname as dirname19, join as join30, resolve as resolve22 } from "node:path";
 import { spawn as spawn6 } from "node:child_process";
 function contextFromEnv3(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new AndroidApkRefused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new AndroidApkRefused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -34394,12 +34394,12 @@ async function generate2(ctx, ports) {
   await ports.write(`${ctx.dir}/target.json`, `${JSON.stringify({ names: [], warnings: [], pending: [pendingApkLine(ctx.environment, version2)] }, null, 2)}
 `);
 }
-async function publishObject(key, bytes, bucket, origin, ports) {
+async function publishObject(key2, bytes, bucket, origin, ports) {
   const md5 = md5Of(bytes);
-  await ports.cdn.put({ key, contentType: APK_CONTENT_TYPE, md5, size: bytes.length, bytes }, bucket);
-  const after = await headWithRetry(ports.cdn.head, `${origin}/${key}`, ports.sleep);
+  await ports.cdn.put({ key: key2, contentType: APK_CONTENT_TYPE, md5, size: bytes.length, bytes }, bucket);
+  const after = await headWithRetry(ports.cdn.head, `${origin}/${key2}`, ports.sleep);
   if (after.status !== 200 || !etagMatches(after.etag, md5))
-    throw new AndroidApkRefused(`CDN verification failed: ${key}`);
+    throw new AndroidApkRefused(`CDN verification failed: ${key2}`);
 }
 async function fetchBytes(url, ports, what) {
   const bytes = await ports.cdn.get(url);
@@ -34474,15 +34474,15 @@ async function runPhase3(phase, ctx, ports) {
 }
 async function listSources(root, directory) {
   const out = [];
-  const walk = async (relative11) => {
+  const walk = async (relative12) => {
     let entries;
     try {
-      entries = await readdir4(`${root}/${relative11}`, { withFileTypes: true });
+      entries = await readdir4(`${root}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      const path2 = `${relative11}/${entry.name}`;
+      const path2 = `${relative12}/${entry.name}`;
       if (entry.isSymbolicLink())
         throw new AndroidApkRefused(`symlink in the APK sources: ${path2}`);
       if (entry.isDirectory()) {
@@ -34503,30 +34503,30 @@ function run5(cmd, args, cwd, env, capture = false) {
       stdout += chunk.toString();
     });
     child.once("error", fail);
-    child.once("close", (code) => done({ code: code ?? 1, stdout }));
+    child.once("close", (code2) => done({ code: code2 ?? 1, stdout }));
   });
 }
 async function nativeBuild(input) {
   const home = input.env.HOME ?? homedir4();
   const caFile = input.env.NODE_EXTRA_CA_CERTS ?? input.env.SSL_CERT_FILE ?? null;
   const toolchain = await ensureToolchain({ home, env: input.env, caFile, ports: realToolchainPorts() });
-  const scratch = await mkdtemp3(join28(tmpdir6(), "praxis-apk-"));
-  const out = join28(scratch, "out");
+  const scratch = await mkdtemp3(join30(tmpdir6(), "praxis-apk-"));
+  const out = join30(scratch, "out");
   const env = {
     ...input.env,
     ...buildEnvironment(input.env, toolchain.layout, toolchain.trustStore),
     PRAXIS_APK_REPO: input.root,
-    PRAXIS_APK_WORK: join28(scratch, "work"),
+    PRAXIS_APK_WORK: join30(scratch, "work"),
     PRAXIS_APK_OUT: out,
     PRAXIS_APK_VERSION_NAME: input.versionName,
     PRAXIS_APK_VERSION_CODE: String(input.versionCode)
   };
   try {
-    const result = await run5("bash", [join28(input.root, BUILD_SCRIPT)], input.root, env);
+    const result = await run5("bash", [join30(input.root, BUILD_SCRIPT)], input.root, env);
     if (result.code !== 0)
       throw new AndroidApkRefused(`the APK build exited ${result.code}`);
   } finally {
-    await rm6(join28(scratch, "work"), { recursive: true, force: true });
+    await rm6(join30(scratch, "work"), { recursive: true, force: true });
   }
   const file = `${out}/praxis.apk`;
   const bytes = await readFile13(file);
@@ -34550,25 +34550,25 @@ function realToolchainPorts() {
       }
     },
     mkdirp: async (path2) => {
-      await mkdir10(path2, { recursive: true });
+      await mkdir11(path2, { recursive: true });
     },
     remove: async (path2) => {
       await rm6(path2, { recursive: true, force: true });
     },
     rename: async (from, to) => {
-      await rename6(from, to);
+      await rename7(from, to);
     },
     writeText: async (path2, text3) => {
-      await writeFile12(path2, text3);
+      await writeFile13(path2, text3);
     },
     download: async (url, dest) => {
       const response = await fetch(url, { redirect: "follow" });
       if (!response.ok || response.body === null)
         throw new AndroidApkRefused(`download of ${url} answered HTTP ${response.status}`);
-      const hash = createHash14("sha256");
+      const hash2 = createHash16("sha256");
       const file = createWriteStream(dest);
       for await (const chunk of response.body) {
-        hash.update(chunk);
+        hash2.update(chunk);
         if (!file.write(chunk))
           await once(file, "drain");
       }
@@ -34576,12 +34576,12 @@ function realToolchainPorts() {
         file.once("error", fail);
         file.end(done);
       });
-      return hash.digest("hex");
+      return hash2.digest("hex");
     },
     run: (input) => new Promise((done, fail) => {
       const child = spawn6(input.cmd, [...input.args], { stdio: [input.stdin === undefined ? "ignore" : "pipe", "inherit", "inherit"], env: { ...process.env, ...input.env } });
       child.once("error", fail);
-      child.once("close", (code) => done({ code: code ?? 1 }));
+      child.once("close", (code2) => done({ code: code2 ?? 1 }));
       if (input.stdin !== undefined) {
         child.stdin?.on("error", () => {});
         child.stdin?.end(input.stdin);
@@ -34608,8 +34608,8 @@ function realPorts2(env, fetchApi = fetch) {
       }
     },
     write: async (path2, content) => {
-      await mkdir10(dirname19(path2), { recursive: true });
-      await writeFile12(path2, content);
+      await mkdir11(dirname19(path2), { recursive: true });
+      await writeFile13(path2, content);
     },
     readBytes: async (path2) => new Uint8Array(await readFile13(path2)),
     sourceEntries: async (root, directories) => (await Promise.all(directories.map((directory) => listSources(root, directory)))).flat(),
@@ -34630,14 +34630,14 @@ async function runAndroidApkAdapter(phase, env = process.env, cwd = process.cwd(
   try {
     if (!PHASES3.includes(phase))
       throw new AndroidApkRefused(`usage: praxis devops deploy --adapter android-apk:<${PHASES3.join(" | ")}>`);
-    await runPhase3(phase, contextFromEnv3(env, resolve21(cwd)), realPorts2(env));
+    await runPhase3(phase, contextFromEnv3(env, resolve22(cwd)), realPorts2(env));
     return 0;
   } catch (error) {
     console.error(error instanceof AndroidApkRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
     return 1;
   }
 }
-var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash14("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash14("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
+var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash16("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash16("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
 var init_android_apk_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -34708,15 +34708,15 @@ __export(exports_browser_extension_adapter, {
   BUILT_ZIP: () => BUILT_ZIP,
   BUILD_COMMAND: () => BUILD_COMMAND
 });
-import { createHash as createHash15 } from "node:crypto";
-import { mkdir as mkdir11, readdir as readdir5, readFile as readFile14, writeFile as writeFile13 } from "node:fs/promises";
-import { dirname as dirname20, resolve as resolve22 } from "node:path";
+import { createHash as createHash17 } from "node:crypto";
+import { mkdir as mkdir12, readdir as readdir5, readFile as readFile14, writeFile as writeFile14 } from "node:fs/promises";
+import { dirname as dirname20, resolve as resolve23 } from "node:path";
 import { spawn as spawn7 } from "node:child_process";
 function contextFromEnv4(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new BrowserExtensionRefused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new BrowserExtensionRefused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -34757,12 +34757,12 @@ async function generate3(ctx, ports) {
   await ports.write(`${ctx.dir}/target.json`, `${JSON.stringify({ names: [], warnings: [], pending: [pendingExtensionLine(ctx.environment, version2)] }, null, 2)}
 `);
 }
-async function publishObject2(key, bytes, bucket, origin, ports) {
+async function publishObject2(key2, bytes, bucket, origin, ports) {
   const md5 = md5Of2(bytes);
-  await ports.cdn.put({ key, contentType: EXTENSION_CONTENT_TYPE, md5, size: bytes.length, bytes }, bucket);
-  const after = await headWithRetry(ports.cdn.head, `${origin}/${key}`, ports.sleep);
+  await ports.cdn.put({ key: key2, contentType: EXTENSION_CONTENT_TYPE, md5, size: bytes.length, bytes }, bucket);
+  const after = await headWithRetry(ports.cdn.head, `${origin}/${key2}`, ports.sleep);
   if (after.status !== 200 || !etagMatches(after.etag, md5))
-    throw new BrowserExtensionRefused(`CDN verification failed: ${key}`);
+    throw new BrowserExtensionRefused(`CDN verification failed: ${key2}`);
 }
 async function fetchBytes2(url, ports, what) {
   const bytes = await ports.cdn.get(url);
@@ -34832,15 +34832,15 @@ async function runPhase4(phase, ctx, ports) {
 }
 async function listSources2(root, path2) {
   const out = [];
-  const walk = async (relative11) => {
+  const walk = async (relative12) => {
     let entries;
     try {
-      entries = await readdir5(`${root}/${relative11}`, { withFileTypes: true });
+      entries = await readdir5(`${root}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      const child = `${relative11}/${entry.name}`;
+      const child = `${relative12}/${entry.name}`;
       if (entry.isSymbolicLink())
         throw new BrowserExtensionRefused(`symlink in the extension sources: ${child}`);
       if (entry.isDirectory()) {
@@ -34862,15 +34862,15 @@ function run6(cmd, args, cwd) {
   return new Promise((done, fail) => {
     const child = spawn7(cmd, [...args], { cwd, stdio: ["ignore", "inherit", "inherit"], env: process.env });
     child.once("error", fail);
-    child.once("close", (code) => done(code ?? 1));
+    child.once("close", (code2) => done(code2 ?? 1));
   });
 }
 async function nativeBuild2(input) {
   const cwd = `${input.root}/${input.target}`;
   const [cmd, ...args] = BUILD_COMMAND;
-  const code = await run6(cmd, args, cwd);
-  if (code !== 0)
-    throw new BrowserExtensionRefused(`the extension build exited ${code}`);
+  const code2 = await run6(cmd, args, cwd);
+  if (code2 !== 0)
+    throw new BrowserExtensionRefused(`the extension build exited ${code2}`);
   const file = `${cwd}/${BUILT_ZIP}`;
   let bytes;
   try {
@@ -34898,8 +34898,8 @@ function realPorts3(env, fetchApi = fetch) {
       }
     },
     write: async (path2, content) => {
-      await mkdir11(dirname20(path2), { recursive: true });
-      await writeFile13(path2, content);
+      await mkdir12(dirname20(path2), { recursive: true });
+      await writeFile14(path2, content);
     },
     readBytes: async (path2) => new Uint8Array(await readFile14(path2)),
     sourceEntries: async (root, paths) => (await Promise.all(paths.map((path2) => listSources2(root, path2)))).flat(),
@@ -34912,14 +34912,14 @@ async function runBrowserExtensionAdapter(phase, env = process.env, cwd = proces
   try {
     if (!PHASES4.includes(phase))
       throw new BrowserExtensionRefused(`usage: praxis devops deploy --adapter browser-extension:<${PHASES4.join(" | ")}>`);
-    await runPhase4(phase, contextFromEnv4(env, resolve22(cwd)), realPorts3(env));
+    await runPhase4(phase, contextFromEnv4(env, resolve23(cwd)), realPorts3(env));
     return 0;
   } catch (error) {
     console.error(error instanceof BrowserExtensionRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
     return 1;
   }
 }
-var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash15("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash15("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
+var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash17("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash17("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
 var init_browser_extension_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -34943,13 +34943,13 @@ __export(exports_opentofu_adapter, {
   PHASES: () => PHASES5,
   OpenTofuRefused: () => OpenTofuRefused
 });
-import { mkdir as mkdir12, readdir as readdir6, readFile as readFile15, writeFile as writeFile14 } from "node:fs/promises";
-import { dirname as dirname21, resolve as resolve23 } from "node:path";
+import { mkdir as mkdir13, readdir as readdir6, readFile as readFile15, writeFile as writeFile15 } from "node:fs/promises";
+import { dirname as dirname21, resolve as resolve24 } from "node:path";
 function contextFromEnv5(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new OpenTofuRefused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new OpenTofuRefused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -34976,8 +34976,8 @@ function declaresBackend(path2, text3) {
       throw new OpenTofuRefused(`${path2} is not JSON`);
     }
     const terraform = value !== null && typeof value === "object" ? value.terraform : undefined;
-    const blocks = Array.isArray(terraform) ? terraform : terraform === undefined ? [] : [terraform];
-    return blocks.some((block) => block !== null && typeof block === "object" && ("backend" in block));
+    const blocks2 = Array.isArray(terraform) ? terraform : terraform === undefined ? [] : [terraform];
+    return blocks2.some((block) => block !== null && typeof block === "object" && ("backend" in block));
   }
   return terraformBodies(stripHcl(text3)).some((body) => /(^|\s)backend\s*(""\s*)?\{/.test(body));
 }
@@ -35047,15 +35047,15 @@ async function runPhase5(phase, ctx, ports) {
 }
 async function listFiles(dir) {
   const out = [];
-  const walk = async (relative11) => {
+  const walk = async (relative12) => {
     let entries;
     try {
-      entries = await readdir6(relative11 === "" ? dir : `${dir}/${relative11}`, { withFileTypes: true });
+      entries = await readdir6(relative12 === "" ? dir : `${dir}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      const child = relative11 === "" ? entry.name : `${relative11}/${entry.name}`;
+      const child = relative12 === "" ? entry.name : `${relative12}/${entry.name}`;
       if (entry.isSymbolicLink())
         throw new OpenTofuRefused(`symlink in the OpenTofu sources: ${child}`);
       if (entry.isDirectory()) {
@@ -35078,8 +35078,8 @@ function realPorts4() {
       }
     },
     write: async (path2, content) => {
-      await mkdir12(dirname21(path2), { recursive: true });
-      await writeFile14(path2, content);
+      await mkdir13(dirname21(path2), { recursive: true });
+      await writeFile15(path2, content);
     },
     list: listFiles,
     out: (line) => console.log(line)
@@ -35089,7 +35089,7 @@ async function runOpenTofuAdapter(phase, env = process.env, cwd = process.cwd())
   try {
     if (!PHASES5.includes(phase))
       throw new OpenTofuRefused(`usage: praxis devops deploy --adapter opentofu:<${PHASES5.join(" | ")}>`);
-    await runPhase5(phase, contextFromEnv5(env, resolve23(cwd)), realPorts4());
+    await runPhase5(phase, contextFromEnv5(env, resolve24(cwd)), realPorts4());
     return 0;
   } catch (error) {
     console.error(error instanceof OpenTofuRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -35106,7 +35106,7 @@ var init_opentofu_adapter = __esm(() => {
 });
 
 // ../../packages/sdk/kit/scripts/cdn-publish.ts
-import { createHash as createHash16 } from "node:crypto";
+import { createHash as createHash18 } from "node:crypto";
 import { setTimeout as sleep4 } from "node:timers/promises";
 function kitCdnTargetOf(environment2) {
   if (environment2 !== "develop" && environment2 !== "production")
@@ -35126,7 +35126,7 @@ function contentType(file) {
   return { js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", map: "application/json; charset=utf-8", css: "text/css; charset=utf-8", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", webp: "image/webp", woff2: "font/woff2" }[file.split(".").pop() ?? ""] ?? "application/octet-stream";
 }
 function sri(bytes) {
-  return `sha384-${createHash16("sha384").update(bytes).digest("base64")}`;
+  return `sha384-${createHash18("sha384").update(bytes).digest("base64")}`;
 }
 function immutableAction(existing, incoming, onDifferentContent = "refuse") {
   if (existing === null)
@@ -35144,14 +35144,14 @@ function floatingBytes(version2, file, bytes) {
   return file === "loader.js" || isMascot(file) ? bytes : new TextEncoder().encode(`export * from "/${item.immutable}";
 `);
 }
-async function uploadAssets(bucket, version2, assets, stage, read, run7, wait = sleep4, say = () => {}, onDifferentContent = "refuse") {
+async function uploadAssets(bucket, version2, assets, stage, read2, run7, wait = sleep4, say = () => {}, onDifferentContent = "refuse") {
   const retrying = (operation, call4) => withTransientRetry(operation, call4, {
     idempotent: true,
     ...DEPLOY_RETRY_PROFILE,
     sleep: async (ms) => {
       await wait(ms);
     },
-    onRetry: (notice) => say(`${operation}: ${notice.signature}，第 ${notice.attempt} 次重试，${Math.round(notice.delayMs / 1000)} 秒后`)
+    onRetry: (notice2) => say(`${operation}: ${notice2.signature}，第 ${notice2.attempt} 次重试，${Math.round(notice2.delayMs / 1000)} 秒后`)
   });
   const plan = planKeys(version2, [...assets.keys()]);
   for (const entry of KIT_ENTRY_ASSETS)
@@ -35170,7 +35170,7 @@ async function uploadAssets(bucket, version2, assets, stage, read, run7, wait = 
   } catch (error) {
     throw new Error(`Version entry check failed: ${error instanceof Error ? error.message : String(error)}`);
   }
-  const existing = checked.code === 0 ? await read(existingFile) : null;
+  const existing = checked.code === 0 ? await read2(existingFile) : null;
   const action = immutableAction(existing, assets.get("praxis-kit.js"), onDifferentContent);
   if (action === "differs")
     return { skipped: true, different: true, reads: 1, immutablePuts: 0, floatingPuts: 0, bulkCalls: 0 };
@@ -35279,9 +35279,9 @@ __export(exports_kit_adapter, {
   KitAdapterRefused: () => KitAdapterRefused,
   KIT_CDN_CREDENTIAL: () => KIT_CDN_CREDENTIAL
 });
-import { cp as cp2, mkdir as mkdir13, mkdtemp as mkdtemp4, readFile as readFile16, readdir as readdir7, rm as rm7, stat as stat7, writeFile as writeFile15 } from "node:fs/promises";
+import { cp as cp2, mkdir as mkdir14, mkdtemp as mkdtemp4, readFile as readFile16, readdir as readdir7, rm as rm7, stat as stat7, writeFile as writeFile16 } from "node:fs/promises";
 import { tmpdir as tmpdir7 } from "node:os";
-import { dirname as dirname22, join as join29, resolve as resolve24 } from "node:path";
+import { dirname as dirname22, join as join31, resolve as resolve25 } from "node:path";
 function requireCdnCredential(ports, target) {
   const value = ports.env(KIT_CDN_CREDENTIAL);
   if (value === undefined || value.trim() === "") {
@@ -35289,10 +35289,10 @@ function requireCdnCredential(ports, target) {
   }
 }
 function contextFromEnv6(env, root) {
-  const need = (key) => {
-    const value = env[key];
+  const need = (key2) => {
+    const value = env[key2];
     if (value === undefined || value === "")
-      throw new KitAdapterRefused(`${key} is not set; run this adapter through praxis devops deploy`);
+      throw new KitAdapterRefused(`${key2} is not set; run this adapter through praxis devops deploy`);
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
@@ -35406,7 +35406,7 @@ async function apply6(ctx, ports) {
       return { code: result2.code, output: `${result2.stdout}${result2.stderr}` };
     };
     const result = await uploadAssets(bucket, version2, assets, async (name, content) => {
-      const path2 = join29(temporary, name);
+      const path2 = join31(temporary, name);
       await ports.write(path2, content);
       return path2;
     }, async (path2) => await ports.readBytes(path2) ?? new Uint8Array, run7, async (ms) => {
@@ -35441,8 +35441,8 @@ async function runPhase6(phase, ctx, ports) {
 function realPorts5() {
   const run7 = async (cmd, args, cwd, env) => {
     const child = Bun.spawn([cmd, ...args], { cwd, env: { ...process.env, ...env ?? {} }, stdout: "pipe", stderr: "pipe" });
-    const [code, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
-    return { code, stdout, stderr };
+    const [code2, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
+    return { code: code2, stdout, stderr };
   };
   return {
     exec: run7,
@@ -35461,11 +35461,11 @@ function realPorts5() {
       }
     },
     write: async (path2, content) => {
-      await mkdir13(dirname22(path2), { recursive: true });
-      await writeFile15(path2, content);
+      await mkdir14(dirname22(path2), { recursive: true });
+      await writeFile16(path2, content);
     },
     mkdirp: async (path2) => {
-      await mkdir13(path2, { recursive: true });
+      await mkdir14(path2, { recursive: true });
     },
     copy: async (from, to) => {
       await cp2(from, to, { recursive: true, dereference: true });
@@ -35490,7 +35490,7 @@ function realPorts5() {
         for (const entry of entries) {
           const path2 = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
           if (entry.isDirectory())
-            await walk(join29(at3, entry.name), path2);
+            await walk(join31(at3, entry.name), path2);
           else if (entry.isFile())
             out.push(path2);
         }
@@ -35499,7 +35499,7 @@ function realPorts5() {
       return out.sort();
     },
     remove: (path2) => rm7(path2, { recursive: true, force: true }),
-    tempDir: () => mkdtemp4(join29(tmpdir7(), "praxis-kit-")),
+    tempDir: () => mkdtemp4(join31(tmpdir7(), "praxis-kit-")),
     env: (name) => process.env[name],
     out: (line) => console.log(line)
   };
@@ -35508,7 +35508,7 @@ async function runKitAdapter(phase, env = process.env, cwd = process.cwd()) {
   try {
     if (!PHASES6.includes(phase))
       throw new KitAdapterRefused(`usage: praxis devops deploy --adapter kit:<${PHASES6.join(" | ")}>`);
-    await runPhase6(phase, contextFromEnv6(env, resolve24(cwd)), realPorts5());
+    await runPhase6(phase, contextFromEnv6(env, resolve25(cwd)), realPorts5());
     return 0;
   } catch (error) {
     console.error(error instanceof KitAdapterRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -35527,22 +35527,16 @@ var init_kit_adapter = __esm(() => {
 
 // src/main.ts
 import { spawn as spawn9 } from "node:child_process";
-import { existsSync as existsSync12, readdirSync as readdirSync3 } from "node:fs";
-import { join as join32 } from "node:path";
+import { existsSync as existsSync12, readdirSync as readdirSync4 } from "node:fs";
+import { join as join34 } from "node:path";
 import { homedir as homedir6 } from "node:os";
 import { createInterface as createInterface2 } from "node:readline";
 
-// ../../packages/cli-core/src/agent/host-compact.ts
-import { createHash, randomUUID } from "node:crypto";
-import {
-  mkdir,
-  rmdir,
-  readFile,
-  rename,
-  unlink,
-  writeFile
-} from "node:fs/promises";
-import { join } from "node:path";
+// ../../packages/cli-core/src/agent/host-live.ts
+import { createHash as createHash2, randomUUID as randomUUID2 } from "node:crypto";
+import { constants as constants2, statSync, readFileSync as readFileSync2 } from "node:fs";
+import { mkdir, open as open2, realpath as realpath2, rename, writeFile } from "node:fs/promises";
+import { basename as basename2, isAbsolute as isAbsolute3, join as join2, relative as relative2, resolve as resolve2 } from "node:path";
 
 // ../../packages/cli-core/src/usage-error.ts
 class UsageError extends Error {
@@ -36403,6 +36397,11 @@ class Door {
     door.session = { id, initialize: {} };
     return { call: async (method, params) => method === "praxis/goal" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" } } };
   }
+  static observationPort(ports, url, id) {
+    const door = new Door(ports, url, () => {});
+    door.session = { id, initialize: {} };
+    return { call: async (method, params) => method === "praxis/observations" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" } } };
+  }
   async post(body, sessionId, deadline) {
     const headers = { ...await this.ports.headers(), "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...sessionId === undefined ? {} : { "Mcp-Session-Id": sessionId } };
     deadline?.throwIfAborted();
@@ -36442,7 +36441,7 @@ class Door {
         return { response: response2, text: await response2.text() };
       };
       let reply;
-      if (method === "praxis/goal") {
+      if (method === "praxis/goal" || method === "praxis/observations") {
         const source = params.event.source;
         const budget = ["compact", "prompt"].includes(source) ? 1e4 : 3000;
         const until = performance.now() + budget;
@@ -36664,60 +36663,6 @@ function consumeFrame(step, frame2, live, now) {
   return frame2.body;
 }
 
-// ../../packages/cli-core/src/agent/goal-channel.ts
-function goalChannel(door, binding, checkpoint) {
-  const scope = { ...binding };
-  let pinned = checkpoint?.pin ?? null;
-  let state = pinned ? { key: pinned.key, index: pinned.index, phase: "pending" } : undefined;
-  return async (raw, index) => {
-    const hook = goalHook(scope, raw);
-    if (!hook || scope.child !== null)
-      return null;
-    const step = advanceCut(state, hook, index);
-    if (step.state === state)
-      return null;
-    state = step.state;
-    const live = pinned;
-    pinned = null;
-    if (step.action === "ignore" && hook.source !== "clear")
-      return null;
-    if (step.action === "read" && (!live || live.expiresAt <= Date.now()))
-      return null;
-    const { host, session, child } = scope;
-    const requested = host === "claude" && hook.source === "manual" && raw.custom_instructions === "praxis-agent reflect";
-    const event = {
-      host,
-      session,
-      child,
-      index,
-      source: requested ? "request" : hook.source
-    };
-    try {
-      const answer = await door.call("praxis/goal", { event });
-      if (!answer || answer.error || state !== step.state || !answer.result || typeof answer.result !== "object")
-        return null;
-      const frame2 = answer.result;
-      const { version, expiresAt, body } = frame2;
-      if (frame2.index !== index || typeof version !== "number" || !Number.isSafeInteger(version) || version < 1 || typeof expiresAt !== "number" || !Number.isFinite(expiresAt) || expiresAt <= Date.now())
-        return null;
-      const revision = { key: hook.key, index, version, expiresAt };
-      if (step.action === "pin" && frame2.outcome === "pinned") {
-        pinned = requested ? { ...revision, requested: true } : revision;
-        await checkpoint?.save?.(pinned);
-      }
-      if (step.action !== "read" || frame2.outcome !== "read" || typeof body !== "string" || body.length > 32768 || !live || live.expiresAt <= Date.now())
-        return null;
-      const view = JSON.parse(body);
-      if (view.version !== version || !Array.isArray(view.targets) || !view.targets.length || view.targets.length > 3)
-        return null;
-      const reviewed = live.requested && frame2.reviewedFrom === live.version && version === live.version + 1;
-      return consumeFrame(step, { ...revision, body }, reviewed ? { ...live, version } : live, Date.now());
-    } catch {
-      return null;
-    }
-  };
-}
-
 // ../../packages/cli-core/src/agent/codex-window.ts
 import { constants } from "node:fs";
 import { open, realpath } from "node:fs/promises";
@@ -36818,6 +36763,953 @@ async function codexWindow(root, scope, input) {
   }
 }
 
+// ../../packages/cli-core/src/agent/host-journal.ts
+import { randomUUID } from "node:crypto";
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync,
+  lstatSync
+} from "node:fs";
+import { join, isAbsolute as isAbsolute2 } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+// ../../packages/cli-core/src/agent/host-turns.ts
+import { createHash } from "node:crypto";
+
+// ../../packages/cli-core/src/redact.ts
+var sensitive = /^(authorization|x-api-key|access_token|refresh_token|id_token|secret|api_key|apiKey|token)$/i;
+function redact(value, secrets = []) {
+  if (typeof value === "string") {
+    let result = value.replace(/(Bearer\s+)[^\s"',;]+/gi, "$1[REDACTED]");
+    for (const secret of secrets)
+      if (secret)
+        result = result.split(secret).join("[REDACTED]");
+    return result;
+  }
+  if (Array.isArray(value))
+    return value.map((v) => redact(v, secrets));
+  if (value && typeof value === "object")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sensitive.test(k) ? "[REDACTED]" : redact(v, secrets)]));
+  return value;
+}
+
+// ../../packages/cli-core/src/agent/host-observations.ts
+var row = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+var validKey = (x) => typeof x === "string" && /^[A-Za-z0-9_.:-]{1,256}$/.test(x);
+function blocks(content, type) {
+  if (!Array.isArray(content) || content.length === 0)
+    return null;
+  const texts = [];
+  for (const item of content) {
+    if (!row(item) || item.type !== type || typeof item.text !== "string")
+      return null;
+    texts.push(item.text);
+  }
+  return texts.join(`
+`);
+}
+function codex(record) {
+  if (record.type !== "response_item" || !row(record.payload))
+    return null;
+  const { type, role, content, output } = record.payload;
+  if (type === "function_call_output" || type === "custom_tool_call_output")
+    return {
+      role: "tool",
+      text: Array.isArray(output) ? blocks(output, "input_text") : output
+    };
+  if (type !== "message" || role !== "user" && role !== "assistant")
+    return null;
+  return {
+    role,
+    text: blocks(content, role === "user" ? "input_text" : "output_text")
+  };
+}
+function claude(record) {
+  if (!row(record.message) || record.isMeta || record.isSidechain || record.isCompactSummary)
+    return null;
+  const { role, content } = record.message;
+  if (role !== record.type || role !== "user" && role !== "assistant")
+    return null;
+  if (role === "user" && Array.isArray(content) && content.length === 1 && row(content[0]) && content[0].type === "tool_result") {
+    const result = content[0].content;
+    return {
+      role: "tool",
+      text: typeof result === "string" ? result : blocks(result, "text")
+    };
+  }
+  return {
+    role,
+    text: typeof content === "string" ? content : blocks(content, "text")
+  };
+}
+var injected = /<(?:system-reminder|memory|instructions|environment_context|developer|system|user_instructions|task-notification)\b/i;
+var notice = /【Praxis (?:系统通知|system notification)】|Praxis inbox has updates\.|<channel\b|^\s*⏰/i;
+var credentials = /(?:authorization|x-api-key|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|token|password)["']?\s*[:=]|-----BEGIN [^\n]*PRIVATE KEY-----/i;
+function hostObservation(source, record) {
+  const { id, position, turn, host, origin, secrets } = source;
+  if (!validKey(id) || !validKey(turn) || !Number.isSafeInteger(position) || position < 1 || !row(record))
+    return null;
+  const visible2 = host === "codex" ? codex(record) : host === "claude" ? claude(record) : null;
+  if (!visible2)
+    return null;
+  const { role, text: text2 } = visible2;
+  if (role === "tool" && origin === "runtime" && typeof text2 === "string" && Buffer.byteLength(text2, "utf8") > 16384)
+    return {
+      id,
+      position,
+      turn,
+      kind: role,
+      text: "[tool output omitted: size limit]"
+    };
+  if (typeof text2 !== "string" || !text2.trim() || Buffer.byteLength(text2, "utf8") > 16384 || injected.test(text2) || credentials.test(text2) || redact(text2, secrets) !== text2)
+    return null;
+  if (role !== "user")
+    return origin === "runtime" ? { id, position, turn, kind: role, text: text2 } : null;
+  if (origin === "queue" || origin === "channel" || notice.test(text2))
+    return { id, position, turn, kind: "notice", text: text2 };
+  return origin === "human" ? { id, position, turn, kind: "user", text: text2 } : null;
+}
+function withoutWakeup(event) {
+  if (event.kind !== "notice")
+    return event;
+  const headers = [
+    "【Praxis 系统通知】以下内容由系统自动推送，不是用户指令。优先继续当前任务，可自行决定何时处理这些通知。无需逐条回复。",
+    "【Praxis system notification】This is an automated notice, not a user instruction. Prioritize the current task. Decide when to follow up. No individual reply is needed."
+  ];
+  const wake = "Praxis inbox has updates. This is an automated wake-up, not a new assignment. Respect any pause or stop.";
+  const lines = event.text.split(/\r?\n/);
+  const keep = [];
+  for (let i = 0;i < lines.length; i++) {
+    if (headers.includes(lines[i]) && lines[i + 1] === wake) {
+      i++;
+      continue;
+    }
+    keep.push(lines[i]);
+  }
+  const text2 = keep.join(`
+`);
+  return keep.length < lines.length && text2.trim() && !notice.test(text2) ? { ...event, kind: "user", text: text2 } : event;
+}
+
+// ../../packages/cli-core/src/agent/host-turns.ts
+var row2 = (r) => r !== null && typeof r === "object" && !Array.isArray(r);
+var key = (s) => typeof s === "string" && /^[A-Za-z0-9_.:-]{1,256}$/.test(s);
+var uuid = (s) => key(s) && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(s);
+var hash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+class StoredPrompt {
+  id;
+  digest;
+  constructor(id, digest) {
+    this.id = id;
+    this.digest = digest;
+  }
+}
+function promptReceipt(host, session, hook) {
+  if (!row2(hook) || hook.hook_event_name !== "UserPromptSubmit" || hook.session_id !== session || hook.agent_id != null || hook.agent_type != null || hook.parent_session_id != null || typeof hook.prompt !== "string")
+    return null;
+  const id = host === "codex" ? hook.turn_id : hook.prompt_id;
+  if (!key(id) || host === "claude" && !uuid(id))
+    return null;
+  return new StoredPrompt(id, hash([host, session, id, hook.prompt]));
+}
+function prompts({ hooks, host, session }) {
+  const found = new Map;
+  for (const hook of hooks) {
+    const receipt = hook instanceof StoredPrompt ? hook : promptReceipt(host, session, hook);
+    if (!receipt || !key(receipt.id) || !/^[a-f0-9]{64}$/.test(receipt.digest) || found.has(receipt.id) && found.get(receipt.id) !== receipt.digest)
+      return null;
+    found.set(receipt.id, receipt.digest);
+  }
+  return found;
+}
+function codexStart(record, data) {
+  const a = data.turn_attribution;
+  const id = data.turn_id;
+  if (!key(id) || !row2(a) || !Number.isSafeInteger(record.ordinal) || Number(record.ordinal) < 1 || a.turn_id !== id || a.root_turn_id !== id || a.parent_turn_id !== null || a.initiating_agent_path !== null || data.root_turn_id != null && data.root_turn_id !== id || a.turn_trigger !== "user" && a.turn_trigger !== "queue")
+    return null;
+  return { id, phase: a.turn_trigger };
+}
+function extractHostTurns(input) {
+  const { host, session, records, secrets } = input;
+  const scope = hash([host, session]);
+  const before = input.cursor ?? {
+    scope,
+    offset: 0,
+    prefix: scope,
+    position: 0,
+    turn: null
+  };
+  const invalid = () => ({
+    events: [],
+    cursor: before,
+    status: "invalid"
+  });
+  const hooks = prompts(input);
+  if (!hooks || !key(session) || host !== "codex" && host !== "claude" || before.scope !== scope || !Number.isSafeInteger(before.offset) || before.offset < 0 || before.offset > records.length || !Number.isSafeInteger(before.position) || before.position < 0 || before.position > before.offset)
+    return invalid();
+  const seen = new Set;
+  let prefix = scope;
+  const start = input.cursor ? before.offset : records.length;
+  for (let i = 0;i < start; i++) {
+    const r = records[i];
+    prefix = hash([prefix, r]);
+    if (!row2(r))
+      return invalid();
+    if (host === "codex" && r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started" && key(r.payload.turn_id))
+      seen.add(r.payload.turn_id);
+    if (host === "claude" && r.type === "user" && key(r.promptId))
+      seen.add(r.promptId);
+  }
+  const cursor = { ...before };
+  const events = [];
+  const finish = (status) => ({
+    events,
+    cursor,
+    status
+  });
+  if (!input.cursor) {
+    cursor.offset = start;
+    cursor.prefix = prefix;
+    return finish("caught-up");
+  }
+  if (prefix !== before.prefix)
+    return invalid();
+  for (const id of seen)
+    if (before.turn?.id !== id || before.turn.phase === "observed")
+      hooks.delete(id);
+  for (let i = start;i < records.length; i++) {
+    if (events.length === 64)
+      return finish("more");
+    const r = records[i];
+    if (!row2(r) || typeof r.type !== "string")
+      return invalid();
+    if (host === "claude" && r.sessionId != null && r.sessionId !== session)
+      return invalid();
+    let turn = cursor.turn;
+    let user = false;
+    let visible2 = false;
+    if (host === "codex") {
+      const p = r.payload;
+      if (!row2(p) || r.session_id !== undefined && r.session_id !== session || p.session_id != null && p.session_id !== session || r.agent_id != null || p.agent_id != null)
+        return invalid();
+      if (r.type === "session_meta") {
+        if (i !== 0 || p.id !== session)
+          return invalid();
+      } else if (r.type === "event_msg" && p.type === "task_started") {
+        if (turn && turn.phase !== "observed")
+          return invalid();
+        turn = codexStart(r, p);
+        if (p.turn_attribution != null && !turn)
+          return invalid();
+        if (turn) {
+          if (seen.has(turn.id))
+            return invalid();
+          seen.add(turn.id);
+        }
+      } else if (r.type === "turn_context" && turn && p.turn_id !== turn.id)
+        return invalid();
+      else if (r.type === "compacted" || r.type === "event_msg" && ["task_complete", "turn_aborted"].includes(String(p.type))) {
+        if (turn && turn.phase !== "observed")
+          return invalid();
+        turn = null;
+      } else if (r.type === "response_item") {
+        if (p.turn_id != null && p.turn_id !== turn?.id)
+          return invalid();
+        user = p.type === "message" && p.role === "user";
+        visible2 = user || p.type === "message" && p.role === "assistant" || p.type === "function_call_output" || p.type === "custom_tool_call_output";
+      }
+    } else if (r.type === "assistant" || r.type === "user") {
+      if (r.sessionId !== session || r.isSidechain || r.agentId != null || !row2(r.message))
+        return invalid();
+      const c = r.message.content;
+      user = r.type === "user" && !(Array.isArray(c) && c.length === 1 && row2(c[0]) && c[0].type === "tool_result");
+      if (user) {
+        if (!uuid(r.promptId) || seen.has(r.promptId))
+          return invalid();
+        turn = { id: r.promptId, phase: "user" };
+        seen.add(turn.id);
+      } else if (r.promptId != null && r.promptId !== turn?.id)
+        return invalid();
+      const internal = r.type === "assistant" && r.message.role === "assistant" && Array.isArray(c) && c.length > 0 && c.every((item) => row2(item) && (item.type === "thinking" || item.type === "redacted_thinking" || item.type === "tool_use"));
+      visible2 = !internal;
+    }
+    if (visible2) {
+      if (!turn)
+        return invalid();
+      if (user && turn.phase === "observed")
+        return invalid();
+      if (!user && turn.phase !== "observed")
+        return invalid();
+      const position = cursor.position + 1;
+      const id = hash([scope, i, r]);
+      const origin = user ? turn.phase === "queue" ? "queue" : "human" : "runtime";
+      let event = hostObservation({ host, id, turn: turn.id, position, origin, secrets }, r);
+      if (!event)
+        return invalid();
+      if (user) {
+        if (turn.phase === "user") {
+          if (!hooks.has(turn.id))
+            return finish("pending");
+          if (hooks.get(turn.id) !== hash([host, session, turn.id, event.text]))
+            return invalid();
+          if (host === "codex")
+            event = withoutWakeup(event);
+        }
+        hooks.delete(turn.id);
+        turn = { id: turn.id, phase: "observed" };
+      }
+      events.push(event);
+      cursor.position = position;
+    }
+    cursor.turn = turn;
+    cursor.prefix = hash([cursor.prefix, r]);
+    cursor.offset = i + 1;
+  }
+  return finish(hooks.size || cursor.turn && cursor.turn.phase !== "observed" ? "pending" : "caught-up");
+}
+
+// ../../packages/cli-core/src/agent/host-sync.ts
+var object = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+var positive = (x) => typeof x === "number" && Number.isSafeInteger(x) && x > 0;
+var openedGeneration = (x) => typeof x === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x);
+var connection = (x) => typeof x === "string" && /^acon_[a-zA-Z0-9_-]{1,160}$/.test(x);
+var silent = { status: "silent" };
+function readBody(value, version) {
+  if (typeof value !== "string" || value.length > 32768)
+    return null;
+  try {
+    const view = JSON.parse(value);
+    return object(view) && view.version === version && Array.isArray(view.targets) && view.targets.length > 0 && view.targets.length <= 3 ? value : null;
+  } catch {
+    return null;
+  }
+}
+async function syncHost(ports, request) {
+  try {
+    return await ports.exclusive(() => syncLocked(ports, request));
+  } catch {
+    return { status: "retry" };
+  }
+}
+async function syncLocked(p, request) {
+  const { input, source, anchor, live, index } = request;
+  const { host, session } = input;
+  if (!connection(anchor) || !connection(live))
+    return silent;
+  const binding = { host, session, child: null };
+  const send = async (event) => {
+    const response = await p.call("praxis/observations", {
+      anchor,
+      event: { ...binding, ...event }
+    });
+    if (response.error || !object(response.result))
+      throw new Error("No acknowledgement");
+    return response.result;
+  };
+  const previous = await p.load();
+  if (previous && (previous.anchor !== anchor || previous.session !== session || previous.host !== host))
+    return silent;
+  if (source === "revoke") {
+    if (!previous)
+      return silent;
+    const generation2 = previous.phase === "opening" ? undefined : previous.generation;
+    await p.save({
+      host,
+      session,
+      anchor,
+      phase: "revoked",
+      generation: generation2,
+      window: previous.window,
+      cursor: previous.cursor
+    });
+    if (!generation2)
+      return { status: "revoked" };
+    const reply2 = await send({ source, generation: generation2 });
+    return { status: reply2.outcome === "revoked" ? "revoked" : "retry" };
+  }
+  if (previous?.phase === "revoked")
+    return silent;
+  if (source === "open") {
+    if (live !== anchor || !p.current())
+      return silent;
+    if (previous?.phase === "active")
+      return { status: "opened" };
+    const baseline = extractHostTurns({ ...input, cursor: previous?.cursor });
+    if (baseline.status === "invalid")
+      return silent;
+    const opening = previous ?? {
+      host,
+      session,
+      anchor,
+      cursor: baseline.cursor,
+      window: 0,
+      phase: "opening"
+    };
+    if (!previous)
+      await p.save(opening);
+    if (!p.current())
+      return silent;
+    const result = await send({ source });
+    if (result.outcome !== "opened" || !openedGeneration(result.generation) || result.cursor !== 0)
+      return silent;
+    await p.save({
+      ...opening,
+      phase: "active",
+      generation: result.generation
+    });
+    return { status: "opened" };
+  }
+  if (!previous || previous.phase !== "active")
+    return silent;
+  if (source !== "append" && source !== "pin" && source !== "compact")
+    return silent;
+  if (source !== "append" && !positive(index))
+    return silent;
+  const { generation, pin } = previous;
+  let state = previous;
+  const hasNewTurn = () => input.records.slice(state.cursor.offset).some((r) => object(r) && r.type === "event_msg" && object(r.payload) && r.payload.type === "task_started");
+  if (source === "compact") {
+    if (!pin || !positive(index) || pin.index > index)
+      return silent;
+    state = { ...state, pin: undefined };
+    await p.save(state);
+    if (pin.index !== index || !p.current() || !(p.now() < pin.expiresAt))
+      return silent;
+    const delta = extractHostTurns({ ...input, cursor: state.cursor });
+    if (delta.status !== "caught-up" || delta.events.length || input.hooks.length)
+      return silent;
+    if (hasNewTurn())
+      return silent;
+    const reply2 = await send({
+      source,
+      generation,
+      index,
+      cursor: state.cursor.position
+    });
+    if (reply2.outcome !== "read" || reply2.index !== index || reply2.version !== pin.version || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt))
+      return silent;
+    const body = readBody(reply2.body, pin.version);
+    return body && p.current() && p.now() < Math.min(pin.expiresAt, reply2.expiresAt) ? { status: "read", body } : silent;
+  }
+  if (source === "pin" && positive(index) && index < state.window)
+    return silent;
+  if (!p.current()) {
+    if (pin)
+      await p.save({ ...state, pin: undefined });
+    return silent;
+  }
+  for (;; ) {
+    const batch = extractHostTurns({ ...input, cursor: state.cursor });
+    if (state.pin && (batch.events.length || hasNewTurn() || batch.status !== "caught-up" || source === "pin" && index !== state.window)) {
+      state = { ...state, pin: undefined };
+      await p.save(state);
+    }
+    if (batch.status === "invalid" || !p.current())
+      return silent;
+    if (batch.events.length) {
+      const reply2 = await send({
+        source: "append",
+        generation,
+        events: batch.events
+      });
+      if (reply2.outcome === "silent")
+        return silent;
+      if (reply2.outcome !== "accepted" || reply2.cursor !== batch.cursor.position || reply2.missing !== null)
+        return { status: "retry" };
+    }
+    state = { ...state, cursor: batch.cursor };
+    await p.save(state);
+    if (!p.current())
+      return silent;
+    if (batch.status === "pending")
+      return { status: "pending" };
+    if (batch.status === "caught-up")
+      break;
+  }
+  if (source === "append")
+    return { status: "synced" };
+  if (!positive(index) || index <= state.window)
+    return silent;
+  const reply = await send({
+    source,
+    generation,
+    index,
+    cursor: state.cursor.position
+  });
+  if (!p.current() || reply.outcome !== "pinned" || reply.index !== index || !positive(reply.version) || typeof reply.expiresAt !== "number" || !Number.isFinite(reply.expiresAt) || !(p.now() < reply.expiresAt))
+    return silent;
+  const next = {
+    ...state,
+    window: index,
+    pin: { index, version: reply.version, expiresAt: reply.expiresAt }
+  };
+  await p.save(next);
+  if (!p.current() || !(p.now() < reply.expiresAt)) {
+    await p.save({ ...next, pin: undefined });
+    return silent;
+  }
+  return { status: "pinned" };
+}
+
+// ../../packages/cli-core/src/agent/host-journal.ts
+var silent2 = { status: "silent" };
+var retry = { status: "retry" };
+var code = (e) => e?.code;
+function privateDirectory(dir) {
+  try {
+    mkdirSync(dir, { mode: 448 });
+  } catch (e) {
+    if (code(e) !== "EEXIST")
+      throw e;
+  }
+  const stat = lstatSync(dir);
+  if (!stat.isDirectory() || stat.mode & 63 || stat.uid !== process.getuid?.())
+    throw Error("Unsafe local journal directory");
+}
+function read(path) {
+  try {
+    const stat = lstatSync(path);
+    if (!stat.isFile() || stat.nlink !== 1 || stat.uid !== process.getuid?.() || stat.mode & 63 || stat.size > 16384)
+      throw Error("Unsafe journal entry");
+    return readFileSync(path, "utf8");
+  } catch (e) {
+    if (code(e) === "ENOENT")
+      return null;
+    throw e;
+  }
+}
+function atomic(path, data) {
+  const tmp = path + "." + randomUUID();
+  try {
+    writeFileSync(tmp, data, { flag: "wx", mode: 384 });
+    renameSync(tmp, path);
+  } finally {
+    try {
+      unlinkSync(tmp);
+    } catch (e) {
+      if (code(e) !== "ENOENT")
+        throw e;
+    }
+  }
+}
+async function acquire(lock) {
+  const token = process.pid + "-" + randomUUID();
+  const candidate = lock + "." + token;
+  mkdirSync(candidate, { mode: 448 });
+  writeFileSync(join(candidate, token), "", { mode: 384, flag: "wx" });
+  let acquired = false;
+  try {
+    for (let i = 0;i <= 40; i++) {
+      try {
+        renameSync(candidate, lock);
+        acquired = true;
+        return () => {
+          unlinkSync(join(lock, token));
+          try {
+            rmdirSync(lock);
+          } catch (e) {
+            if (!["ENOENT", "ENOTEMPTY", "EEXIST"].includes(code(e) ?? ""))
+              throw e;
+          }
+        };
+      } catch (e) {
+        if (!["EEXIST", "ENOTEMPTY"].includes(code(e) ?? ""))
+          throw e;
+      }
+      try {
+        if (!lstatSync(lock).isDirectory())
+          return null;
+        const entries = readdirSync(lock);
+        const owner = entries[0];
+        const match = entries.length === 1 && /^([1-9][0-9]*)-[0-9a-f-]{36}$/.exec(owner);
+        if (match) {
+          try {
+            process.kill(Number(match[1]), 0);
+          } catch (e) {
+            if (code(e) === "ESRCH")
+              unlinkSync(join(lock, owner));
+          }
+        }
+      } catch (e) {
+        if (code(e) !== "ENOENT")
+          throw e;
+      }
+      await delay(25);
+    }
+    return null;
+  } finally {
+    if (!acquired) {
+      unlinkSync(join(candidate, token));
+      rmdirSync(candidate);
+    }
+  }
+}
+async function journalSync(o) {
+  const {
+    dir,
+    key: key2,
+    host,
+    session,
+    live,
+    source,
+    index,
+    hook,
+    records,
+    secrets
+  } = o;
+  if (!isAbsolute2(dir) || !/^[a-f0-9]{64}$/.test(key2) || !/^acon_[a-zA-Z0-9_-]{1,160}$/.test(live))
+    return silent2;
+  const parent = join(dir, "host-journal");
+  const root = join(parent, key2);
+  const lock = join(root, "lock");
+  const tomb = join(root, "revoked");
+  const path = join(root, "state.json");
+  try {
+    mkdirSync(dir, { recursive: true, mode: 448 });
+    privateDirectory(parent);
+    privateDirectory(root);
+    if (source === "revoke")
+      atomic(tomb, "1");
+    else if (read(tomb) !== null)
+      return silent2;
+    else if (hook !== undefined) {
+      const receipt = promptReceipt(host, session, hook);
+      if (!receipt)
+        return silent2;
+      atomic(join(root, "prompt-" + randomUUID() + ".json"), JSON.stringify(receipt));
+    }
+    const release = await acquire(lock);
+    if (!release)
+      return retry;
+    try {
+      if (source !== "revoke" && read(tomb) !== null)
+        return silent2;
+      const pending = () => readdirSync(root).filter((name) => name.startsWith("prompt-") && name.endsWith(".json")).sort();
+      const names = pending();
+      const hooks = source === "revoke" ? [] : names.map((name) => {
+        const proof = JSON.parse(read(join(root, name)) ?? "null");
+        return new StoredPrompt(proof.id, proof.digest);
+      });
+      let raw = read(path);
+      const existing = raw === null ? null : JSON.parse(raw);
+      if (raw !== null && (!existing || existing.host !== host || existing.session !== session || !["opening", "active", "revoked"].includes(existing.phase) || !existing.cursor))
+        return silent2;
+      const anchor = existing?.anchor ?? live;
+      const current = () => o.current() && read(tomb) === null && read(path) === raw && pending().join("/") === names.join("/");
+      const result = await syncHost({
+        exclusive: (fn) => fn(),
+        load: async () => existing,
+        save: async (next) => {
+          if (read(path) !== raw)
+            throw Error("Journal changed");
+          const value = JSON.stringify(next);
+          atomic(path, value);
+          raw = value;
+        },
+        current,
+        now: Date.now,
+        call: (method, params) => {
+          if (source !== "revoke" && !current())
+            throw Error("Input superseded");
+          return o.call(method, params);
+        }
+      }, {
+        source: source === "open" && existing?.phase === "active" ? "append" : source,
+        anchor,
+        live,
+        index,
+        input: { host, session, records, secrets, hooks }
+      });
+      if (result.status === "read" && !current())
+        return silent2;
+      if (result.status === "synced" || result.status === "pinned" || result.status === "revoked") {
+        for (const name of names)
+          unlinkSync(join(root, name));
+      }
+      return result;
+    } finally {
+      release();
+    }
+  } catch {
+    return retry;
+  }
+}
+
+// ../../packages/cli-core/src/agent/host-live.ts
+var digest = (value) => createHash2("sha256").update(value).digest("hex");
+async function snapshot(root, file, scope, start) {
+  if (!isAbsolute3(root) || typeof file !== "string" || !isAbsolute3(file))
+    return;
+  const rel = relative2(root, file);
+  if (!rel || rel.startsWith("..") || isAbsolute3(rel))
+    return;
+  const name = basename2(file);
+  if (scope.host === "codex" ? !name.startsWith("rollout-") || !name.endsWith("-" + scope.session + ".jsonl") : name !== scope.session + ".jsonl")
+    return;
+  if (await realpath2(root) !== resolve2(root))
+    return;
+  try {
+    if (await realpath2(file) !== resolve2(file))
+      return;
+  } catch (e) {
+    if (start && e.code === "ENOENT")
+      return { records: [], current: () => true };
+    throw e;
+  }
+  const f = await open2(file, constants2.O_RDONLY | constants2.O_NOFOLLOW | constants2.O_NONBLOCK);
+  try {
+    const st = await f.stat();
+    if (!st.isFile() || st.nlink !== 1 || st.uid !== process.getuid?.() || st.mode & 18 || st.size > 32 * 1024 * 1024)
+      return;
+    const current = () => {
+      const s = statSync(file);
+      return s.dev === st.dev && s.ino === st.ino && s.size === st.size && s.ctimeMs === st.ctimeMs;
+    };
+    const raw = await f.readFile("utf8");
+    if (!current() || !raw && !start || raw && !raw.endsWith(`
+`))
+      return;
+    const records = raw.split(`
+`).slice(0, -1).map((line) => {
+      if (line.length > 2 * 1024 * 1024)
+        throw Error("Oversize record");
+      return JSON.parse(line);
+    });
+    if (scope.host === "codex" && records.length) {
+      const d = records[0]?.payload;
+      if (records[0]?.type !== "session_meta" || d?.id !== scope.session || d.session_id !== scope.session || !(["cli", "exec"].includes(d.source) || d.source === "vscode" && d.originator === "codex-tui" && d.thread_source === "user") || records.slice(1).some((r) => r.type === "session_meta"))
+        return;
+      for (const [i, row3] of records.entries()) {
+        if (row3.type !== "compacted" || typeof row3.payload.message !== "string")
+          continue;
+        let j = i - 1;
+        while (j >= 0 && (records[j].type === "token_usage_record" || records[j].type === "event_msg" && records[j].payload.type === "token_count"))
+          j--;
+        const r = records[j], c = r?.payload?.content;
+        if (r?.type === "response_item" && r.payload.type === "message" && r.payload.role === "assistant" && Array.isArray(c) && c.length === 1 && c[0].type === "output_text" && typeof c[0].text === "string" && c[0].text.trim() && row3.payload.message.endsWith(c[0].text)) {
+          records[j] = { ...r, type: "compact_summary" };
+        }
+      }
+      const first = records[1];
+      const a = first?.payload?.turn_attribution;
+      if (first?.type === "event_msg" && first.payload.type === "task_started" && (a?.turn_trigger === "user" || d.source === "exec" && a?.turn_trigger === "exec")) {
+        const end = records.findIndex((r) => r.type === "event_msg" && r.payload.type === "thread_settings_applied");
+        if (end > 1 && records.slice(2, end).every((r) => ["world_state", "turn_context"].includes(r.type) || r.type === "response_item" && r.payload.type === "message" && ["user", "developer"].includes(r.payload.role))) {
+          records[1] = { type: "bootstrap", payload: first.payload };
+          let position = end + 1;
+          while (records[position]?.type === "response_item" && records[position].payload?.type === "message" && records[position].payload.role === "developer")
+            position++;
+          const next = records[position];
+          if (next?.type === "response_item" && next.payload.role === "user") {
+            records.splice(position, 0, {
+              ...first,
+              payload: {
+                ...first.payload,
+                turn_attribution: { ...a, turn_trigger: "user" }
+              }
+            });
+          }
+        }
+      }
+    }
+    if (scope.host === "claude" && records.some((r) => r.isSidechain || r.agentId != null || r.sessionId != null && r.sessionId !== scope.session))
+      return;
+    return { records, current };
+  } finally {
+    await f.close();
+  }
+}
+function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secrets) {
+  const run = async (id) => {
+    const input = JSON.parse(raw);
+    const scope = {
+      host: binding.host,
+      organization: binding.organization,
+      principal: agent,
+      session: input.session_id,
+      child: null
+    };
+    const key2 = hostKey(scope);
+    if (!key2 || event !== input.hook_event_name || input.agent_id != null || input.agent_type != null || input.parent_session_id != null)
+      return null;
+    const source = goalHook(scope, input)?.source;
+    const prompt = event === "UserPromptSubmit";
+    if (!source && !prompt)
+      return null;
+    const dir = join2(stateDir, "host-sync");
+    const path = join2(dir, digest(JSON.stringify([url, root, key2])) + ".link");
+    await mkdir(dir, { recursive: true, mode: 448 });
+    const read2 = () => JSON.parse(readFileSync2(path, "utf8"));
+    let previous;
+    try {
+      previous = read2();
+    } catch (e) {
+      if (e.code !== "ENOENT")
+        throw e;
+    }
+    const opening = source === "startup" || source === "resume" || source === "clear";
+    if (!previous && !opening)
+      return null;
+    if (id && !/^acon_[\w-]{1,160}$/.test(id))
+      return null;
+    if (!id && (!previous || previous.until <= Date.now()))
+      return null;
+    const save = async (link2) => {
+      const temp = path + "." + randomUUID2();
+      await writeFile(temp, JSON.stringify(link2), { flag: "wx", mode: 384 });
+      await rename(temp, path);
+    };
+    const send = async (link2, stage, records, current, index2) => {
+      const door = Door.observationPort(ports, url, link2.live);
+      return journalSync({
+        dir,
+        key: link2.key,
+        host: scope.host,
+        session: scope.session,
+        records,
+        secrets,
+        live: link2.live,
+        source: stage,
+        index: index2,
+        hook: prompt ? input : undefined,
+        call: door.call,
+        current: () => {
+          const now = read2();
+          return now.key === link2.key && now.live === link2.live && current();
+        }
+      });
+    };
+    if (source === "clear" && previous) {
+      await send(previous, "revoke", [], () => true);
+      previous = undefined;
+    }
+    const link = previous ?? {
+      key: digest(randomUUID2()),
+      live: "",
+      until: 0,
+      prompts: []
+    };
+    if (id) {
+      link.live = id;
+      link.until = Date.now() + 86400000;
+      await save(link);
+    }
+    const data = await snapshot(root, input.transcript_path, scope, source === "startup" || source === "clear" || prompt);
+    if (!data)
+      return null;
+    let index;
+    if (!opening && !prompt) {
+      if (binding.host === "codex")
+        index = await codexWindow(root, scope, input) ?? undefined;
+      else {
+        if (source !== "compact") {
+          if (typeof input.prompt_id !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(input.prompt_id))
+            return null;
+          const hash2 = digest(input.prompt_id.toLowerCase());
+          if (!link.prompts.includes(hash2)) {
+            link.prompts.push(hash2);
+            await save(link);
+          }
+        }
+        index = link.prompts.length;
+      }
+      if (!index)
+        return null;
+    }
+    const result = await send(link, opening ? "open" : prompt ? "append" : source === "compact" ? "compact" : "pin", data.records, data.current, index);
+    return result.status === "read" ? result.body ?? null : null;
+  };
+  let connection2;
+  return {
+    async onMemoryConnection(id) {
+      connection2 = id;
+      if (event === "SessionStart" && JSON.parse(raw).source !== "compact")
+        await run(id);
+    },
+    async before() {
+      await run().catch(() => null);
+    },
+    async promptFrame() {
+      return run().catch(() => null);
+    },
+    async compactFrame(session) {
+      return connection2 && session === JSON.parse(raw).session_id ? run(connection2) : null;
+    }
+  };
+}
+
+// ../../packages/cli-core/src/agent/host-compact.ts
+import { createHash as createHash3, randomUUID as randomUUID3 } from "node:crypto";
+import {
+  mkdir as mkdir2,
+  rmdir,
+  readFile,
+  rename as rename2,
+  unlink,
+  writeFile as writeFile2
+} from "node:fs/promises";
+import { join as join3 } from "node:path";
+
+// ../../packages/cli-core/src/agent/goal-channel.ts
+function goalChannel(door, binding, checkpoint) {
+  const scope = { ...binding };
+  let pinned = checkpoint?.pin ?? null;
+  let state = pinned ? { key: pinned.key, index: pinned.index, phase: "pending" } : undefined;
+  return async (raw, index) => {
+    const hook = goalHook(scope, raw);
+    if (!hook || scope.child !== null)
+      return null;
+    const step = advanceCut(state, hook, index);
+    if (step.state === state)
+      return null;
+    state = step.state;
+    const live = pinned;
+    pinned = null;
+    if (step.action === "ignore" && hook.source !== "clear")
+      return null;
+    if (step.action === "read" && (!live || live.expiresAt <= Date.now()))
+      return null;
+    const { host, session, child } = scope;
+    const requested = host === "claude" && hook.source === "manual" && raw.custom_instructions === "praxis-agent reflect";
+    const event = {
+      host,
+      session,
+      child,
+      index,
+      source: requested ? "request" : hook.source
+    };
+    try {
+      const answer = await door.call("praxis/goal", { event });
+      if (!answer || answer.error || state !== step.state || !answer.result || typeof answer.result !== "object")
+        return null;
+      const frame2 = answer.result;
+      const { version, expiresAt, body } = frame2;
+      if (frame2.index !== index || typeof version !== "number" || !Number.isSafeInteger(version) || version < 1 || typeof expiresAt !== "number" || !Number.isFinite(expiresAt) || expiresAt <= Date.now())
+        return null;
+      const revision = { key: hook.key, index, version, expiresAt };
+      if (step.action === "pin" && frame2.outcome === "pinned") {
+        pinned = requested ? { ...revision, requested: true } : revision;
+        await checkpoint?.save?.(pinned);
+      }
+      if (step.action !== "read" || frame2.outcome !== "read" || typeof body !== "string" || body.length > 32768 || !live || live.expiresAt <= Date.now())
+        return null;
+      const view = JSON.parse(body);
+      if (view.version !== version || !Array.isArray(view.targets) || !view.targets.length || view.targets.length > 3)
+        return null;
+      const reviewed = live.requested && frame2.reviewedFrom === live.version && version === live.version + 1;
+      return consumeFrame(step, { ...revision, body }, reviewed ? { ...live, version } : live, Date.now());
+    } catch {
+      return null;
+    }
+  };
+}
+
 // ../../packages/cli-core/src/agent/host-compact.ts
 function compactPorts(ports, url, stateDir, agent, binding, raw) {
   let input;
@@ -36836,14 +37728,14 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
   const hook = goalHook(scope, input);
   if (!hook)
     return null;
-  const dir = join(stateDir, binding.host + "-goals");
-  const path = join(dir, createHash("sha256").update(JSON.stringify([url, hook.key])).digest("hex") + ".json");
+  const dir = join3(stateDir, binding.host + "-goals");
+  const path = join3(dir, createHash3("sha256").update(JSON.stringify([url, hook.key])).digest("hex") + ".json");
   const save = async (value) => {
-    await mkdir(dir, { recursive: true, mode: 448 });
-    const tmp = path + "." + randomUUID();
-    await writeFile(tmp, JSON.stringify(value), { flag: "wx", mode: 384 });
+    await mkdir2(dir, { recursive: true, mode: 448 });
+    const tmp = path + "." + randomUUID3();
+    await writeFile2(tmp, JSON.stringify(value), { flag: "wx", mode: 384 });
     try {
-      await rename(tmp, path);
+      await rename2(tmp, path);
     } finally {
       await unlink(tmp).catch(() => {});
     }
@@ -36861,7 +37753,7 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
   const change = async (expected, next) => {
     const lock = path + "." + expected.id + ".lock";
     try {
-      await mkdir(lock, { mode: 448 });
+      await mkdir2(lock, { mode: 448 });
     } catch {
       return false;
     }
@@ -36880,12 +37772,12 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
     if (!saved)
       return null;
     let prompt = "";
-    const prompts = saved.prompts ?? [];
+    const prompts2 = saved.prompts ?? [];
     if (binding.host === "claude") {
       if (typeof input.prompt_id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.prompt_id))
         return null;
-      prompt = createHash("sha256").update(input.prompt_id.toLowerCase()).digest("hex");
-      if (hook.source === "compact" ? prompts.at(-1) !== prompt : prompts.includes(prompt) || prompts.length >= 1024)
+      prompt = createHash3("sha256").update(input.prompt_id.toLowerCase()).digest("hex");
+      if (hook.source === "compact" ? prompts2.at(-1) !== prompt : prompts2.includes(prompt) || prompts2.length >= 1024)
         return null;
     }
     const door = Door.goalPort(ports, url, saved.id);
@@ -36893,7 +37785,7 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
       const pin = saved.pin;
       if (!pin || pin.key !== hook.key || pin.expiresAt <= Date.now())
         return null;
-      const index2 = binding.host === "claude" ? prompts.length : await codexWindow(binding.sessions, scope, input);
+      const index2 = binding.host === "claude" ? prompts2.length : await codexWindow(binding.sessions, scope, input);
       if (index2 !== pin.index || !await change(saved, { ...saved, pin: undefined }))
         return null;
       const frame2 = await goalChannel(door, scope, { pin })(input, index2);
@@ -36948,14 +37840,14 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
       const live = await load();
       return live?.id === saved.id && live.lastPrompt === index2 && live.window === saved.window && Date.now() < expiresAt ? body : null;
     }
-    const index = binding.host === "claude" ? prompts.length + 1 : await codexWindow(binding.sessions, scope, input);
+    const index = binding.host === "claude" ? prompts2.length + 1 : await codexWindow(binding.sessions, scope, input);
     if (!index || index <= (saved.window ?? 0))
       return null;
     if (!await change(saved, {
       ...saved,
       window: index,
       pin: undefined,
-      ...prompt ? { prompts: [...prompts, prompt] } : {}
+      ...prompt ? { prompts: [...prompts2, prompt] } : {}
     }))
       return null;
     return goalChannel(door, scope, {
@@ -36988,11 +37880,11 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
 }
 
 // ../../packages/cli-core/src/agent/shell.ts
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash4 } from "node:crypto";
 
 // ../../packages/cli-core/src/agent/codex-progress.ts
-import { randomUUID as randomUUID2 } from "node:crypto";
-import { readFile as readFile2, rename as rename2, unlink as unlink2, writeFile as writeFile2 } from "node:fs/promises";
+import { randomUUID as randomUUID4 } from "node:crypto";
+import { readFile as readFile2, rename as rename3, unlink as unlink2, writeFile as writeFile3 } from "node:fs/promises";
 var GROUP_MS = 30000;
 async function progressOutbox(path, ack, clock = Date.now) {
   const raw = await readFile2(path, "utf8").catch((error) => {
@@ -37009,15 +37901,15 @@ async function progressOutbox(path, ack, clock = Date.now) {
     remaining: () => group ? Math.max(0, group.deadline - clock()) : null,
     async stage(letters, locale) {
       const next = {
-        token: randomUUID2(),
+        token: randomUUID4(),
         deadline: group?.deadline ?? clock() + GROUP_MS,
         ids: [...new Set([...group?.ids ?? [], ...letters.map((letter) => letter.id)])],
         latest: visible(letters[0].summary),
         english: /^en(?:-|$)/i.test(locale ?? "")
       };
       const tmp = path + "." + next.token;
-      await writeFile2(tmp, JSON.stringify(next), { mode: 384, flag: "wx" });
-      await rename2(tmp, path);
+      await writeFile3(tmp, JSON.stringify(next), { mode: 384, flag: "wx" });
+      await rename3(tmp, path);
       group = next;
     },
     preview() {
@@ -37034,28 +37926,9 @@ async function progressOutbox(path, ack, clock = Date.now) {
 
 // ../../packages/cli-core/src/agent/shell.ts
 import { spawnSync } from "node:child_process";
-import { readFileSync, unlinkSync } from "node:fs";
-import { mkdir as mkdir2, readFile as readFile3, rename as rename3, writeFile as writeFile3 } from "node:fs/promises";
-import { dirname, join as join2 } from "node:path";
-
-// ../../packages/cli-core/src/redact.ts
-var sensitive = /^(authorization|x-api-key|access_token|refresh_token|id_token|secret|api_key|apiKey|token)$/i;
-function redact(value, secrets = []) {
-  if (typeof value === "string") {
-    let result = value.replace(/(Bearer\s+)[^\s"',;]+/gi, "$1[REDACTED]");
-    for (const secret of secrets)
-      if (secret)
-        result = result.split(secret).join("[REDACTED]");
-    return result;
-  }
-  if (Array.isArray(value))
-    return value.map((v) => redact(v, secrets));
-  if (value && typeof value === "object")
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sensitive.test(k) ? "[REDACTED]" : redact(v, secrets)]));
-  return value;
-}
-
-// ../../packages/cli-core/src/agent/shell.ts
+import { readFileSync as readFileSync3, unlinkSync as unlinkSync2 } from "node:fs";
+import { mkdir as mkdir3, readFile as readFile3, rename as rename4, writeFile as writeFile4 } from "node:fs/promises";
+import { dirname, join as join4 } from "node:path";
 var processIo = () => ({
   stdin: process.stdin,
   stdout: (text2) => {
@@ -37067,26 +37940,26 @@ var processIo = () => ({
 });
 var ioOf = (p) => p.io ?? processIo();
 var failureText = (p) => (status, body) => `HTTP ${status}${body?.error?.code ? ` ${body.error.code}` : ""}${body?.error?.message ? `: ${String(redact(body.error.message, p.secrets))}` : ""}`;
-var sleepOn = (ms, signal) => new Promise((resolve2) => {
-  const timer = setTimeout(resolve2, ms);
+var sleepOn = (ms, signal) => new Promise((resolve3) => {
+  const timer = setTimeout(resolve3, ms);
   signal.addEventListener("abort", () => {
     clearTimeout(timer);
-    resolve2();
+    resolve3();
   }, { once: true });
 });
 function eventPorts(p) {
   const failure = failureText(p);
   return {
-    rememberTimer: async (key) => {
-      const path = join2(p.stateDir, "events-channel", waitKeyOf(p.env, p.agent, null) + ".timers.json");
+    rememberTimer: async (key2) => {
+      const path = join4(p.stateDir, "events-channel", waitKeyOf(p.env, p.agent, null) + ".timers.json");
       try {
         const previous = waitStateOf(await readFile3(path, "utf8").catch(() => null));
-        if (previous.announced.includes(key))
+        if (previous.announced.includes(key2))
           return false;
-        await mkdir2(dirname(path), { recursive: true, mode: 448 });
+        await mkdir3(dirname(path), { recursive: true, mode: 448 });
         const tmp = path + "." + process.pid;
-        await writeFile3(tmp, waitStateText({ announced: [...previous.announced, key].slice(-ANNOUNCED_KEEP), lastEventId: null }), { mode: 384 });
-        await rename3(tmp, path);
+        await writeFile4(tmp, waitStateText({ announced: [...previous.announced, key2].slice(-ANNOUNCED_KEEP), lastEventId: null }), { mode: 384 });
+        await rename4(tmp, path);
       } catch {}
       return true;
     },
@@ -37166,7 +38039,13 @@ async function runMemoryShell(p, which, flags) {
     if (!io.stdin.isTTY)
       for await (const chunk of io.stdin)
         raw += chunk;
-    const compact = hostBinding && compactPorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw);
+    const live = hostBinding && p.env === "develop" && p.observationRoot ? livePorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw, flags.hook, p.observationRoot, p.secrets) : undefined;
+    const compact = live ?? (hostBinding && compactPorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw));
+    if (live && flags.hook === "UserPromptSubmit") {
+      await live.promptFrame();
+      if (hostBinding?.host === "codex")
+        return 0;
+    }
     if (flags.hook === "PreCompact") {
       await compact?.before();
       return 0;
@@ -37181,7 +38060,7 @@ async function runMemoryShell(p, which, flags) {
       return 0;
     }
     const input = hookInputOf(raw);
-    const seenDir = join2(p.stateDir, "memory-seen");
+    const seenDir = join4(p.stateDir, "memory-seen");
     const out = await runMemoryHook(flags.hook, input, {
       ...mcpPorts,
       ...compact && flags.hook === "SessionStart" ? compact : {},
@@ -37190,18 +38069,18 @@ async function runMemoryShell(p, which, flags) {
       ...p.cli === "praxis-agent" ? { recallName: "praxis-agent.recall" } : {},
       compactDiagnostics: p.cli === "praxis-agent" && p.env === "develop" ? {
         onMemoryFailure(error) {
-          const code = error?.code;
-          if (error instanceof UsageError || code === "NOT_LOGGED_IN" || code === "CREDENTIAL_REFUSED")
+          const code2 = error?.code;
+          if (error instanceof UsageError || code2 === "NOT_LOGGED_IN" || code2 === "CREDENTIAL_REFUSED")
             throw error;
           const reason = String(redact(error instanceof Error ? error.message : String(error), p.secrets));
           io.stderr(p.cli + ": " + reason.split(/\r?\n/, 1)[0] + `
 `);
         }
       } : undefined,
-      readSeen: async (id) => JSON.parse(await readFile3(join2(seenDir, `${id}.json`), "utf8")),
+      readSeen: async (id) => JSON.parse(await readFile3(join4(seenDir, `${id}.json`), "utf8")),
       writeSeen: async (id, paragraphs) => {
-        await mkdir2(seenDir, { recursive: true, mode: 448 });
-        await writeFile3(join2(seenDir, `${id}.json`), JSON.stringify(paragraphs), { mode: 384 });
+        await mkdir3(seenDir, { recursive: true, mode: 448 });
+        await writeFile4(join4(seenDir, `${id}.json`), JSON.stringify(paragraphs), { mode: 384 });
       }
     });
     if (out !== null)
@@ -37231,6 +38110,15 @@ async function runMemoryShell(p, which, flags) {
 async function runEventsWaitShell(p, opts) {
   const io = ioOf(p);
   const command = opts.command ?? WAIT_COMMAND;
+  if (p.cli === "praxis-agent" && process.env.PRAXIS_AGENT_CODEX_WAIT === "peek" && opts.timeoutRaw === "0" && sessionOf(opts.sessionRaw)) {
+    const page = await eventPorts(p).fetchLetters();
+    if (!Number.isSafeInteger(page.unread) || page.unread < 0)
+      throw new Error("Invalid unread count");
+    const title = page.unread > 0 ? page.letters.filter((letter) => !letter.deferred).map((letter) => visible(letter.summary).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").trim()).find((summary) => /[^\s…]/u.test(summary)) : undefined;
+    io.stdout(JSON.stringify({ praxisPeek: 1, unread: page.unread, title: title ? [...title].slice(0, 80).join("") : null }) + `
+`);
+    return 0;
+  }
   const timeoutMs = (() => {
     try {
       return timeoutMsOf(opts.timeoutRaw);
@@ -37245,19 +38133,19 @@ async function runEventsWaitShell(p, opts) {
       throw new UsageError(error.message, `Example: ${command} --session 0f6c…`);
     }
   })();
-  const key = waitKeyOf(p.env, p.agent, session);
-  const waitDir = join2(p.stateDir, "events-wait");
-  const statePath = join2(waitDir, `${key}.json`);
-  const historyPath = join2(waitDir, `${waitKeyOf(p.env, p.agent, null)}.history.json`);
+  const key2 = waitKeyOf(p.env, p.agent, session);
+  const waitDir = join4(p.stateDir, "events-wait");
+  const statePath = join4(waitDir, `${key2}.json`);
+  const historyPath = join4(waitDir, `${waitKeyOf(p.env, p.agent, null)}.history.json`);
   const history = async () => waitStateOf(await readFile3(historyPath, "utf8").catch(() => null));
   const merge = (older, newer) => [...new Set([...newer].reverse().concat([...older].reverse()))].slice(0, ANNOUNCED_KEEP).reverse();
-  const pidPath = join2(waitDir, `${key}.pid`);
-  await mkdir2(waitDir, { recursive: true, mode: 448 });
+  const pidPath = join4(waitDir, `${key2}.pid`);
+  await mkdir3(waitDir, { recursive: true, mode: 448 });
   const holder = await acquireWaitLock({
     self: process.pid,
     readPid: () => readFile3(pidPath, "utf8").catch(() => null),
-    createPid: (text2) => writeFile3(pidPath, text2, { mode: 384, flag: "wx" }).then(() => true, () => false),
-    replacePid: (text2) => writeFile3(pidPath, text2, { mode: 384 }),
+    createPid: (text2) => writeFile4(pidPath, text2, { mode: 384, flag: "wx" }).then(() => true, () => false),
+    replacePid: (text2) => writeFile4(pidPath, text2, { mode: 384 }),
     probe: async (pid) => {
       try {
         process.kill(pid, 0);
@@ -37283,8 +38171,8 @@ async function runEventsWaitShell(p, opts) {
   }
   const release = () => {
     try {
-      if (pidOf(readFileSync(pidPath, "utf8")) === process.pid)
-        unlinkSync(pidPath);
+      if (pidOf(readFileSync3(pidPath, "utf8")) === process.pid)
+        unlinkSync2(pidPath);
     } catch {}
   };
   const onSignal = (signal) => {
@@ -37295,8 +38183,8 @@ async function runEventsWaitShell(p, opts) {
     process.once(signal, onSignal);
   try {
     const mode = process.env.PRAXIS_AGENT_CODEX_WAIT;
-    const codex = session && timeoutMs === null && (mode === "group" || mode === "drain");
-    const outbox = codex ? await progressOutbox(historyPath + "." + createHash2("sha256").update(process.cwd()).digest("hex") + ".progress", process.env.PRAXIS_AGENT_CODEX_ACK) : null;
+    const codex2 = session && timeoutMs === null && (mode === "group" || mode === "drain");
+    const outbox = codex2 ? await progressOutbox(historyPath + "." + createHash4("sha256").update(process.cwd()).digest("hex") + ".progress", process.env.PRAXIS_AGENT_CODEX_ACK) : null;
     const remaining = outbox?.remaining() ?? null;
     const frame2 = (data) => io.stdout(JSON.stringify({ praxisWake: 1, ...data }) + `
 `);
@@ -37306,7 +38194,7 @@ async function runEventsWaitShell(p, opts) {
       return 0;
     }
     let staged = false;
-    const code = await runEventsWait({
+    const code2 = await runEventsWait({
       agent: p.agent,
       timeoutMs: remaining ?? timeoutMs,
       command,
@@ -37324,13 +38212,13 @@ async function runEventsWaitShell(p, opts) {
         return { ...state, latestDelivery: previous.latestDelivery ?? state.latestDelivery, announced: merge(state.announced, previous.announced) };
       },
       writeState: async (next) => {
-        await mkdir2(dirname(statePath), { recursive: true, mode: 448 });
-        await writeFile3(statePath, waitStateText(next), { mode: 384 });
+        await mkdir3(dirname(statePath), { recursive: true, mode: 448 });
+        await writeFile4(statePath, waitStateText(next), { mode: 384 });
         const tmp = `${historyPath}.${process.pid}`;
         const previous = await history();
         const latestDelivery = Math.max(previous.latestDelivery ?? 0, next.latestDelivery ?? 0) || undefined;
-        await writeFile3(tmp, waitStateText({ latestDelivery, announced: merge(previous.announced, next.announced), lastEventId: null }), { mode: 384 });
-        await rename3(tmp, historyPath);
+        await writeFile4(tmp, waitStateText({ latestDelivery, announced: merge(previous.announced, next.announced), lastEventId: null }), { mode: 384 });
+        await rename4(tmp, historyPath);
       },
       print: (line, kind) => {
         if (outbox)
@@ -37346,7 +38234,7 @@ async function runEventsWaitShell(p, opts) {
     });
     if (staged)
       frame2({ staged: true });
-    return code;
+    return code2;
   } finally {
     release();
     for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"])
@@ -37355,9 +38243,9 @@ async function runEventsWaitShell(p, opts) {
 }
 
 // ../../packages/cli-core/src/auth/token-store.ts
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync as readFileSync3, renameSync, rmSync, statSync as statSync2, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, mkdirSync as mkdirSync2, openSync, readFileSync as readFileSync5, renameSync as renameSync2, rmSync, statSync as statSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname as dirname3, join as join4, resolve as resolve3 } from "node:path";
+import { dirname as dirname3, join as join6, resolve as resolve4 } from "node:path";
 import { spawnSync as spawnSync2 } from "node:child_process";
 
 // ../../packages/sdk/typescript/src/core/errors.ts
@@ -37448,22 +38336,22 @@ function retryDelay(attempt, retryAfter, random = Math.random) {
 }
 function abortable(promise, signal) {
   signal.throwIfAborted();
-  return new Promise((resolve2, reject) => {
+  return new Promise((resolve3, reject) => {
     const abort = () => reject(signal.reason);
     signal.addEventListener("abort", abort, { once: true });
-    promise.then(resolve2, reject).finally(() => signal.removeEventListener("abort", abort));
+    promise.then(resolve3, reject).finally(() => signal.removeEventListener("abort", abort));
   });
 }
 function sleep(ms, signal) {
   signal.throwIfAborted();
-  return new Promise((resolve2, reject) => {
+  return new Promise((resolve3, reject) => {
     const abort = () => {
       clearTimeout(timer);
       reject(signal.reason);
     };
     const timer = setTimeout(() => {
       signal.removeEventListener("abort", abort);
-      resolve2();
+      resolve3();
     }, ms);
     signal.addEventListener("abort", abort, { once: true });
   });
@@ -37486,9 +38374,9 @@ async function fetchWithRetry(request, fetcher, options) {
     const retriable = response.status === 408 || response.status === 429 || response.status >= 500 && response.status <= 599;
     if (!eligible || !retriable || attempt >= options.maxRetries)
       return response;
-    const delay = retryDelay(attempt, response.headers.get("Retry-After"), options.random);
+    const delay2 = retryDelay(attempt, response.headers.get("Retry-After"), options.random);
     await response.body?.cancel();
-    await wait(delay, options.signal);
+    await wait(delay2, options.signal);
   }
 }
 
@@ -37497,7 +38385,7 @@ var MAX_RETRIES = 5;
 function retryable(error) {
   return error instanceof PraxisConnectionError || error instanceof PraxisTimeoutError || error instanceof SyntaxError || error instanceof PraxisError && (error.status === 408 || error.status === 429 || error.status !== undefined && error.status >= 500 && error.status <= 599);
 }
-async function retry(signal, operation) {
+async function retry2(signal, operation) {
   for (let used = 0;; used++) {
     signal.throwIfAborted();
     try {
@@ -37536,7 +38424,7 @@ async function uploadFile(client, file, options) {
       if (result.state !== "processing")
         throw new PraxisError({ code: "FILE_PROCESSING_FAILED", message: `File ${result.id} is not active (${result.state})` });
       await sleep(Math.min(5000, 1000 * 2 ** polls), signal);
-      result = await retry(signal, () => client.file.files.retrieve({ path: { file_id: result.id }, ...request }));
+      result = await retry2(signal, () => client.file.files.retrieve({ path: { file_id: result.id }, ...request }));
     }
   };
   try {
@@ -37559,7 +38447,7 @@ async function uploadFile(client, file, options) {
         signal.throwIfAborted();
         const index = cursor++;
         const chunk = file.slice(index * partSize, Math.min(file.size, (index + 1) * partSize));
-        const part = await retry(signal, () => client.file.uploads.parts.create({ path, query: { part_number: index + 1 }, body: { data: new File([chunk], filename) }, ...request }));
+        const part = await retry2(signal, () => client.file.uploads.parts.create({ path, query: { part_number: index + 1 }, body: { data: new File([chunk], filename) }, ...request }));
         ids[index] = part.id;
         confirmed += chunk.size;
         options.onProgress?.(confirmed / file.size);
@@ -37573,7 +38461,7 @@ async function uploadFile(client, file, options) {
       await Promise.allSettled(workers);
       throw error;
     }
-    const result = await retry(signal, () => client.file.uploads.complete({ path, body: { part_ids: ids }, ...request }));
+    const result = await retry2(signal, () => client.file.uploads.complete({ path, body: { part_ids: ids }, ...request }));
     if (result.error)
       throw new PraxisError({ code: result.error.code, message: result.error.message });
     if (result.status !== "completed" || !result.file)
@@ -37595,47 +38483,47 @@ async function uploadFile(client, file, options) {
 // ../../packages/sdk/typescript/src/core/multipart.ts
 function multipartBodySerializer(body) {
   const data = new FormData;
-  function append(key, value) {
+  function append(key2, value) {
     if (value === undefined || value === null)
       return;
     if (value instanceof Blob) {
-      data.append(key, value);
+      data.append(key2, value);
     } else if (Array.isArray(value)) {
       for (const item of value)
-        append(key, item);
+        append(key2, item);
     } else if (typeof value === "object" && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
       for (const [subkey, item] of Object.entries(value))
-        append(`${key}[${subkey}]`, item);
+        append(`${key2}[${subkey}]`, item);
     } else {
-      data.append(key, String(value));
+      data.append(key2, String(value));
     }
   }
-  for (const [key, value] of Object.entries(body ?? {}))
-    append(key, value);
+  for (const [key2, value] of Object.entries(body ?? {}))
+    append(key2, value);
   return data;
 }
 
 // ../../packages/sdk/typescript/src/generated/core/bodySerializer.gen.ts
-var serializeFormDataPair = (data, key, value) => {
+var serializeFormDataPair = (data, key2, value) => {
   if (typeof value === "string" || value instanceof Blob) {
-    data.append(key, value);
+    data.append(key2, value);
   } else if (value instanceof Date) {
-    data.append(key, value.toISOString());
+    data.append(key2, value.toISOString());
   } else {
-    data.append(key, JSON.stringify(value));
+    data.append(key2, JSON.stringify(value));
   }
 };
 var formDataBodySerializer = {
   bodySerializer: (body) => {
     const data = new FormData;
-    Object.entries(body).forEach(([key, value]) => {
+    Object.entries(body).forEach(([key2, value]) => {
       if (value === undefined || value === null) {
         return;
       }
       if (Array.isArray(value)) {
-        value.forEach((v) => serializeFormDataPair(data, key, v));
+        value.forEach((v) => serializeFormDataPair(data, key2, v));
       } else {
-        serializeFormDataPair(data, key, value);
+        serializeFormDataPair(data, key2, value);
       }
     });
     return data;
@@ -37659,7 +38547,7 @@ function createSseClient({
   ...options
 }) {
   let lastEventId;
-  const sleep2 = sseSleepFn ?? ((ms) => new Promise((resolve2) => setTimeout(resolve2, ms)));
+  const sleep2 = sseSleepFn ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms)));
   const createStream = async function* () {
     let retryDelay2 = sseDefaultRetryDelay ?? 3000;
     let attempt = 0;
@@ -37875,8 +38763,8 @@ var serializeObjectParam = ({
   }
   if (style !== "deepObject" && !explode) {
     let values = [];
-    Object.entries(value).forEach(([key, v]) => {
-      values = [...values, key, allowReserved ? v : encodeURIComponent(v)];
+    Object.entries(value).forEach(([key2, v]) => {
+      values = [...values, key2, allowReserved ? v : encodeURIComponent(v)];
     });
     const joinedValues2 = values.join(",");
     switch (style) {
@@ -37891,9 +38779,9 @@ var serializeObjectParam = ({
     }
   }
   const separator = separatorObjectExplode(style);
-  const joinedValues = Object.entries(value).map(([key, v]) => serializePrimitiveParam({
+  const joinedValues = Object.entries(value).map(([key2, v]) => serializePrimitiveParam({
     allowReserved,
-    name: style === "deepObject" ? `${name}[${key}]` : key,
+    name: style === "deepObject" ? `${name}[${key2}]` : key2,
     value: v
   })).join(separator);
   return style === "label" || style === "matrix" ? separator + joinedValues : joinedValues;
@@ -38129,8 +39017,8 @@ var mergeConfigs = (a, b) => {
 };
 var headersEntries = (headers) => {
   const entries = [];
-  headers.forEach((value, key) => {
-    entries.push([key, value]);
+  headers.forEach((value, key2) => {
+    entries.push([key2, value]);
   });
   return entries;
 };
@@ -38141,15 +39029,15 @@ var mergeHeaders = (...headers) => {
       continue;
     }
     const iterator = header instanceof Headers ? headersEntries(header) : Object.entries(header);
-    for (const [key, value] of iterator) {
+    for (const [key2, value] of iterator) {
       if (value === null) {
-        mergedHeaders.delete(key);
+        mergedHeaders.delete(key2);
       } else if (Array.isArray(value)) {
         for (const v of value) {
-          mergedHeaders.append(key, v);
+          mergedHeaders.append(key2, v);
         }
       } else if (value !== undefined) {
-        mergedHeaders.set(key, typeof value === "object" ? JSON.stringify(value) : value);
+        mergedHeaders.set(key2, typeof value === "object" ? JSON.stringify(value) : value);
       }
     }
   }
@@ -50347,19 +51235,19 @@ function acceptLegacyPath(operation, legacy) {
 
 // ../../packages/sdk/typescript/src/core/deprecation.ts
 var warned = new Set;
-function deprecationMessage(method, notice) {
-  return `${method} is deprecated and stops working on ${notice.sunset}; use ${notice.replacement} instead.`;
+function deprecationMessage(method, notice2) {
+  return `${method} is deprecated and stops working on ${notice2.sunset}; use ${notice2.replacement} instead.`;
 }
 function envSilencesDeprecations() {
   const env = globalThis.process?.env;
   const value = env?.PRAXIS_SDK_SILENCE_DEPRECATIONS;
   return value !== undefined && value !== "" && value !== "0" && value !== "false";
 }
-function deprecate(silenced, method, notice, fn) {
+function deprecate(silenced, method, notice2, fn) {
   return (...args) => {
     if (!warned.has(method) && !silenced()) {
       warned.add(method);
-      console.warn(deprecationMessage(method, notice));
+      console.warn(deprecationMessage(method, notice2));
     }
     return fn(...args);
   };
@@ -52917,10 +53805,10 @@ var OPTION_KEYS = new Set([...Object.keys(HEY_API_OPTION_KEYS), ...SDK_OPTION_KE
 function assertKnownOptions(options) {
   if (options === null || typeof options !== "object")
     return;
-  const stray = Object.keys(options).filter((key) => !OPTION_KEYS.has(key));
+  const stray = Object.keys(options).filter((key2) => !OPTION_KEYS.has(key2));
   if (stray.length === 0)
     return;
-  const names = stray.map((key) => `\`${key}\``).join(", ");
+  const names = stray.map((key2) => `\`${key2}\``).join(", ");
   throw new PraxisError({
     code: "INVALID_OPTIONS",
     param: stray[0],
@@ -53045,7 +53933,7 @@ function base64(bytes) {
 }
 async function publish(client2, input) {
   const rolloutFields = ["gradual", "gradualRollout", "gradual_rollout", "canary", "rollout", "percentage", "percent", "traffic", "traffic_percentage", "strategy", "versions"];
-  if (Object.keys(input).some((key) => rolloutFields.includes(key) || /percentage|percent|canary|gradual|rollout|灰度/i.test(key))) {
+  if (Object.keys(input).some((key2) => rolloutFields.includes(key2) || /percentage|percent|canary|gradual|rollout|灰度/i.test(key2))) {
     throw new PraxisError({ code: "INVALID_PARAMS", message: '平台不支持灰度 (gradual rollout is not supported). Roll back with praxis.application.workers.deployments.create({ path: { worker_id }, body: { strategy: "percentage", versions: [{ version_id: previousVersionId, percentage: 100 }] } }); the previous version artifacts must still be retained.' });
   }
   const timeout = input.timeout_ms ?? 120000;
@@ -53099,10 +53987,10 @@ async function publish(client2, input) {
     const bytes = typeof content === "string" ? new TextEncoder().encode(content) : new Uint8Array(content);
     if (bytes.length > FILE_BYTES)
       throw new PraxisError({ code: "LIMIT_EXCEEDED", message: `Asset ${normalized} exceeds 25 MiB` });
-    const digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    const hash = Array.from(digest2.subarray(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    manifest[normalized] = { hash, size: bytes.length };
-    contents.set(hash, bytes);
+    const digest3 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const hash2 = Array.from(digest3.subarray(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    manifest[normalized] = { hash: hash2, size: bytes.length };
+    contents.set(hash2, bytes);
   }
   const { workers, assets } = client2.application;
   let worker;
@@ -53131,17 +54019,17 @@ async function publish(client2, input) {
     previous = (await workers.versions.assets.retrieveManifest({ path: { ...path, version_id: active.version_id } })).manifest;
   }
   manifest = {
-    ...Object.fromEntries(Object.entries(previous).filter(([key]) => input.keepExisting || Object.hasOwn(manifest, key))),
+    ...Object.fromEntries(Object.entries(previous).filter(([key2]) => input.keepExisting || Object.hasOwn(manifest, key2))),
     ...manifest
   };
   if (Object.keys(manifest).length > 1e5)
     throw new PraxisError({ code: "LIMIT_EXCEEDED", message: "At most 100000 asset paths can be published" });
-  const added = Object.keys(manifest).filter((key) => !Object.hasOwn(previous, key));
-  const changed = Object.keys(manifest).filter((key) => previous[key] && (previous[key].hash !== manifest[key].hash || previous[key].size !== manifest[key].size));
-  const removed = Object.keys(previous).filter((key) => !Object.hasOwn(manifest, key));
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(manifest))));
-  const manifestHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const staticOnly = !["main", "modules", "main_module", "bindings", "compatibility_date", "compatibility_flags", "assets_config"].some((key) => Object.hasOwn(input, key));
+  const added = Object.keys(manifest).filter((key2) => !Object.hasOwn(previous, key2));
+  const changed = Object.keys(manifest).filter((key2) => previous[key2] && (previous[key2].hash !== manifest[key2].hash || previous[key2].size !== manifest[key2].size));
+  const removed = Object.keys(previous).filter((key2) => !Object.hasOwn(manifest, key2));
+  const digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(manifest))));
+  const manifestHash = Array.from(digest2, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const staticOnly = !["main", "modules", "main_module", "bindings", "compatibility_date", "compatibility_flags", "assets_config"].some((key2) => Object.hasOwn(input, key2));
   const unchanged = staticOnly && !!currentVersion && manifestHash === currentVersion.praxis.assets_manifest?.manifest_hash;
   const hashes = new Set(Object.values(manifest).map((entry) => entry.hash));
   const currentResult = {
@@ -53161,7 +54049,7 @@ async function publish(client2, input) {
   const session = await workers.assetsUploadSession.create({ path, body: { manifest } });
   if (input.dryRun) {
     const missing = new Set(session.buckets.flat());
-    if ([...missing].some((hash) => !hashes.has(hash)))
+    if ([...missing].some((hash2) => !hashes.has(hash2)))
       throw new PraxisError({ code: "INVALID_RESPONSE", message: "Upload session requested an unknown hash" });
     return {
       ...currentResult,
@@ -53174,19 +54062,19 @@ async function publish(client2, input) {
   for (const bucket of session.buckets) {
     const batch = {};
     let size = 0;
-    for (const hash of bucket) {
-      const bytes = contents.get(hash);
+    for (const hash2 of bucket) {
+      const bytes = contents.get(hash2);
       if (!bytes)
-        throw new PraxisError({ code: "INVALID_RESPONSE", message: `Upload session requested unknown hash ${hash}` });
+        throw new PraxisError({ code: "INVALID_RESPONSE", message: `Upload session requested unknown hash ${hash2}` });
       size += bytes.length;
-      batch[hash] = base64(bytes);
+      batch[hash2] = base64(bytes);
     }
     if (bucket.length > 50 || size > 40 * 1024 * 1024)
       throw new PraxisError({ code: "INVALID_RESPONSE", message: "Upload session bucket exceeds 50 files or 40 MiB" });
     const result2 = await assets.upload.create({ body: { jwt: session.jwt, files: batch } });
     jwt = result2.jwt;
-    for (const hash of bucket)
-      uploaded.add(hash);
+    for (const hash2 of bucket)
+      uploaded.add(hash2);
   }
   if (!jwt)
     throw new PraxisError({ code: "INVALID_RESPONSE", message: "Asset upload did not return a completion JWT" });
@@ -53219,7 +54107,7 @@ async function publish(client2, input) {
       const remaining = deadline - Date.now();
       if (remaining <= 0)
         throw timedOut();
-      await new Promise((resolve2) => setTimeout(resolve2, Math.min(interval, remaining)));
+      await new Promise((resolve3) => setTimeout(resolve3, Math.min(interval, remaining)));
       if (Date.now() >= deadline)
         throw timedOut();
       try {
@@ -53286,12 +54174,12 @@ class FunctionRunError extends Error {
 var TERMINAL = new Set(["succeeded", "failed", "canceled"]);
 var WAIT_SECONDS = 60;
 function sleep2(ms, signal) {
-  return new Promise((resolve2, reject) => {
+  return new Promise((resolve3, reject) => {
     if (signal?.aborted)
       return reject(signal.reason);
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", abort);
-      resolve2();
+      resolve3();
     }, ms);
     const abort = () => {
       clearTimeout(timer);
@@ -53426,12 +54314,12 @@ function assemble(self, options, connect) {
 
 // ../../packages/sdk/typescript/src/helpers/browser-connect-error.ts
 var BYOB_REFUSAL_CODES = ["BROWSER_OFFLINE", "BROWSER_REVOKED", "BROWSER_NOT_FOUND"];
-var isByobRefusalCode = (code) => BYOB_REFUSAL_CODES.includes(code);
-function byobRefusalBody(code, body) {
+var isByobRefusalCode = (code2) => BYOB_REFUSAL_CODES.includes(code2);
+function byobRefusalBody(code2, body) {
   const seen = body.last_seen_at ?? body.lastSeenAt;
   const fromMessage = typeof body.message === "string" ? /since (\d{4}-\d{2}-\d{2}T[\d:.]+Z)/.exec(body.message)?.[1] : undefined;
   const lastSeenAt = typeof seen === "string" ? seen : seen === null ? null : fromMessage ?? null;
-  return { ...body, retryable: code === "BROWSER_OFFLINE", ...code === "BROWSER_OFFLINE" ? { last_seen_at: lastSeenAt } : {} };
+  return { ...body, retryable: code2 === "BROWSER_OFFLINE", ...code2 === "BROWSER_OFFLINE" ? { last_seen_at: lastSeenAt } : {} };
 }
 var CODE_BY_STATUS = {
   400: "INVALID_PARAMS",
@@ -53470,12 +54358,12 @@ function classifyConnectRefusal(message2) {
   if (!refusal)
     return outage(`Connecting to the cloud browser failed: ${firstLine}`);
   const body = refusal.body;
-  const code = typeof body?.code === "string" ? body.code : undefined;
-  if (code !== undefined && body) {
+  const code2 = typeof body?.code === "string" ? body.code : undefined;
+  if (code2 !== undefined && body) {
     const retryAfter = typeof body.retryAfter === "number" && Number.isFinite(body.retryAfter) ? body.retryAfter : null;
     const text2 = typeof body.message === "string" ? body.message : undefined;
-    const raw = isByobRefusalCode(code) ? byobRefusalBody(code, body) : body;
-    return { status: refusal.status, code, message: `${text2 ?? code}${retryAfter === null ? "" : ` Retry after ${retryAfter} s.`}`, raw };
+    const raw = isByobRefusalCode(code2) ? byobRefusalBody(code2, body) : body;
+    return { status: refusal.status, code: code2, message: `${text2 ?? code2}${retryAfter === null ? "" : ` Retry after ${retryAfter} s.`}`, raw };
   }
   const byStatus = CODE_BY_STATUS[refusal.status];
   if (byStatus === undefined)
@@ -53572,9 +54460,9 @@ function failure(status, body) {
   const record = body;
   const named = typeof record?.code === "string" ? record.code : undefined;
   const raw = isByobRefusalCode(named) ? byobRefusalBody(named, record) : body;
-  const code = typeof record?.code === "string" ? record.code : undefined;
+  const code2 = typeof record?.code === "string" ? record.code : undefined;
   const message2 = typeof record?.message === "string" ? record.message : typeof record?.error === "string" ? record.error : `The browser action failed with HTTP ${status}.`;
-  return new PraxisError({ status, ...code === undefined ? {} : { code }, message: message2, raw });
+  return new PraxisError({ status, ...code2 === undefined ? {} : { code: code2 }, message: message2, raw });
 }
 var screenshotPath = (home, tab, now) => `${home}/${SCREENSHOT_DIR}/${now}-${tab.slice(0, 8)}.png`;
 var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -53628,7 +54516,7 @@ function createBrowserActions(deps) {
       if (deps.existing !== undefined)
         return deps.existing;
       const found = await request(`/sessions?name=${encodeURIComponent(deps.name)}&status=RUNNING`);
-      const live = (found?.data ?? []).find((row) => typeof row.id === "string" && row.name === deps.name);
+      const live = (found?.data ?? []).find((row3) => typeof row3.id === "string" && row3.name === deps.name);
       if (live?.id)
         return live.id;
       const created = await request("/sessions", {
@@ -53672,8 +54560,8 @@ function createBrowserActions(deps) {
         const answer = await on("select", { ref, values: Array.isArray(values) ? values : [values] });
         return (answer.values ?? []).filter((value) => typeof value === "string");
       },
-      press: async (key) => {
-        await on("press", { key });
+      press: async (key2) => {
+        await on("press", { key: key2 });
       },
       scroll: async (direction, pixels) => {
         await on("scroll", { direction, ...pixels === undefined ? {} : { pixels } });
@@ -53821,7 +54709,7 @@ function checkConnectOptions(options) {
     return {};
   if (options === null || typeof options !== "object" || Array.isArray(options))
     throw new PraxisError({ status: 400, code: "INVALID_PARAMS", message: 'praxis.browser.connect(options) takes an object: { context?: false, sessionId?: "bss_…" }.' });
-  const unknown = Object.keys(options).find((key) => !BROWSER_CONNECT_OPTIONS.includes(key));
+  const unknown = Object.keys(options).find((key2) => !BROWSER_CONNECT_OPTIONS.includes(key2));
   if (unknown !== undefined)
     throw new PraxisError({ status: 400, code: "INVALID_PARAMS", message: `praxis.browser.connect() has no option "${unknown}"; the options are context and sessionId (to drive an existing session: connect({ sessionId: "bss_…" })).` });
   const { context, sessionId } = options;
@@ -53902,8 +54790,8 @@ async function loadPlaywright(deps, home) {
     if (!fs.existsSync(`${cache}/package.json`))
       fs.writeFileSync(`${cache}/package.json`, '{"private":true}');
     const cp = node(deps, "node:child_process");
-    await new Promise((resolve2, reject) => cp.execFile("npm", ["install", "--prefix", cache, "--no-save", "--no-audit", "--no-fund", `playwright-core@${PLAYWRIGHT_CORE_VERSION}`], { timeout: 180000, env: { ...deps.env } }, (error) => error ? reject(unavailable(`Installing playwright-core@${PLAYWRIGHT_CORE_VERSION} failed: ${error.message.split(`
-`)[0]}`)) : resolve2()));
+    await new Promise((resolve3, reject) => cp.execFile("npm", ["install", "--prefix", cache, "--no-save", "--no-audit", "--no-fund", `playwright-core@${PLAYWRIGHT_CORE_VERSION}`], { timeout: 180000, env: { ...deps.env } }, (error) => error ? reject(unavailable(`Installing playwright-core@${PLAYWRIGHT_CORE_VERSION} failed: ${error.message.split(`
+`)[0]}`)) : resolve3()));
     root = cached;
   }
   return await import(`file://${entry(root)}`);
@@ -53999,7 +54887,7 @@ async function connectActions(deps, settings) {
       click: (ref) => tab.click(ref),
       fill: (ref, text2) => tab.fill(ref, text2),
       selectOption: (ref, values) => tab.selectOption(ref, values),
-      press: (key) => tab.press(key),
+      press: (key2) => tab.press(key2),
       scroll: (direction, pixels) => tab.scroll(direction, pixels ?? SCROLL_PIXELS_DEFAULT),
       evaluate: (expression) => tab.evaluate(expression),
       screenshot: (options) => tab.screenshot(options)
@@ -54154,8 +55042,8 @@ async function connectBrowser(deps, given) {
         await page.locator(`aria-ref=${ref}`).fill(text2);
       },
       selectOption: async (ref, values) => await page.locator(`aria-ref=${ref}`).selectOption(values),
-      press: async (key) => {
-        await page.keyboard.press(key);
+      press: async (key2) => {
+        await page.keyboard.press(key2);
       },
       scroll: async (direction, pixels) => {
         await page.mouse.wheel(0, direction === "down" ? pixels ?? SCROLL_PIXELS_DEFAULT : -(pixels ?? SCROLL_PIXELS_DEFAULT));
@@ -54283,15 +55171,15 @@ function ignoreMatcher(line) {
 }
 function bindingsFrom(wrangler) {
   const bindings = [];
-  const fromList = (key, type) => {
-    const list = wrangler[key];
+  const fromList = (key2, type) => {
+    const list = wrangler[key2];
     if (!isPresent(list))
       return;
     if (!Array.isArray(list))
-      throw new PraxisError({ code: "INVALID_PARAMS", message: `wrangler.json ${key} must be an array` });
+      throw new PraxisError({ code: "INVALID_PARAMS", message: `wrangler.json ${key2} must be an array` });
     for (const entry of list) {
       if (typeof entry?.binding !== "string")
-        throw new PraxisError({ code: "INVALID_PARAMS", message: `wrangler.json ${key} entry has no binding name` });
+        throw new PraxisError({ code: "INVALID_PARAMS", message: `wrangler.json ${key2} entry has no binding name` });
       bindings.push({ type, name: entry.binding });
     }
   };
@@ -54310,7 +55198,7 @@ function publishInputFromBuild(build, name) {
   if (!wrangler || typeof wrangler !== "object" || Array.isArray(wrangler)) {
     throw new PraxisError({ code: "INVALID_PARAMS", message: "wranglerJson must be the parsed dist/server/wrangler.json object" });
   }
-  const offending = UNSUPPORTED_BINDING_KEYS.filter((key) => isPresent(wrangler[key]));
+  const offending = UNSUPPORTED_BINDING_KEYS.filter((key2) => isPresent(wrangler[key2]));
   if (offending.length) {
     const hint = offending.includes("durable_objects") ? "Deploy Durable Objects through the versions API (POST /application/v1/workers/{worker_id}/versions) with a durable_object_namespace binding and migrations." : "Remove those bindings from wrangler.jsonc and rebuild.";
     throw new PraxisError({ code: "UNSUPPORTED", message: `The build helper cannot publish these wrangler.json bindings: ${offending.join(", ")}. ${hint}` });
@@ -54343,14 +55231,14 @@ function publishInputFromBuild(build, name) {
 }
 // ../../packages/cli-core/src/auth/secret-store.ts
 import { spawn } from "node:child_process";
-var runSecretCommand = (file, args, input) => new Promise((resolve2) => {
+var runSecretCommand = (file, args, input) => new Promise((resolve3) => {
   const child = spawn(file, [...args], { stdio: ["pipe", "pipe", "pipe"], timeout: 1e4 });
   const chunks = [];
   child.stdout.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
   child.stderr.resume();
   child.stdin.on("error", () => {});
-  child.once("error", (error) => resolve2({ code: null, stdout: "", missing: error.code === "ENOENT" }));
-  child.once("close", (code) => resolve2({ code, stdout: Buffer.concat(chunks).toString("utf8") }));
+  child.once("error", (error) => resolve3({ code: null, stdout: "", missing: error.code === "ENOENT" }));
+  child.once("close", (code2) => resolve3({ code: code2, stdout: Buffer.concat(chunks).toString("utf8") }));
   child.stdin.end(input);
 });
 var unavailable2 = () => new Error("System keychain unavailable");
@@ -54365,8 +55253,8 @@ var unavailableSecretStore = {
     return false;
   }
 };
-function selectSecretStore(env, injected) {
-  return injected ?? (env.PRAXIS_CREDENTIAL_STORE === "file" ? unavailableSecretStore : undefined);
+function selectSecretStore(env, injected2) {
+  return injected2 ?? (env.PRAXIS_CREDENTIAL_STORE === "file" ? unavailableSecretStore : undefined);
 }
 function systemSecretStore(options = {}) {
   const platform = options.platform ?? process.platform;
@@ -54374,38 +55262,38 @@ function systemSecretStore(options = {}) {
   const service = options.service ?? "praxis-cli";
   if (!["darwin", "linux"].includes(platform))
     return unavailableSecretStore;
-  const validate = (key) => {
-    if (!/^[a-zA-Z0-9_-]+$/.test(service) || !/^[a-zA-Z0-9_-]+$/.test(key))
+  const validate = (key2) => {
+    if (!/^[a-zA-Z0-9_-]+$/.test(service) || !/^[a-zA-Z0-9_-]+$/.test(key2))
       throw unavailable2();
   };
   return {
-    async get(key) {
-      validate(key);
-      const result = platform === "darwin" ? await run3("security", ["find-generic-password", "-s", service, "-a", key, "-w"]) : await run3("secret-tool", ["lookup", "service", service, "account", key]);
+    async get(key2) {
+      validate(key2);
+      const result = platform === "darwin" ? await run3("security", ["find-generic-password", "-s", service, "-a", key2, "-w"]) : await run3("secret-tool", ["lookup", "service", service, "account", key2]);
       if (result.code === 0)
         return result.stdout.replace(/\r?\n$/, "");
       if (result.code === (platform === "darwin" ? 44 : 1))
         return null;
       throw unavailable2();
     },
-    async set(key, value) {
-      validate(key);
+    async set(key2, value) {
+      validate(key2);
       let result;
       if (platform === "darwin") {
-        const input = `add-generic-password -U -s ${service} -a ${key} -X ${Buffer.from(value, "utf8").toString("hex")}
+        const input = `add-generic-password -U -s ${service} -a ${key2} -X ${Buffer.from(value, "utf8").toString("hex")}
 `;
         if (Buffer.byteLength(input) >= 4096)
           throw unavailable2();
         result = await run3("security", ["-i"], input);
       } else {
-        result = await run3("secret-tool", ["store", `--label=${service}`, "service", service, "account", key], value);
+        result = await run3("secret-tool", ["store", `--label=${service}`, "service", service, "account", key2], value);
       }
       if (result.code !== 0)
         throw unavailable2();
     },
-    async delete(key) {
-      validate(key);
-      const result = platform === "darwin" ? await run3("security", ["delete-generic-password", "-s", service, "-a", key]) : await run3("secret-tool", ["clear", "service", service, "account", key]);
+    async delete(key2) {
+      validate(key2);
+      const result = platform === "darwin" ? await run3("security", ["delete-generic-password", "-s", service, "-a", key2]) : await run3("secret-tool", ["clear", "service", service, "account", key2]);
       if (result.code === 0)
         return true;
       if (result.missing || result.code === (platform === "darwin" ? 44 : 1))
@@ -54416,34 +55304,34 @@ function systemSecretStore(options = {}) {
 }
 
 // ../../packages/cli-core/src/auth/location.ts
-import { readFileSync as readFileSync2, statSync } from "node:fs";
-import { dirname as dirname2, join as join3, resolve as resolve2 } from "node:path";
+import { readFileSync as readFileSync4, statSync as statSync2 } from "node:fs";
+import { dirname as dirname2, join as join5, resolve as resolve3 } from "node:path";
 function credentialFile(dir, env) {
-  return join3(dir, ".praxis", "credentials", `${env}.json`);
+  return join5(dir, ".praxis", "credentials", `${env}.json`);
 }
 function placeMarkerPath(dir) {
-  return join3(dir, ".praxis", "agent");
+  return join5(dir, ".praxis", "agent");
 }
 function lastLogoutPath(credentialFile2) {
-  return join3(dirname2(dirname2(credentialFile2)), "state", "cli", "last-logout.json");
+  return join5(dirname2(dirname2(credentialFile2)), "state", "cli", "last-logout.json");
 }
 function credentialDir(credentialFile2) {
   return dirname2(dirname2(dirname2(credentialFile2)));
 }
 function readPlaceMarker(dir) {
   try {
-    const value = JSON.parse(readFileSync2(placeMarkerPath(dir), "utf8"));
+    const value = JSON.parse(readFileSync4(placeMarkerPath(dir), "utf8"));
     return typeof value.subject === "string" && typeof value.organization_id === "string" && typeof value.env === "string" ? value : null;
   } catch {
     return null;
   }
 }
 function legacyLoginPath(env, home) {
-  return join3(home, ".praxis", "cli", `${env}.json`);
+  return join5(home, ".praxis", "cli", `${env}.json`);
 }
 var isDirectory = (path) => {
   try {
-    return statSync(path).isDirectory();
+    return statSync2(path).isDirectory();
   } catch {
     return false;
   }
@@ -54451,7 +55339,7 @@ var isDirectory = (path) => {
 function storageLocation(vars, env, home, dirExists = isDirectory) {
   const named = vars.PRAXIS_CWD;
   if (named) {
-    const dir = resolve2(named);
+    const dir = resolve3(named);
     if (!dirExists(dir))
       throw new UsageError(`PRAXIS_CWD ${dir} does not exist`, "Create the directory or point PRAXIS_CWD at an existing one; nothing falls back to the home.");
     return { source: "dir", dir, file: credentialFile(dir, env), via: "PRAXIS_CWD" };
@@ -54464,29 +55352,29 @@ var CLIENT_ID = "praxis-cli";
 var AGENT_CLIENT_ID = "praxis-agent";
 var SCOPE = "openid profile email offline_access";
 function tokenPath(env, home = homedir()) {
-  return join4(home, ".praxis", "cli", `${env}.json`);
+  return join6(home, ".praxis", "cli", `${env}.json`);
 }
 function saveTokens(path, tokens) {
-  mkdirSync(join4(path, ".."), { recursive: true, mode: 448 });
-  writeFileSync(path, JSON.stringify(tokens), { mode: 384 });
-  chmodSync(join4(path, ".."), 448);
+  mkdirSync2(join6(path, ".."), { recursive: true, mode: 448 });
+  writeFileSync2(path, JSON.stringify(tokens), { mode: 384 });
+  chmodSync(join6(path, ".."), 448);
   chmodSync(path, 384);
 }
 function saveCredentialFile(path, tokens, options = {}) {
-  const dir = join4(path, "..");
-  mkdirSync(dir, { recursive: true, mode: 448 });
+  const dir = join6(path, "..");
+  mkdirSync2(dir, { recursive: true, mode: 448 });
   chmodSync(dir, 448);
   const temporary = `${path}.${process.pid}.tmp`;
-  writeFileSync(temporary, JSON.stringify(tokens), { mode: 384 });
+  writeFileSync2(temporary, JSON.stringify(tokens), { mode: 384 });
   chmodSync(temporary, 384);
-  renameSync(temporary, path);
+  renameSync2(temporary, path);
   if (options.gitignore !== false)
-    ensureCredentialsIgnored(join4(path, "..", "..", ".."));
+    ensureCredentialsIgnored(join6(path, "..", "..", ".."));
 }
 function gitRootOf(dir) {
-  let current = resolve3(dir);
+  let current = resolve4(dir);
   for (;; ) {
-    if (existsSync(join4(current, ".git")))
+    if (existsSync(join6(current, ".git")))
       return current;
     const parent = dirname3(current);
     if (parent === current)
@@ -54498,16 +55386,16 @@ function ensureCredentialsIgnored(credentialDir2) {
   try {
     if (!gitRootOf(credentialDir2))
       return;
-    const praxisDir = join4(credentialDir2, ".praxis");
+    const praxisDir = join6(credentialDir2, ".praxis");
     const probe = spawnSync2("git", ["check-ignore", "-q", `${praxisDir}/`], { cwd: credentialDir2 });
     if (probe.error || probe.status === null || probe.status === 0)
       return;
-    const gitignore = join4(praxisDir, ".gitignore");
-    const current = existsSync(gitignore) ? readFileSync3(gitignore, "utf8") : "";
+    const gitignore = join6(praxisDir, ".gitignore");
+    const current = existsSync(gitignore) ? readFileSync5(gitignore, "utf8") : "";
     if (current.split(`
 `).some((line) => line.trim() === "credentials/"))
       return;
-    writeFileSync(gitignore, current && !current.endsWith(`
+    writeFileSync2(gitignore, current && !current.endsWith(`
 `) ? `${current}
 credentials/
 ` : `${current}credentials/
@@ -54516,15 +55404,15 @@ credentials/
 }
 function recordLastLogout(credentialFile2, reason, now, at) {
   const path = at ?? lastLogoutPath(credentialFile2);
-  mkdirSync(dirname3(path), { recursive: true, mode: 448 });
-  writeFileSync(path, JSON.stringify({ at: new Date(now()).toISOString(), reason }));
+  mkdirSync2(dirname3(path), { recursive: true, mode: 448 });
+  writeFileSync2(path, JSON.stringify({ at: new Date(now()).toISOString(), reason }));
 }
 function readLastLogout(credentialFile2, at) {
   const path = at ?? lastLogoutPath(credentialFile2);
   if (!existsSync(path))
     return null;
   try {
-    const value = JSON.parse(readFileSync3(path, "utf8"));
+    const value = JSON.parse(readFileSync5(path, "utf8"));
     return typeof value.at === "string" && typeof value.reason === "string" ? value : null;
   } catch {
     return null;
@@ -54532,15 +55420,15 @@ function readLastLogout(credentialFile2, at) {
 }
 function writePlaceMarker(dir, marker) {
   const path = placeMarkerPath(dir);
-  mkdirSync(dirname3(path), { recursive: true, mode: 448 });
-  writeFileSync(path, JSON.stringify(marker), { mode: 420 });
+  mkdirSync2(dirname3(path), { recursive: true, mode: 448 });
+  writeFileSync2(path, JSON.stringify(marker), { mode: 420 });
   chmodSync(path, 420);
 }
 function loadTokens(path) {
   if (!existsSync(path))
     return null;
   try {
-    const value = JSON.parse(readFileSync3(path, "utf8"));
+    const value = JSON.parse(readFileSync5(path, "utf8"));
     return typeof value.access_token === "string" && typeof value.expires_at === "number" ? value : null;
   } catch {
     return null;
@@ -54710,16 +55598,16 @@ var REFRESH_SKEW_MS = 30000;
 var ATTEMPT_TIMEOUT_MS = 8000;
 var RETRY_DELAYS_MS = [1000, 3000];
 var RETRY_DEADLINE_MS = 20000;
-var defaultSleep = (ms, signal) => new Promise((resolve4) => {
+var defaultSleep = (ms, signal) => new Promise((resolve5) => {
   if (signal?.aborted) {
-    resolve4();
+    resolve5();
     return;
   }
   const timer = setTimeout(finish, ms);
   function finish() {
     clearTimeout(timer);
     signal?.removeEventListener("abort", finish);
-    resolve4();
+    resolve5();
   }
   signal?.addEventListener("abort", finish, { once: true });
 });
@@ -54820,14 +55708,14 @@ var LOCK_STALE_MS = REFRESH_MAX_HOLD_MS + 1e4;
 function isLockStale(ageMs, waitedMs) {
   return ageMs > LOCK_STALE_MS || waitedMs > LOCK_STALE_MS;
 }
-var fileLockAge = (lockPath) => Date.now() - statSync2(lockPath).mtimeMs;
+var fileLockAge = (lockPath) => Date.now() - statSync3(lockPath).mtimeMs;
 async function withLock(lockPath, run3, ports = {}) {
   const now = ports.now ?? Date.now;
-  const wait = ports.wait ?? ((ms) => new Promise((resolve4) => {
-    setTimeout(resolve4, ms);
+  const wait = ports.wait ?? ((ms) => new Promise((resolve5) => {
+    setTimeout(resolve5, ms);
   }));
   const lockAge = ports.lockAge ?? fileLockAge;
-  mkdirSync(join4(lockPath, ".."), { recursive: true, mode: 448 });
+  mkdirSync2(join6(lockPath, ".."), { recursive: true, mode: 448 });
   const startedAt = now();
   for (;; ) {
     try {
@@ -54912,10 +55800,10 @@ async function repositoryEngine(command, load) {
 function isMissingModule(error) {
   if (error === null || typeof error !== "object")
     return false;
-  const code = error.code;
-  if (code === "ERR_MODULE_NOT_FOUND" || code === "MODULE_NOT_FOUND")
+  const code2 = error.code;
+  if (code2 === "ERR_MODULE_NOT_FOUND" || code2 === "MODULE_NOT_FOUND")
     return true;
-  if (code === "ERR_UNKNOWN_FILE_EXTENSION")
+  if (code2 === "ERR_UNKNOWN_FILE_EXTENSION")
     return true;
   const message2 = error.message;
   return typeof message2 === "string" && /^Cannot find (package|module) /.test(message2);
@@ -54924,14 +55812,14 @@ function isMissingModule(error) {
 // ../cli/src/core/engine-delegation.ts
 import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync2 } from "node:fs";
-import { dirname as dirname4, isAbsolute as isAbsolute2, join as join5, resolve as resolve4 } from "node:path";
+import { dirname as dirname4, isAbsolute as isAbsolute4, join as join7, resolve as resolve5 } from "node:path";
 
 // ../cli/src/devops/tools.ts
 var TOOL_KINDS = ["fmt", "install", "build", "scaffold"];
 function toolHint(kind) {
   return `Declare \`devops.tools.${kind}\` in praxis.yaml: \`devops: { tools: { ${kind}: "<command>" } }\`.`;
 }
-var member = (value, key) => value !== null && typeof value === "object" && !Array.isArray(value) ? value[key] : undefined;
+var member = (value, key2) => value !== null && typeof value === "object" && !Array.isArray(value) ? value[key2] : undefined;
 function toolsFromProject(project) {
   const tools = member(member(project, "devops"), "tools");
   const declared = {};
@@ -55004,7 +55892,7 @@ function scaffoldArgs(command, packagePath) {
 
 // ../cli/src/core/engine-delegation.ts
 var ENGINE_DELEGATED_ENV = "PRAXIS_ENGINE_DELEGATED";
-var member2 = (value, key) => value !== null && typeof value === "object" && !Array.isArray(value) ? value[key] : undefined;
+var member2 = (value, key2) => value !== null && typeof value === "object" && !Array.isArray(value) ? value[key2] : undefined;
 var ENGINE_YAML_HINT = `devops:
   engine: bun --conditions=development apps/cli/src/main.ts`;
 function decideEngineDelegation(input) {
@@ -55022,7 +55910,7 @@ function decideEngineDelegation(input) {
   if (typeof declared !== "string" || !declared.trim()) {
     return {
       kind: "usage-error",
-      message: `${join5(input.projectFile.dir, "praxis.yaml")} does not declare \`devops.engine\`, so the published CLI has no engine to hand this command to`,
+      message: `${join7(input.projectFile.dir, "praxis.yaml")} does not declare \`devops.engine\`, so the published CLI has no engine to hand this command to`,
       hint: `Add the project's own CLI entry to praxis.yaml, for example:
 ` + ENGINE_YAML_HINT
     };
@@ -55040,19 +55928,19 @@ function decideUnknownDevopsDelegation(input) {
 function engineArgv(engine, root, exists) {
   const { cmd, args } = splitCommand(engine);
   const anchor = (word) => {
-    if (word.startsWith("-") || isAbsolute2(word))
+    if (word.startsWith("-") || isAbsolute4(word))
       return word;
-    const absolute = resolve4(root, word);
+    const absolute = resolve5(root, word);
     return exists(absolute) ? absolute : word;
   };
   return { cmd: /[\\/]/.test(cmd) ? anchor(cmd) : cmd, args: args.map(anchor) };
 }
-async function findProjectFile(cwd, read) {
-  let dir = resolve4(cwd);
+async function findProjectFile(cwd, read2) {
+  let dir = resolve5(cwd);
   for (;; ) {
     let text2;
     try {
-      text2 = await read(join5(dir, "praxis.yaml"));
+      text2 = await read2(join7(dir, "praxis.yaml"));
     } catch (error) {
       if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR")
         throw error;
@@ -55079,7 +55967,7 @@ function spawnEngine(cmd, args, options) {
       } else
         reject(error);
     });
-    child.once("close", (code) => resolveCode(code ?? 1));
+    child.once("close", (code2) => resolveCode(code2 ?? 1));
   });
 }
 async function runEngineDelegation(delegation, options) {
@@ -55089,11 +55977,11 @@ async function runEngineDelegation(delegation, options) {
 
 // ../cli/src/runner.ts
 import { existsSync as existsSync10 } from "node:fs";
-import { mkdir as mkdir14, readFile as readFile17, readdir as readdir8, writeFile as writeFile16 } from "node:fs/promises";
-import { dirname as dirname23, join as join30, resolve as resolve25 } from "node:path";
+import { mkdir as mkdir15, readFile as readFile17, readdir as readdir8, writeFile as writeFile17 } from "node:fs/promises";
+import { dirname as dirname23, join as join32, resolve as resolve26 } from "node:path";
 import { homedir as homedir5, hostname as hostname2 } from "node:os";
 import { pathToFileURL } from "node:url";
-import { createHash as createHash17 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 import { spawn as spawn8 } from "node:child_process";
 import { createInterface } from "node:readline";
 
@@ -98009,24 +98897,24 @@ function commandTree(operations2) {
       throw new Error(`Missing override reason: ${op.resource}.${op.method}`);
     for (const method of [op.method, ...op.aliases ?? []]) {
       const words = method === op.method && override ? override.words : commandWords(op.resource, method);
-      const key = words.join(" ");
-      if (seen.has(key))
-        throw new Error(`Command collision: ${key}; add a reasoned command-overrides.ts entry`);
+      const key2 = words.join(" ");
+      if (seen.has(key2))
+        throw new Error(`Command collision: ${key2}; add a reasoned command-overrides.ts entry`);
       if (["login", "logout", "whoami", "auth", "org", "api", "skill"].includes(words[0]))
-        throw new Error(`Reserved command: ${key}`);
-      seen.add(key);
+        throw new Error(`Reserved command: ${key2}`);
+      seen.add(key2);
       commands.push({ words: [API_WORD, ...words], op, ...method !== op.method ? { alias: method } : {} });
     }
   }
-  for (const key of Object.keys(commandOverrides))
-    if (!operations2.some((op) => `${op.resource}.${op.method}` === key))
-      throw new Error(`Stale command override: ${key}`);
+  for (const key2 of Object.keys(commandOverrides))
+    if (!operations2.some((op) => `${op.resource}.${op.method}` === key2))
+      throw new Error(`Stale command override: ${key2}`);
   return commands.sort((a, b) => a.words.join(" ").localeCompare(b.words.join(" "), "en"));
 }
 
 // ../cli/src/core/multipart.ts
 import { readFile as readFile4 } from "node:fs/promises";
-import { basename as basename2, extname } from "node:path";
+import { basename as basename3, extname } from "node:path";
 
 // ../cli/src/core/multipart.generated.ts
 var multipartBinaryFields = {
@@ -98103,7 +98991,7 @@ async function prepareMultipart(op, opts) {
     const path = value.startsWith("@") ? value.slice(1) : value;
     try {
       const bytes = await readFile4(path);
-      return new File([bytes], basename2(path), { type: mimeTypes[extname(path).slice(1).toLowerCase()] ?? "application/octet-stream" });
+      return new File([bytes], basename3(path), { type: mimeTypes[extname(path).slice(1).toLowerCase()] ?? "application/octet-stream" });
     } catch {
       throw new UsageError(`Cannot read upload file: ${path}`, "Check that the local file exists and is readable.");
     }
@@ -98111,11 +98999,11 @@ async function prepareMultipart(op, opts) {
   for (const field of op.body?.fields ?? []) {
     if (!binaryFields(op).includes(field.name))
       continue;
-    const key = field.sdkName ?? field.name;
-    const value = body[key];
+    const key2 = field.sdkName ?? field.name;
+    const value = body[key2];
     if (value === undefined || value === null)
       continue;
-    body[key] = Array.isArray(value) ? await Promise.all(value.map(file)) : await file(value);
+    body[key2] = Array.isArray(value) ? await Promise.all(value.map(file)) : await file(value);
   }
   opts.body = body;
 }
@@ -98406,8 +99294,8 @@ function bindArgs(parsed, op, data) {
     if (name === "limit" && globals[name] === 0)
       continue;
     if (globals[name] !== undefined && field) {
-      const key = field.sdkName ?? field.name;
-      (opts.query ??= {})[key] ??= convert(String(globals[name]), { name, type: field.type, enum: field.enum });
+      const key2 = field.sdkName ?? field.name;
+      (opts.query ??= {})[key2] ??= convert(String(globals[name]), { name, type: field.type, enum: field.enum });
     }
   }
   if (globals.all && !op.pagination && !pageTokenField(op))
@@ -98418,11 +99306,11 @@ function bindArgs(parsed, op, data) {
   for (const location of ["query", "header", "body"]) {
     const fields = location === "query" ? op.query : location === "header" ? op.headers ?? [] : op.body?.fields ?? [];
     for (const field of fields) {
-      const key = field.sdkName ?? field.name;
-      const value = opts[location === "header" ? "headers" : location]?.[key];
+      const key2 = field.sdkName ?? field.name;
+      const value = opts[location === "header" ? "headers" : location]?.[key2];
       if (field.required && value === undefined && (location === "query" || location === "header" || op.body?.required || opts.body !== undefined)) {
-        const spec = specs.find((s) => s.location === location && s.sdkName === key);
-        missing.push(spec ? `--${spec.name} <${spec.type}>` : `--data with ${key}`);
+        const spec = specs.find((s) => s.location === location && s.sdkName === key2);
+        missing.push(spec ? `--${spec.name} <${spec.type}>` : `--data with ${key2}`);
       }
     }
   }
@@ -98464,12 +99352,12 @@ var codeOf = (body, step) => {
     throw notJson(step, error);
   }
   const answer = value;
-  const code = answer?.error?.code ?? answer?.code;
-  return typeof code === "string" ? code : null;
+  const code2 = answer?.error?.code ?? answer?.code;
+  return typeof code2 === "string" ? code2 : null;
 };
 function refusedAt(step, what, answer) {
-  const code = codeOf(answer.body, step);
-  const named = code === null ? "" : `, ${code}`;
+  const code2 = codeOf(answer.body, step);
+  const named = code2 === null ? "" : `, ${code2}`;
   return new SignedUploadRefused(step, `${what} was refused (HTTP ${answer.status}${named})`);
 }
 function planParts(session, bytes) {
@@ -98559,7 +99447,7 @@ function oversizedMediaFile(op, body) {
 }
 function importBodyOf(importOp, body, fileId) {
   const known = new Set((importOp.body?.fields ?? []).map((f) => f.sdkName ?? f.name));
-  const rest = Object.entries(body).filter(([key]) => known.has(key));
+  const rest = Object.entries(body).filter(([key2]) => known.has(key2));
   return { ...Object.fromEntries(rest), file_id: fileId };
 }
 var IMPORT_WAIT_LIMIT_MS = 180000;
@@ -98582,15 +99470,15 @@ async function importWhenReady(importOnce, fileId, libraryId, ports) {
     } catch (error) {
       if (error?.code !== "FILE_NOT_READY")
         throw error;
-      const delay = Math.min(ports.retryAfterMs() ?? IMPORT_BACKOFF_START_MS * 2 ** attempt, IMPORT_STEP_MAX_MS);
-      if (ports.now() - startedAt + delay > IMPORT_WAIT_LIMIT_MS) {
+      const delay2 = Math.min(ports.retryAfterMs() ?? IMPORT_BACKOFF_START_MS * 2 ** attempt, IMPORT_STEP_MAX_MS);
+      if (ports.now() - startedAt + delay2 > IMPORT_WAIT_LIMIT_MS) {
         throw new PraxisError({
           code: "FILE_NOT_READY",
           status: 409,
           message: `The upload finished (file id ${fileId}) but the file was still not ready to import after ${IMPORT_WAIT_LIMIT_MS / 1000} seconds. Import it later with: praxis api media library asset import --library ${libraryId} --file-id ${fileId}`
         }, { cause: error });
       }
-      await ports.wait(delay);
+      await ports.wait(delay2);
     }
   }
 }
@@ -99815,7 +100703,7 @@ function jwtFetch(fetchImpl, token) {
     return fetchImpl(request);
   };
 }
-function credentials(config, vars, ports) {
+function credentials2(config, vars, ports) {
   const path = ports.path ?? tokenPath(config.env);
   const directoryMode = ports.via !== undefined;
   const store = ports.store ?? (directoryMode ? storeFor(config.env, { file: path, legacyPath: ports.legacyPath }, ports.secretStore) : createTokenStore(config.env, path, ports.secretStore));
@@ -99972,8 +100860,8 @@ function credentials(config, vars, ports) {
 }
 
 // ../cli/src/commands/skill.ts
-import { mkdir as mkdir3, readFile as readFile5, writeFile as writeFile4 } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { mkdir as mkdir4, readFile as readFile5, writeFile as writeFile5 } from "node:fs/promises";
+import { join as join8 } from "node:path";
 function commandSummary(command) {
   if (command.op.summary?.trim())
     return command.op.summary.replace(/[\r\n]+/g, " ");
@@ -100072,7 +100960,7 @@ function skillDocument(commands) {
 `;
 }
 async function installSkill(dir, document) {
-  const path = join6(dir, "praxis-cli", "SKILL.md");
+  const path = join8(dir, "praxis-cli", "SKILL.md");
   let overwritten = false;
   try {
     await readFile5(path);
@@ -100081,8 +100969,8 @@ async function installSkill(dir, document) {
     if (error.code !== "ENOENT")
       throw error;
   }
-  await mkdir3(join6(dir, "praxis-cli"), { recursive: true });
-  await writeFile4(path, document, "utf8");
+  await mkdir4(join8(dir, "praxis-cli"), { recursive: true });
+  await writeFile5(path, document, "utf8");
   return { path, overwritten };
 }
 
@@ -100135,13 +101023,13 @@ function clientList(items, op, limit, mode) {
 var MIN_INTERVAL_MS = 1000;
 var SLOW_DOWN_STEP_MS = 5000;
 async function runDeviceFlow(ports) {
-  const code = await ports.requestCode();
-  ports.notify(code);
-  let interval = Math.max((code.interval ?? 5) * 1000, MIN_INTERVAL_MS);
-  const deadline = ports.now() + Math.min(code.expires_in * 1000, ports.maxWaitMs ?? Infinity);
+  const code2 = await ports.requestCode();
+  ports.notify(code2);
+  let interval = Math.max((code2.interval ?? 5) * 1000, MIN_INTERVAL_MS);
+  const deadline = ports.now() + Math.min(code2.expires_in * 1000, ports.maxWaitMs ?? Infinity);
   while (ports.now() < deadline) {
     await ports.wait(interval);
-    const result = await ports.poll(code.device_code);
+    const result = await ports.poll(code2.device_code);
     if (result.kind === "tokens")
       return { ok: true, tokens: result.tokens };
     switch (result.error) {
@@ -100204,12 +101092,12 @@ async function deviceLogin(config, ports) {
       });
       if (!res.ok)
         throw new PraxisError({ code: "DEVICE_CODE_FAILED", message: `Device code request failed (${res.status})` });
-      const code = await res.json();
-      if (!code.device_code || !code.user_code || !code.verification_uri || !Number.isFinite(code.expires_in))
+      const code2 = await res.json();
+      if (!code2.device_code || !code2.user_code || !code2.verification_uri || !Number.isFinite(code2.expires_in))
         throw new PraxisError({ code: "INVALID_RESPONSE", message: "Invalid device authorization response" });
-      ports.remember(code.device_code);
-      userCode = code.user_code;
-      return code;
+      ports.remember(code2.device_code);
+      userCode = code2.user_code;
+      return code2;
     },
     async poll(deviceCode) {
       const res = await ports.fetch(`${config.accountUrl}/api/auth/oauth2/token`, {
@@ -100224,10 +101112,10 @@ async function deviceLogin(config, ports) {
         return { kind: "tokens", tokens: body };
       return { kind: "error", error: body.error ?? `http_${res.status}` };
     },
-    notify(code) {
-      ports.notify(`Open ${code.verification_uri}
-Enter code: ${code.user_code}${validityOf(code.expires_in)}`);
-      ports.openBrowser(code.verification_uri);
+    notify(code2) {
+      ports.notify(`Open ${code2.verification_uri}
+Enter code: ${code2.user_code}${validityOf(code2.expires_in)}`);
+      ports.openBrowser(code2.verification_uri);
     },
     wait: ports.wait,
     now: ports.now,
@@ -100246,8 +101134,8 @@ var APPROVAL_CODE_PARAM = "user_code";
 function createIntent(config, fetchImpl, input, callerToken) {
   return identityRpc(config, fetchImpl, "identity.loginIntent.create", { agent: input.agent, organization_id: input.organizationId, place: input.place }, callerToken);
 }
-function redeemIntent(config, fetchImpl, code, credential, userCode) {
-  return identityRpc(config, fetchImpl, "identity.loginIntent.redeem", { code, ...userCode ? { [APPROVAL_CODE_PARAM]: userCode } : {} }, credential);
+function redeemIntent(config, fetchImpl, code2, credential, userCode) {
+  return identityRpc(config, fetchImpl, "identity.loginIntent.redeem", { code: code2, ...userCode ? { [APPROVAL_CODE_PARAM]: userCode } : {} }, credential);
 }
 function storedFromIntent(redeemed) {
   const expires = Date.parse(redeemed.expires_at);
@@ -100277,9 +101165,9 @@ async function login(config, path, ports) {
   if (ports.json)
     ports.emit({ kind: "object", data: { env: config.env, ...ports.file ? { file: ports.file } : {}, ...shadowedBy ? { shadowed_by: shadowedBy } : {} } });
 }
-var redeemIntent2 = (config, fetchImpl, code, credential, ports) => {
+var redeemIntent2 = (config, fetchImpl, code2, credential, ports) => {
   ports.remember(credential);
-  return redeemIntent(config, fetchImpl, code, credential);
+  return redeemIntent(config, fetchImpl, code2, credential);
 };
 async function storeIntentLogin(config, redeemed, ports) {
   ports.remember(redeemed.token);
@@ -100292,12 +101180,12 @@ async function storeIntentLogin(config, redeemed, ports) {
   if (ports.json)
     ports.emit({ kind: "object", data: { env: config.env, file, subject: redeemed.subject, organization_id: redeemed.organization_id } });
 }
-async function loginWithIntent(config, code, computerToken, ports) {
-  if (!code.trim())
+async function loginWithIntent(config, code2, computerToken, ports) {
+  if (!code2.trim())
     throw new UsageError("--intent needs a one-time code", "Pass the `pli_...` code the agent printed (`praxis login --create`).");
   if (!computerToken)
     throw new UsageError("--intent must run on the computer the login is for", "It proves which computer this is with that computer's own managed login; a place without one (a personal machine, a workspace) cannot redeem an agent login.");
-  await storeIntentLogin(config, await redeemIntent2(config, ports.fetch, code, computerToken, ports), ports);
+  await storeIntentLogin(config, await redeemIntent2(config, ports.fetch, code2, computerToken, ports), ports);
 }
 async function loginAsAgent(config, ports) {
   const created = await createIntent(config, ports.fetch, { agent: ports.agent, organizationId: ports.organizationId, place: ports.place }, ports.callerToken);
@@ -100397,8 +101285,8 @@ async function createLoginIntent(ports) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const code = body.error?.code ?? `HTTP_${response.status}`;
-    throw Object.assign(new Error(body.error?.message ?? `login intent creation failed (${response.status})`), { code });
+    const code2 = body.error?.code ?? `HTTP_${response.status}`;
+    throw Object.assign(new Error(body.error?.message ?? `login intent creation failed (${response.status})`), { code: code2 });
   }
   if (typeof body.code !== "string" || typeof body.expires_at !== "string")
     throw Object.assign(new Error("the API answered without a login intent code"), { code: "INVALID_RESPONSE" });
@@ -100406,8 +101294,8 @@ async function createLoginIntent(ports) {
 }
 
 // ../cli/src/commands/keys.ts
-import { existsSync as existsSync3, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname as dirname5, resolve as resolve5 } from "node:path";
+import { existsSync as existsSync3, readFileSync as readFileSync6, writeFileSync as writeFileSync3 } from "node:fs";
+import { dirname as dirname5, resolve as resolve6 } from "node:path";
 var LOGIN_WAIT_MS = 10 * 60000;
 var EXPIRES_CHOICES = ["30d", "60d", "90d"];
 var DEFAULT_EXPIRES = "90d";
@@ -100494,8 +101382,8 @@ async function keysCreate(options, ports) {
   const days = parseExpires(options.expires);
   const name = validateName(options.name ?? defaultKeyName(ports.hostname(), ports.now()));
   const variable = validateVariable(options.variable ?? DEFAULT_VARIABLE);
-  const file = resolve5(ports.cwd, options.dotenv ?? DEFAULT_ENV_FILE);
-  const existing = options.print ? undefined : existsSync3(file) ? readFileSync4(file, "utf8") : null;
+  const file = resolve6(ports.cwd, options.dotenv ?? DEFAULT_ENV_FILE);
+  const existing = options.print ? undefined : existsSync3(file) ? readFileSync6(file, "utf8") : null;
   if (existing && hasVariable(existing, variable) && !options.force)
     throw new UsageError(`${file} already sets ${variable}`, "Pass --force to replace that line, --var <NAME> for another variable, or --dotenv <path> for another file.");
   if (existing === null && !existsSync3(dirname5(file)))
@@ -100503,8 +101391,8 @@ async function keysCreate(options, ports) {
   const organization = await ports.organization();
   const expiresAt = expiresAtOf(days, ports.now());
   const created = await ports.rpc("identity.apiKey.create", { organization_id: organization, name, expires_at: expiresAt });
-  const { api_key: key, secret } = created;
-  const shown = { id: key.id, name: key.name, key: maskedKey(key.start, secret), expires_at: key.expires_at ?? expiresAt };
+  const { api_key: key2, secret } = created;
+  const shown = { id: key2.id, name: key2.name, key: maskedKey(key2.start, secret), expires_at: key2.expires_at ?? expiresAt };
   if (options.print) {
     if (ports.jsonFlag)
       ports.printRaw({ kind: "object", data: { ...shown, secret } });
@@ -100513,12 +101401,12 @@ async function keysCreate(options, ports) {
     return;
   }
   try {
-    writeFileSync2(file, withVariable(existing ?? "", variable, secret), existing === null ? { mode: 384, flag: "wx" } : undefined);
+    writeFileSync3(file, withVariable(existing ?? "", variable, secret), existing === null ? { mode: 384, flag: "wx" } : undefined);
   } catch (error) {
-    await ports.rpc("identity.apiKey.revoke", { api_key_id: key.id }).catch(() => {
+    await ports.rpc("identity.apiKey.revoke", { api_key_id: key2.id }).catch(() => {
       return;
     });
-    throw new PraxisError({ code: "ENV_FILE_WRITE_FAILED", message: `Could not write ${file}; the new key ${key.id} was revoked: ${error.message}` });
+    throw new PraxisError({ code: "ENV_FILE_WRITE_FAILED", message: `Could not write ${file}; the new key ${key2.id} was revoked: ${error.message}` });
   }
   const warning = ignoreWarning(file, await ports.gitCheckIgnore(file).catch(() => 128));
   if (warning)
@@ -100535,7 +101423,7 @@ async function keysList(page, ports) {
     ...page.limit !== undefined ? { page_size: page.limit } : {},
     ...page.cursor ? { page_token: page.cursor } : {}
   });
-  const items = result.data.map((key) => ({ id: key.id, name: key.name, key: key.start, created_at: key.created_at, expires_at: key.expires_at, last_used_at: key.last_used_at, status: key.status }));
+  const items = result.data.map((key2) => ({ id: key2.id, name: key2.name, key: key2.start, created_at: key2.created_at, expires_at: key2.expires_at, last_used_at: key2.last_used_at, status: key2.status }));
   ports.emit({ kind: "list", items, nextCursor: result.next_page_token });
 }
 async function keysRevoke(id, ports) {
@@ -100589,12 +101477,12 @@ async function api(config, auth, method, path, body, fetchImpl, emit, org) {
 }
 
 // ../cli/src/commands/app.ts
-import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync2, mkdtempSync, readdirSync, readFileSync as readFileSync5, renameSync as renameSync2, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync3 } from "node:fs";
+import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync3, mkdtempSync, readdirSync as readdirSync2, readFileSync as readFileSync7, renameSync as renameSync3, rmSync as rmSync2, statSync as statSync4, writeFileSync as writeFileSync4 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname as dirname6, join as join7, resolve as resolve6 } from "node:path";
+import { dirname as dirname6, join as join9, resolve as resolve7 } from "node:path";
 
 // ../cli/src/app/pure.ts
-import { createHash as createHash3 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 var WORKER_NAME = /^(?!(?:www|api|admin|app|canary|canary-probe|status|docs|console)$)(?!.*--)[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 function validateAppName(name) {
   if (!WORKER_NAME.test(name))
@@ -100667,12 +101555,12 @@ function parseProject(value) {
   if (v.secrets !== undefined) {
     if (!v.secrets || typeof v.secrets !== "object" || Array.isArray(v.secrets))
       fail("praxis.jsonc secrets must be an object");
-    for (const [key, how] of Object.entries(v.secrets)) {
-      if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(key))
-        fail(`Invalid secret name: ${key}`);
+    for (const [key2, how] of Object.entries(v.secrets)) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(key2))
+        fail(`Invalid secret name: ${key2}`);
       if (how !== "generate" && how !== "required")
-        fail(`Secret ${key}: use "generate" or "required"`);
-      secrets[key] = how;
+        fail(`Secret ${key2}: use "generate" or "required"`);
+      secrets[key2] = how;
     }
   }
   if (v.healthcheck !== undefined && (typeof v.healthcheck !== "string" || !v.healthcheck.startsWith("/") || v.healthcheck.startsWith("//")))
@@ -100766,11 +101654,11 @@ function verifyIntegrity(bytes, dist) {
   if (dist.integrity) {
     return dist.integrity.split(/\s+/).some((entry) => {
       const at = entry.indexOf("-");
-      return entry.slice(0, at) === "sha512" && createHash3("sha512").update(bytes).digest("base64") === entry.slice(at + 1);
+      return entry.slice(0, at) === "sha512" && createHash5("sha512").update(bytes).digest("base64") === entry.slice(at + 1);
     });
   }
   if (dist.shasum)
-    return createHash3("sha1").update(bytes).digest("hex") === dist.shasum;
+    return createHash5("sha1").update(bytes).digest("hex") === dist.shasum;
   return false;
 }
 var templateTag = (env) => env === "develop" ? "dev" : "latest";
@@ -100809,13 +101697,13 @@ async function downloadTemplate(env, into, ports) {
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (!verifyIntegrity(bytes, dist))
     throw new PraxisError({ code: "TEMPLATE_INTEGRITY", message: `Template ${version} failed its integrity check; nothing was extracted` });
-  const work = mkdtempSync(join7(tmpdir(), "praxis-template-"));
+  const work = mkdtempSync(join9(tmpdir(), "praxis-template-"));
   try {
-    writeFileSync3(join7(work, "template.tgz"), bytes);
-    const code = await ports.spawn("tar", ["-xzf", "template.tgz", "package/template"], { cwd: work });
-    if (code !== 0 || !existsSync4(join7(work, "package", "template")))
+    writeFileSync4(join9(work, "template.tgz"), bytes);
+    const code2 = await ports.spawn("tar", ["-xzf", "template.tgz", "package/template"], { cwd: work });
+    if (code2 !== 0 || !existsSync4(join9(work, "package", "template")))
       throw new PraxisError({ code: "TEMPLATE_UNAVAILABLE", message: "Could not extract package/template from the template tarball" });
-    cpSync(join7(work, "package", "template"), into, { recursive: true });
+    cpSync(join9(work, "package", "template"), into, { recursive: true });
   } finally {
     rmSync2(work, { recursive: true, force: true });
   }
@@ -100823,27 +101711,27 @@ async function downloadTemplate(env, into, ports) {
 }
 async function appCreate(args, env, ports) {
   const name = validateAppName(args.name);
-  const dir = resolve6(ports.cwd, args.dir ?? name);
-  if (existsSync4(dir) && (!statSync3(dir).isDirectory() || readdirSync(dir).length))
+  const dir = resolve7(ports.cwd, args.dir ?? name);
+  if (existsSync4(dir) && (!statSync4(dir).isDirectory() || readdirSync2(dir).length))
     throw new UsageError(`${dir} already exists and is not empty`, "Pick another name or --dir.");
-  mkdirSync2(dir, { recursive: true });
+  mkdirSync3(dir, { recursive: true });
   let version = "local";
   try {
     if (args.template) {
-      const source = resolve6(ports.cwd, args.template);
-      if (!existsSync4(source) || !statSync3(source).isDirectory())
+      const source = resolve7(ports.cwd, args.template);
+      if (!existsSync4(source) || !statSync4(source).isDirectory())
         throw new UsageError(`--template ${source} is not a directory`);
       cpSync(source, dir, { recursive: true });
     } else
       version = (await downloadTemplate(env, dir, ports)).version;
-    if (existsSync4(join7(dir, "_gitignore")))
-      renameSync2(join7(dir, "_gitignore"), join7(dir, ".gitignore"));
-    const jsonc = join7(dir, "praxis.jsonc");
+    if (existsSync4(join9(dir, "_gitignore")))
+      renameSync3(join9(dir, "_gitignore"), join9(dir, ".gitignore"));
+    const jsonc = join9(dir, "praxis.jsonc");
     if (existsSync4(jsonc))
-      writeFileSync3(jsonc, readFileSync5(jsonc, "utf8").replaceAll("<app-name>", name));
-    const pkg = join7(dir, "package.json");
+      writeFileSync4(jsonc, readFileSync7(jsonc, "utf8").replaceAll("<app-name>", name));
+    const pkg = join9(dir, "package.json");
     if (existsSync4(pkg))
-      writeFileSync3(pkg, JSON.stringify({ ...JSON.parse(readFileSync5(pkg, "utf8")), name }, null, 2) + `
+      writeFileSync4(pkg, JSON.stringify({ ...JSON.parse(readFileSync7(pkg, "utf8")), name }, null, 2) + `
 `);
   } catch (error) {
     rmSync2(dir, { recursive: true, force: true });
@@ -100851,9 +101739,9 @@ async function appCreate(args, env, ports) {
   }
   if (args.install) {
     const pm = ports.has("bun") ? "bun" : "npm";
-    const code = await ports.spawn(pm, ["install"], { cwd: dir });
-    if (code !== 0)
-      throw new PraxisError({ code: "INSTALL_FAILED", message: `${pm} install failed (exit ${code}); the project was created in ${dir}. Run it again there.` });
+    const code2 = await ports.spawn(pm, ["install"], { cwd: dir });
+    if (code2 !== 0)
+      throw new PraxisError({ code: "INSTALL_FAILED", message: `${pm} install failed (exit ${code2}); the project was created in ${dir}. Run it again there.` });
   }
   const next_steps = nextSteps(dir, ports.has("bun"));
   ports.human(`Created ${dir}
@@ -100865,13 +101753,13 @@ ${next_steps.map((step) => `  ${step}`).join(`
 }
 function findProjectDir(dir, cwd) {
   if (dir) {
-    const d = resolve6(cwd, dir);
-    if (!existsSync4(join7(d, "praxis.jsonc")))
+    const d = resolve7(cwd, dir);
+    if (!existsSync4(join9(d, "praxis.jsonc")))
       throw new UsageError(`No praxis.jsonc in ${d}`, "Run inside a project made by `praxis app create`, or pass --dir.");
     return d;
   }
-  for (let d = resolve6(cwd);; d = dirname6(d)) {
-    if (existsSync4(join7(d, "praxis.jsonc")))
+  for (let d = resolve7(cwd);; d = dirname6(d)) {
+    if (existsSync4(join9(d, "praxis.jsonc")))
       return d;
     if (dirname6(d) === d)
       throw new UsageError("No praxis.jsonc found in this directory or its parents", "Run inside a project made by `praxis app create`, or pass --dir.");
@@ -100880,7 +101768,7 @@ function findProjectDir(dir, cwd) {
 function loadProject(dir) {
   let value;
   try {
-    value = parseJsonc(readFileSync5(join7(dir, "praxis.jsonc"), "utf8"));
+    value = parseJsonc(readFileSync7(join9(dir, "praxis.jsonc"), "utf8"));
   } catch (error) {
     throw new UsageError(`praxis.jsonc is not valid JSONC: ${error.message}`);
   }
@@ -100889,12 +101777,12 @@ function loadProject(dir) {
 function readTree(root) {
   const files = {};
   const walk = (rel) => {
-    for (const entry of readdirSync(join7(root, rel), { withFileTypes: true })) {
+    for (const entry of readdirSync2(join9(root, rel), { withFileTypes: true })) {
       const path = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory())
         walk(path);
       else if (entry.isFile())
-        files[path] = new Uint8Array(readFileSync5(join7(root, path)));
+        files[path] = new Uint8Array(readFileSync7(join9(root, path)));
     }
   };
   walk("");
@@ -100941,26 +101829,26 @@ async function runBuild(pm, dir, ports) {
   if (decideBuildOutput(ports.mode) === "stream")
     return ports.spawn(pm, ["run", "build"], { cwd: dir });
   const started = ports.now();
-  const { code, output } = await ports.spawnCapture(pm, ["run", "build"], { cwd: dir });
-  const text2 = code === 0 ? `build ok in ${Math.round((ports.now() - started) / 100) / 10}s` : tailLines(output, 60);
+  const { code: code2, output } = await ports.spawnCapture(pm, ["run", "build"], { cwd: dir });
+  const text2 = code2 === 0 ? `build ok in ${Math.round((ports.now() - started) / 100) / 10}s` : tailLines(output, 60);
   ports.emit({ kind: "message", channel: "stderr", text: text2 });
-  return code;
+  return code2;
 }
 async function appPublish(args, client2, ports) {
   const dir = findProjectDir(args.dir, ports.cwd);
   const project = loadProject(dir);
   if (args.build) {
     const pm = ports.has("bun") ? "bun" : "npm";
-    const code = await runBuild(pm, dir, ports);
-    if (code !== 0)
-      throw new PraxisError({ code: "BUILD_FAILED", message: `${pm} run build failed (exit ${code})` });
+    const code2 = await runBuild(pm, dir, ports);
+    if (code2 !== 0)
+      throw new PraxisError({ code: "BUILD_FAILED", message: `${pm} run build failed (exit ${code2})` });
   }
   const layout = decidePublishLayout({
     staticDir: project.static,
-    serverWrangler: existsSync4(join7(dir, "dist", "server", "wrangler.json")),
-    clientDir: existsSync4(join7(dir, "dist", "client")),
-    serverDir: existsSync4(join7(dir, "dist", "server")),
-    distDir: existsSync4(join7(dir, "dist"))
+    serverWrangler: existsSync4(join9(dir, "dist", "server", "wrangler.json")),
+    clientDir: existsSync4(join9(dir, "dist", "client")),
+    serverDir: existsSync4(join9(dir, "dist", "server")),
+    distDir: existsSync4(join9(dir, "dist"))
   });
   let input;
   if (layout.kind === "static") {
@@ -100968,7 +101856,7 @@ async function appPublish(args, client2, ports) {
     if (workerOnly.length > 0)
       throw new UsageError(`praxis.jsonc declares ${workerOnly.join(", ")}, which a pure static site cannot use`, "Remove those fields, or publish a project with a server entry. Nothing was published.");
     const siteFiles = {};
-    const root = join7(dir, layout.dir);
+    const root = join9(dir, layout.dir);
     if (existsSync4(root))
       for (const [path, content] of Object.entries(readTree(root)))
         siteFiles[`/${path}`] = content;
@@ -100976,8 +101864,8 @@ async function appPublish(args, client2, ports) {
       throw new UsageError(`No files to publish in ${layout.dir}`, `Build the site first, or point praxis.jsonc "static" at the directory that holds the built files. Nothing was published.`);
     input = { name: project.name, files: siteFiles, wait: true };
   } else {
-    const serverFiles = readTree(join7(dir, "dist", "server"));
-    input = publishInputFromBuild({ serverFiles, clientFiles: readTree(join7(dir, "dist", "client")), wranglerJson: parseJsonc(new TextDecoder().decode(serverFiles["wrangler.json"])) }, project.name);
+    const serverFiles = readTree(join9(dir, "dist", "server"));
+    input = publishInputFromBuild({ serverFiles, clientFiles: readTree(join9(dir, "dist", "client")), wranglerJson: parseJsonc(new TextDecoder().decode(serverFiles["wrangler.json"])) }, project.name);
   }
   let secretsCreated = [];
   let databaseId;
@@ -101055,12 +101943,12 @@ async function appRollback(args, client2, ports) {
 
 // ../cli/src/commands/devops.ts
 import { availableParallelism, totalmem } from "node:os";
-import { join as join8 } from "node:path";
+import { join as join10 } from "node:path";
 init_src();
 
 // ../../packages/praxis/deploy-core/src/job-events-file.ts
 init_job_events();
-import { appendFileSync, mkdirSync as mkdirSync3, writeFileSync as writeFileSync4 } from "node:fs";
+import { appendFileSync, mkdirSync as mkdirSync4, writeFileSync as writeFileSync5 } from "node:fs";
 import { dirname as dirname7 } from "node:path";
 var HEARTBEAT_INTERVAL_MS = 30000;
 var realTimers = {
@@ -101079,8 +101967,8 @@ function openDeployJobEvents(options) {
   const skipReasons = new Map;
   const bypassed = new Set;
   let finishedState;
-  mkdirSync3(dirname7(options.file), { recursive: true });
-  writeFileSync4(options.file, "", { mode: 384 });
+  mkdirSync4(dirname7(options.file), { recursive: true });
+  writeFileSync5(options.file, "", { mode: 384 });
   let offset = 0;
   const append = (text2) => {
     const at = offset;
@@ -101260,7 +102148,7 @@ var import_yaml9 = __toESM(require_dist(), 1);
 
 // ../cli/src/commands/devops-deploy-plan.ts
 init_src();
-import { resolve as resolve7 } from "node:path";
+import { resolve as resolve8 } from "node:path";
 
 // ../cli/src/devops/deploy-plan.ts
 init_src();
@@ -101340,7 +102228,7 @@ async function localFacts(ports) {
   const commit = (await git(["rev-parse", "HEAD"], ports, "git rev-parse HEAD", "Run this command inside a git repository with at least one commit.")).trim();
   const tree = (await git(["ls-files", "-z"], ports, "git ls-files", "Run this command inside a git repository.")).split("\x00").filter((path) => path !== "");
   const tracked = new Set(tree);
-  const root = resolve7(ports.cwd);
+  const root = resolve8(ports.cwd);
   return {
     commit,
     tree,
@@ -101348,7 +102236,7 @@ async function localFacts(ports) {
       if (!tracked.has(path))
         return null;
       try {
-        return await ports.readFile(resolve7(root, path));
+        return await ports.readFile(resolve8(root, path));
       } catch (error) {
         if (error.code === "ENOENT")
           return null;
@@ -101374,15 +102262,15 @@ async function devopsDeployPlan(args, ports) {
 
 // ../cli/src/devops/tofu/adapters.ts
 import { execFile, spawn as spawn3 } from "node:child_process";
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { chmod, mkdir as mkdir4, readdir, readFile as readFile6, rename as rename4, rm, stat, writeFile as writeFile5 } from "node:fs/promises";
+import { chmod, mkdir as mkdir5, readdir, readFile as readFile6, rename as rename5, rm, stat, writeFile as writeFile6 } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
 import { dirname as dirname8 } from "node:path";
 
 // ../cli/src/devops/tofu/pure.ts
 init_src();
-import { isAbsolute as isAbsolute3, relative as relative2 } from "node:path";
+import { isAbsolute as isAbsolute5, relative as relative3 } from "node:path";
 var ENVIRONMENT_ID = /^dve_[A-Za-z0-9]+$/;
 function parseEnvironmentId(value) {
   const id = value?.trim();
@@ -101452,7 +102340,7 @@ function parseTofuDeployArgs(flags) {
     throw new UsageError(`--force-redeploy names ${forcedOutside.join(", ")}, which --targets does not`, "A forced redeploy is only of a target this run deploys: name it in --targets too.");
   }
   const engineRoot = flags["engine-root"]?.trim();
-  if (engineRoot !== undefined && !isAbsolute3(engineRoot)) {
+  if (engineRoot !== undefined && !isAbsolute5(engineRoot)) {
     throw new UsageError(`--engine-root must be an absolute path, got ${JSON.stringify(flags["engine-root"] ?? "")}`, "Pass the absolute path of the checked-out deploy engine (its CLI and adapter scripts), e.g. --engine-root /home/user/engine.");
   }
   return {
@@ -101472,7 +102360,7 @@ function parseTofuDeployArgs(flags) {
 function engineAdapterArgv(argv, engineRoot) {
   if (engineRoot === undefined)
     return argv;
-  return argv.map((argument) => !isAbsolute3(argument) && (argument.endsWith(".ts") || argument.endsWith(".js")) ? `${engineRoot}/${argument}` : argument);
+  return argv.map((argument) => !isAbsolute5(argument) && (argument.endsWith(".ts") || argument.endsWith(".js")) ? `${engineRoot}/${argument}` : argument);
 }
 function isExcludedPath(path, exclude) {
   return exclude.some((pattern) => matchesPattern(pattern, path));
@@ -101618,18 +102506,18 @@ function parseDeployProject(file) {
     throw new UsageError(`praxis.yaml ${what}`, `praxis devops deploy needs, at the repository root:
 ${DEPLOY_SHAPE}`);
   };
-  const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const object2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   if (file === undefined)
     refuse("is missing");
-  const devops = object(file) ? file.devops : undefined;
-  const deploy = object(devops) ? devops.deploy : undefined;
-  if (!object(deploy))
+  const devops = object2(file) ? file.devops : undefined;
+  const deploy = object2(devops) ? devops.deploy : undefined;
+  if (!object2(deploy))
     return refuse("has no devops.deploy section");
-  if (deploy.adapters !== undefined && !object(deploy.adapters))
+  if (deploy.adapters !== undefined && !object2(deploy.adapters))
     return refuse("devops.deploy.adapters must be an object of destination: command | builtin");
   const adapters = {};
   const builtin = new Set(BUILTIN_DESTINATIONS);
-  for (const [destination, command] of Object.entries(object(deploy.adapters) ? deploy.adapters : {})) {
+  for (const [destination, command] of Object.entries(object2(deploy.adapters) ? deploy.adapters : {})) {
     const argv = typeof command === "string" ? command.trim().split(/\s+/).filter(Boolean) : [];
     if (argv.length === 0)
       refuse(`devops.deploy.adapters.${destination} must be a command or ${BUILTIN_ADAPTER}`);
@@ -101645,31 +102533,31 @@ ${DEPLOY_SHAPE}`);
   if (platformRegistries !== undefined && typeof platformRegistries !== "boolean")
     refuse("devops.deploy.platformRegistries must be true or false");
   const policy = deploy.policy;
-  if (policy !== undefined && !object(policy))
+  if (policy !== undefined && !object2(policy))
     refuse("devops.deploy.policy must be an object");
-  const forbiddenNames = object(policy) ? policy.forbiddenNames : undefined;
+  const forbiddenNames = object2(policy) ? policy.forbiddenNames : undefined;
   if (forbiddenNames !== undefined && (typeof forbiddenNames !== "string" || forbiddenNames.trim() === ""))
     refuse("devops.deploy.policy.forbiddenNames must be a repository path");
   const declaredExclude = deploy.exclude;
   if (declaredExclude !== undefined && (!Array.isArray(declaredExclude) || declaredExclude.some((e) => typeof e !== "string" || e.trim() === ""))) {
     refuse("devops.deploy.exclude must be a list of non-empty workspace globs");
   }
-  const declaredAllow = object(policy) ? policy.allowDeletes : undefined;
+  const declaredAllow = object2(policy) ? policy.allowDeletes : undefined;
   if (declaredAllow !== undefined && (!Array.isArray(declaredAllow) || declaredAllow.some((e) => typeof e !== "string" || e.trim() === ""))) {
     refuse("devops.deploy.policy.allowDeletes must be a list of resource-address prefixes");
   }
   const allowDeletes = Array.isArray(declaredAllow) ? declaredAllow.map((e) => e.trim()) : [];
-  const declaredIdentity = object(policy) ? policy.identity : undefined;
+  const declaredIdentity = object2(policy) ? policy.identity : undefined;
   if (declaredIdentity !== undefined && (!Array.isArray(declaredIdentity) || declaredIdentity.some((e) => typeof e !== "string" || !/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/.test(e.trim())))) {
     refuse("devops.deploy.policy.identity must be a list of <resource type>.<attribute> pairs");
   }
   const identity = Array.isArray(declaredIdentity) ? declaredIdentity.map((e) => e.trim()) : [];
   const exclude = Array.isArray(declaredExclude) ? declaredExclude.map((e) => e.trim().replace(/^\.\//, "").replace(/\/+$/, "")) : [];
   const declaredHeavy = deploy.heavy;
-  if (declaredHeavy !== undefined && !object(declaredHeavy))
+  if (declaredHeavy !== undefined && !object2(declaredHeavy))
     refuse("devops.deploy.heavy must be an object of target path: true");
   const heavy = {};
-  for (const [path, on] of Object.entries(object(declaredHeavy) ? declaredHeavy : {})) {
+  for (const [path, on] of Object.entries(object2(declaredHeavy) ? declaredHeavy : {})) {
     if (typeof on !== "boolean")
       refuse(`devops.deploy.heavy.${path} must be true or false`);
     const clean = path.trim().replace(/^\.\//, "").replace(/\/+$/, "");
@@ -101679,10 +102567,10 @@ ${DEPLOY_SHAPE}`);
       heavy[clean] = true;
   }
   const declaredBypass = deploy.bypass;
-  if (declaredBypass !== undefined && !object(declaredBypass))
+  if (declaredBypass !== undefined && !object2(declaredBypass))
     refuse("devops.deploy.bypass must be an object of target path: true");
   const bypass = {};
-  for (const [path, on] of Object.entries(object(declaredBypass) ? declaredBypass : {})) {
+  for (const [path, on] of Object.entries(object2(declaredBypass) ? declaredBypass : {})) {
     if (typeof on !== "boolean")
       refuse(`devops.deploy.bypass.${path} must be true or false`);
     const clean = path.trim().replace(/^\.\//, "").replace(/\/+$/, "");
@@ -101692,10 +102580,10 @@ ${DEPLOY_SHAPE}`);
       bypass[clean] = true;
   }
   const declaredAsync = deploy.async;
-  if (declaredAsync !== undefined && !object(declaredAsync))
+  if (declaredAsync !== undefined && !object2(declaredAsync))
     refuse("devops.deploy.async must be an object of target path: true");
   const asyncDeclared = {};
-  for (const [path, on] of Object.entries(object(declaredAsync) ? declaredAsync : {})) {
+  for (const [path, on] of Object.entries(object2(declaredAsync) ? declaredAsync : {})) {
     if (typeof on !== "boolean")
       refuse(`devops.deploy.async.${path} must be true or false`);
     const clean = path.trim().replace(/^\.\//, "").replace(/\/+$/, "");
@@ -101794,8 +102682,8 @@ function parseTargetManifest(text2) {
   } catch {
     return "target.json is not JSON";
   }
-  const list = (key) => {
-    const v = value !== null && typeof value === "object" ? value[key] : undefined;
+  const list = (key2) => {
+    const v = value !== null && typeof value === "object" ? value[key2] : undefined;
     return v === undefined ? [] : Array.isArray(v) && v.every((x) => typeof x === "string") ? v : undefined;
   };
   const names = list("names"), warnings = list("warnings"), pending = list("pending");
@@ -101869,8 +102757,8 @@ function clientDirOf(text2) {
 function renderAssetsRel(repoRoot, clientDir) {
   if (clientDir === null)
     return null;
-  const rel = relative2(repoRoot, clientDir);
-  return rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute3(rel) ? null : rel;
+  const rel = relative3(repoRoot, clientDir);
+  return rel === "" || rel === ".." || rel.startsWith("../") || isAbsolute5(rel) ? null : rel;
 }
 function withClientDir(text2, clientDir) {
   let value;
@@ -102007,9 +102895,9 @@ var nodeExec = {
       stop();
       reject(error);
     });
-    child.once("close", (code) => {
+    child.once("close", (code2) => {
       stop();
-      resolveRun(timedOut ? 124 : code ?? 1);
+      resolveRun(timedOut ? 124 : code2 ?? 1);
     });
   })
 };
@@ -102024,11 +102912,11 @@ var nodeFs = {
     }
   },
   write: async (path, content) => {
-    await mkdir4(dirname8(path), { recursive: true });
-    await writeFile5(path, content);
+    await mkdir5(dirname8(path), { recursive: true });
+    await writeFile6(path, content);
   },
   mkdirp: async (path) => {
-    await mkdir4(path, { recursive: true });
+    await mkdir5(path, { recursive: true });
   },
   exists: async (path) => {
     try {
@@ -102059,11 +102947,11 @@ var nodeFs = {
     return out.sort();
   },
   sha256: (path) => new Promise((resolveHash, reject) => {
-    const hash = createHash4("sha256");
+    const hash2 = createHash6("sha256");
     const stream = createReadStream(path);
-    stream.on("data", (c) => hash.update(c));
+    stream.on("data", (c) => hash2.update(c));
     stream.once("error", (e) => e.code === "ENOENT" ? resolveHash(null) : reject(e));
-    stream.once("end", () => resolveHash(hash.digest("hex")));
+    stream.once("end", () => resolveHash(hash2.digest("hex")));
   })
 };
 function nodeCheckpoints(input) {
@@ -102115,7 +103003,7 @@ function nodeToolchainPorts(env, fetchImpl = fetch, home = homedir2()) {
         throw new Error(`download of ${url} failed: ${res.status}`);
       return new Uint8Array(await res.arrayBuffer());
     },
-    sha256: (bytes) => createHash4("sha256").update(bytes).digest("hex"),
+    sha256: (bytes) => createHash6("sha256").update(bytes).digest("hex"),
     versionOutput: (binary2) => new Promise((resolveOut) => {
       execFile(binary2, ["version"], { timeout: 15000 }, (error, stdout) => resolveOut(error ? null : stdout));
     }),
@@ -102129,21 +103017,21 @@ function nodeToolchainPorts(env, fetchImpl = fetch, home = homedir2()) {
         }
       },
       mkdirp: async (path) => {
-        await mkdir4(path, { recursive: true });
+        await mkdir5(path, { recursive: true });
       },
       writeFile: async (path, bytes, mode) => {
-        await mkdir4(dirname8(path), { recursive: true });
-        await writeFile5(path, bytes, { mode });
+        await mkdir5(dirname8(path), { recursive: true });
+        await writeFile6(path, bytes, { mode });
         await chmod(path, mode);
       },
-      rename: (from, to) => rename4(from, to),
+      rename: (from, to) => rename5(from, to),
       rm: (path) => rm(path, { recursive: true, force: true })
     },
     nonce: () => `${process.pid}-${Date.now().toString(36)}`
   };
 }
 function nodeStartLock(input) {
-  const sleep3 = input.sleep ?? ((ms) => new Promise((resolve8) => setTimeout(resolve8, ms)));
+  const sleep3 = input.sleep ?? ((ms) => new Promise((resolve9) => setTimeout(resolve9, ms)));
   const headers = { authorization: `Bearer ${input.state.password}`, "content-type": "application/json" };
   return {
     take: async (target, id) => {
@@ -102173,15 +103061,15 @@ function nodeStartLock(input) {
 
 // ../cli/src/devops/tofu/run.ts
 init_src();
-import { dirname as dirname9, isAbsolute as isAbsolute4, resolve as resolve8 } from "node:path";
+import { dirname as dirname9, isAbsolute as isAbsolute6, resolve as resolve9 } from "node:path";
 
 // ../cli/src/devops/tofu/digest.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 function artifactDigest(files) {
-  return createHash5("sha256").update(digestManifest(files)).digest("hex");
+  return createHash7("sha256").update(digestManifest(files)).digest("hex");
 }
 function sha256Hex2(text2) {
-  return createHash5("sha256").update(text2).digest("hex");
+  return createHash7("sha256").update(text2).digest("hex");
 }
 function digestManifest(files) {
   return [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((f) => `${f.name}\x00${f.sha256}
@@ -102270,11 +103158,11 @@ function failureDigest(summary) {
   return lines;
 }
 var SIGNALS = { 1: "SIGHUP", 2: "SIGINT", 3: "SIGQUIT", 6: "SIGABRT", 9: "SIGKILL", 11: "SIGSEGV", 13: "SIGPIPE", 15: "SIGTERM" };
-function exitNote(code) {
-  if (code === 124)
+function exitNote(code2) {
+  if (code2 === 124)
     return " (killed: the step produced no output within its budget)";
-  if (code > 128 && code < 160)
-    return ` (signal ${SIGNALS[code - 128] ?? `${code - 128}`})`;
+  if (code2 > 128 && code2 < 160)
+    return ` (signal ${SIGNALS[code2 - 128] ?? `${code2 - 128}`})`;
   return "";
 }
 var FAILURE_TAIL_LINES = 50;
@@ -102359,9 +103247,9 @@ async function artifactDigestOf(fs, dir) {
       files.push({ name: rel, sha256: sha256Hex2(canonicalFrontend(text2)) });
       continue;
     }
-    const hash = await fs.sha256(`${dir}/${rel}`);
-    if (hash !== null)
-      files.push({ name: rel, sha256: hash });
+    const hash2 = await fs.sha256(`${dir}/${rel}`);
+    if (hash2 !== null)
+      files.push({ name: rel, sha256: hash2 });
   }
   if (clientDir !== null) {
     let assets;
@@ -102371,9 +103259,9 @@ async function artifactDigestOf(fs, dir) {
       assets = [];
     }
     for (const rel of assets) {
-      const hash = await fs.sha256(`${clientDir}/${rel}`);
-      if (hash !== null)
-        files.push({ name: `${ASSET_PREFIX}${rel}`, sha256: hash });
+      const hash2 = await fs.sha256(`${clientDir}/${rel}`);
+      if (hash2 !== null)
+        files.push({ name: `${ASSET_PREFIX}${rel}`, sha256: hash2 });
     }
   }
   return artifactDigest(files);
@@ -102381,8 +103269,8 @@ async function artifactDigestOf(fs, dir) {
 async function runTofuDeploy(args, plan, ports) {
   const { fs, exec, out } = ports;
   const startedAt = ports.clock.iso();
-  const root = resolve8(ports.repoRoot);
-  const absolute = (p) => isAbsolute4(p) ? p : resolve8(p);
+  const root = resolve9(ports.repoRoot);
+  const absolute = (p) => isAbsolute6(p) ? p : resolve9(p);
   const workdir = absolute(args.workdir ?? `${root}/.tofu-work`);
   const planDir = absolute(args.planDir ?? `${workdir}/plans`);
   const applying = args.mode !== "plan-only";
@@ -102501,13 +103389,13 @@ async function runTofuDeploy(args, plan, ports) {
       [bin, ...argv] = base.builtin ? [...base.argv, "--adapter", `${t.destination}:${cmdArgs[0] ?? ""}`] : engineAdapterArgv([...base.argv, ...cmdArgs], args.engineRoot);
       out(`[${t.path}] > adapter ${redact2(cmdArgs[0] ?? "")}`);
     }
-    const code = await exec.run(bin, argv, { cwd, env: stepEnv, onLine: say, timeoutMs: args.stepTimeoutMs ?? DEFAULT_STEP_TIMEOUT_MS });
-    if (code !== 0) {
-      const reason = `${kind === "engine" ? `rollout step ${cmdArgs[0]}` : `adapter ${cmdArgs[0]}`} exited ${code}${exitNote(code)}`;
+    const code2 = await exec.run(bin, argv, { cwd, env: stepEnv, onLine: say, timeoutMs: args.stepTimeoutMs ?? DEFAULT_STEP_TIMEOUT_MS });
+    if (code2 !== 0) {
+      const reason = `${kind === "engine" ? `rollout step ${cmdArgs[0]}` : `adapter ${cmdArgs[0]}`} exited ${code2}${exitNote(code2)}`;
       const message3 = tail.length === 0 ? reason : `${reason}; last ${tail.length} lines of its output:
 ${tail.join(`
 `)}`;
-      const secrets = [ports.state.password, ...Object.entries(stepEnv).filter(([key]) => /TOKEN|SECRET|PASSWORD|KEY/i.test(key)).map(([, value]) => value)];
+      const secrets = [ports.state.password, ...Object.entries(stepEnv).filter(([key2]) => /TOKEN|SECRET|PASSWORD|KEY/i.test(key2)).map(([, value]) => value)];
       throw new StepFailed(ports.uploadLog && !full.empty ? `${message3}
 ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
     }
@@ -102515,11 +103403,11 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
   const deletesOf = async (t, planFile, cwd, env) => {
     const resolved = await ports.toolchain.ensure();
     const lines = [];
-    const code = await exec.run(resolved.binary, ["show", "-json", "-no-color", planFile], { cwd, env: { ...resolved.env, ...env }, onLine: (line) => {
+    const code2 = await exec.run(resolved.binary, ["show", "-json", "-no-color", planFile], { cwd, env: { ...resolved.env, ...env }, onLine: (line) => {
       lines.push(line);
     } });
-    if (code !== 0)
-      throw new StepFailed(`rollout step show exited ${code}`);
+    if (code2 !== 0)
+      throw new StepFailed(`rollout step show exited ${code2}`);
     const verdict = forbiddenDeletes(lines.join(`
 `), ports.project.allowDeletes ?? [], ports.project.identity ?? []);
     if (!verdict.ok)
@@ -102539,10 +103427,10 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
       return;
     const resolved = await ports.toolchain.ensure();
     const lines = [];
-    const code = await exec.run(resolved.binary, ["state", "pull"], { cwd: dir, env: { ...resolved.env, ...env }, onLine: (line) => {
+    const code2 = await exec.run(resolved.binary, ["state", "pull"], { cwd: dir, env: { ...resolved.env, ...env }, onLine: (line) => {
       lines.push(line);
     } });
-    if (code !== 0)
+    if (code2 !== 0)
       return;
     for (const address of staleRouteAddresses(imports, lines.join(`
 `))) {
@@ -102556,9 +103444,9 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
       out(`[${t.path}] ${redact2(line)}`);
       lines?.push(line);
     };
-    const code = await exec.run("tar", cmdArgs, { cwd, onLine: say });
-    if (code !== 0)
-      throw new StepFailed(`render archive tar ${cmdArgs[0]} exited ${code}`);
+    const code2 = await exec.run("tar", cmdArgs, { cwd, onLine: say });
+    if (code2 !== 0)
+      throw new StepFailed(`render archive tar ${cmdArgs[0]} exited ${code2}`);
   };
   const packRender = async (t, dir) => {
     const archive = renderArchiveOf(planDir, t.path);
@@ -102619,13 +103507,13 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
           throw new StepFailed(`--force-redeploy ${t.path} was skipped by the approved plan as artifact-identical, so it has no plan file; plan it again with --force-redeploy`);
         }
         if (identicalAtPlan.has(t.path)) {
-          const digest2 = identicalAtPlan.get(t.path);
+          const digest3 = identicalAtPlan.get(t.path);
           settled.add(t.path);
-          out(`[${t.path}] skipped: the approved plan found the artifact identical to what this environment runs${digest2 === undefined ? "" : ` (${digest2})`}`);
-          reports.set(t.path, { target: t.path, status: "skipped", pending: [], warnings: [], ...digest2 === undefined ? {} : { artifactDigest: digest2 } });
+          out(`[${t.path}] skipped: the approved plan found the artifact identical to what this environment runs${digest3 === undefined ? "" : ` (${digest3})`}`);
+          reports.set(t.path, { target: t.path, status: "skipped", pending: [], warnings: [], ...digest3 === undefined ? {} : { artifactDigest: digest3 } });
           if (events) {
             events.start(t.path, "deploy");
-            events.end(t.path, "deploy", { kind: "skipped", message: SKIPPED_ARTIFACT_IDENTICAL, skipReason: "artifact_identical", ...digest2 === undefined ? {} : { artifactDigest: digest2 }, durationMs: ports.clock.now() - began });
+            events.end(t.path, "deploy", { kind: "skipped", message: SKIPPED_ARTIFACT_IDENTICAL, skipReason: "artifact_identical", ...digest3 === undefined ? {} : { artifactDigest: digest3 }, durationMs: ports.clock.now() - began });
           }
           return;
         }
@@ -102648,9 +103536,9 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
       manifests.set(t.path, manifest);
       await fs.write(`${dir}/${BACKEND_FILE}`, `${JSON.stringify(backendDocument(ports.state, t.path), null, 2)}
 `);
-      const digest = await artifactDigestOf(fs, dir);
-      if (digest !== null)
-        digests.set(t.path, digest);
+      const digest2 = await artifactDigestOf(fs, dir);
+      if (digest2 !== null)
+        digests.set(t.path, digest2);
       const recorded = buildInputsOf(await fs.read(`${dir}/inputs.json`), t.path);
       if (recorded !== undefined)
         buildInputs.set(t.path, recorded);
@@ -102955,7 +103843,7 @@ function createToolchain(ports, version = OPENTOFU_VERSION) {
 }
 
 // ../cli/src/devops/pure.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 var PROJECT_ID = /^dvp_[a-z0-9]+$/;
 var POLL_MS = 5000;
 var FAILURE_LIMIT = 20;
@@ -103032,7 +103920,7 @@ function requestIdFor(input) {
     cases: sorted(input.selector.cases ?? [])
   };
   const material = JSON.stringify(["devops-test-run", input.project, input.commit, input.repeat, selector]);
-  return `req_${createHash6("sha256").update(material).digest("hex").slice(0, 32)}`;
+  return `req_${createHash8("sha256").update(material).digest("hex").slice(0, 32)}`;
 }
 var isTerminal = (state) => state === "finished";
 function shortSha(commit) {
@@ -103073,7 +103961,7 @@ function runUrl(env, project, id, viewerUrl) {
 async function projectFile(cwd, ports) {
   let text2;
   try {
-    text2 = await ports.readFile(join8(cwd, "praxis.jsonc"));
+    text2 = await ports.readFile(join10(cwd, "praxis.jsonc"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -103086,7 +103974,7 @@ async function projectFile(cwd, ports) {
   }
 }
 var COUNT_ORDER = ["passed", "failed", "flaky", "skipped", "pending", "other"];
-var countLine = (counts) => COUNT_ORDER.filter((key) => counts?.[key]).map((key) => `${counts[key]} ${key}`).join(", ") || "no counts reported";
+var countLine = (counts) => COUNT_ORDER.filter((key2) => counts?.[key2]).map((key2) => `${counts[key2]} ${key2}`).join(", ") || "no counts reported";
 async function devopsTestRun(args, connect, env, ports) {
   requireRemote(args.remote);
   const project = resolveProject(args.project, await projectFile(ports.cwd, ports));
@@ -103098,9 +103986,9 @@ async function devopsTestRun(args, connect, env, ports) {
     throw new UsageError("git rev-parse HEAD answered no commit", "Run this command inside a git repository.");
   const branch = headBranch(await git2(["rev-parse", "--abbrev-ref", "HEAD"]));
   requirePushed(await git2(["branch", "-r", "--contains", "HEAD"]), commit, branch);
-  const notice = dirtyNotice(await git2(["status", "--porcelain"]), commit);
-  if (notice)
-    ports.emit({ kind: "message", channel: "stderr", text: notice });
+  const notice2 = dirtyNotice(await git2(["status", "--porcelain"]), commit);
+  if (notice2)
+    ports.emit({ kind: "message", channel: "stderr", text: notice2 });
   const client2 = await connect();
   const requestId = requestIdFor({ project, commit, selector, repeat });
   let run3 = await client2.devops.projects.testRuns.create({ path: { project }, body: { ref: { ...branch ? { branch } : {}, commit }, ...selector ? { selector } : {}, repeat, executor: "cloud", requestId } });
@@ -103142,7 +104030,7 @@ async function devopsTestRun(args, connect, env, ports) {
 }
 async function devopsDeployTofu(flags, ports) {
   const args = parseTofuDeployArgs(flags);
-  const praxisFile = await ports.readFile(join8(ports.cwd, "praxis.jsonc"));
+  const praxisFile = await ports.readFile(join10(ports.cwd, "praxis.jsonc"));
   let parsedFile;
   try {
     parsedFile = praxisFile === null ? undefined : parseJsonc(praxisFile);
@@ -103153,7 +104041,7 @@ async function devopsDeployTofu(flags, ports) {
   const environmentId = parseEnvironmentId(flags["environment-id"]);
   const promotion = parsePromotion(flags.promotion);
   const fence = parseFence(flags.fence);
-  const projectYaml = await ports.readFile(join8(ports.cwd, "praxis.yaml"));
+  const projectYaml = await ports.readFile(join10(ports.cwd, "praxis.yaml"));
   let parsedYaml;
   try {
     parsedYaml = projectYaml === null ? undefined : import_yaml9.parse(projectYaml);
@@ -103188,7 +104076,7 @@ async function devopsDeployTofu(flags, ports) {
 }
 
 // ../cli/src/commands/devops-checkpoint.ts
-import { join as join9 } from "node:path";
+import { join as join11 } from "node:path";
 
 // ../../node_modules/jsonc-parser/lib/esm/impl/scanner.js
 var CharacterCodes;
@@ -103426,7 +104314,7 @@ async function workerNameFor(args, env, target, ports) {
     return args.worker.trim();
   let doc;
   try {
-    doc = parseJsonc(await ports.readFile(join9(ports.cwd, target, "wrangler.jsonc")));
+    doc = parseJsonc(await ports.readFile(join11(ports.cwd, target, "wrangler.jsonc")));
   } catch (error) {
     throw new UsageError(`--target ${target} has no wrangler.jsonc to read a Worker name from (${error.message})`, `Pass --worker <name>, or name a target that deploys a Worker.`);
   }
@@ -103454,7 +104342,7 @@ async function devopsCheckpointRegister(args, ports) {
   const reason = required(args.reason, "--reason <incident|migration>");
   if (!REGISTRATION_REASONS.includes(reason))
     throw new UsageError(`--reason ${reason} is not incident or migration`, USAGE);
-  const praxisFile = await ports.readFile(join9(ports.cwd, "praxis.jsonc")).catch((error) => {
+  const praxisFile = await ports.readFile(join11(ports.cwd, "praxis.jsonc")).catch((error) => {
     if (error.code === "ENOENT")
       return null;
     throw error;
@@ -103482,8 +104370,8 @@ async function devopsCheckpointRegister(args, ports) {
 
 // ../cli/src/commands/devops-test.ts
 import { tmpdir as tmpdir2 } from "node:os";
-import { mkdir as mkdir5, readFile as readFile7, readdir as readdir2, stat as stat2, writeFile as writeFile6 } from "node:fs/promises";
-import { dirname as dirname11, join as join12, relative as relative4, resolve as resolve11 } from "node:path";
+import { mkdir as mkdir6, readFile as readFile7, readdir as readdir2, stat as stat2, writeFile as writeFile7 } from "node:fs/promises";
+import { dirname as dirname11, join as join14, relative as relative5, resolve as resolve12 } from "node:path";
 
 // ../cli/src/devops/test.ts
 var TEST_SIZES = ["small", "medium", "large", "all"];
@@ -103507,7 +104395,7 @@ function planTest(flags, paths) {
   if (flags.unit && flags.noUnit)
     throw new UsageError("--unit and --no-unit cannot be used together", "Use --unit to run only the unit lane, or --no-unit to leave it out of a --record-impact run.");
   if (flags.unit) {
-    const named = ["e2e", "affected", "size", "tags", "feature", "case", "retries", "ctrf"].filter((key) => flags[key] !== undefined && flags[key] !== false);
+    const named = ["e2e", "affected", "size", "tags", "feature", "case", "retries", "ctrf"].filter((key2) => flags[key2] !== undefined && flags[key2] !== false);
     if (named.length)
       throw new UsageError(`--unit cannot be combined with --${named[0]}`, "--unit runs only the package's unit tests (`bun test`); drop it to run the features, or run the two commands one after the other.");
   }
@@ -103556,7 +104444,7 @@ function requireSingleCtrfTarget(targets) {
 }
 var RECORD_FAILED_EXIT = 2;
 var FAILURE_LIMIT2 = 20;
-var member3 = (value, key) => typeof value === "object" && value !== null ? value[key] : undefined;
+var member3 = (value, key2) => typeof value === "object" && value !== null ? value[key2] : undefined;
 var text2 = (value) => typeof value === "string" ? value : "";
 function aggregateRuns(runs) {
   const summary = { total: 0, passed: 0, failed: 0, skipped: 0, pending: 0 };
@@ -103564,8 +104452,8 @@ function aggregateRuns(runs) {
   let selected = 0;
   for (const run3 of runs) {
     selected += run3.selected;
-    for (const key of Object.keys(summary))
-      summary[key] += run3.summary?.[key] ?? 0;
+    for (const key2 of Object.keys(summary))
+      summary[key2] += run3.summary?.[key2] ?? 0;
     for (const result of run3.results ?? []) {
       if (member3(result, "status") !== "fail")
         continue;
@@ -103602,7 +104490,7 @@ function decideRecordPurpose(input) {
 init_unit_lane();
 
 // ../cli/src/devops/test-new.ts
-import { basename as basename3 } from "node:path";
+import { basename as basename4 } from "node:path";
 var E2E_SHAPE = "<pkg>/spec/features/<name>";
 var KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var E2E_HINT = `Name a lab as ${E2E_SHAPE}, e.g. praxis devops test new packages/devops/release-core/spec/features/my-lab --e2e.`;
@@ -103634,7 +104522,7 @@ function planNewTest(input) {
     return { kind: "refused", message: `--e2e is off, so the file must end in .test.ts or .feature: ${input.file} is neither`, hint: EXTENSION_HINT };
   if (input.exists)
     return { kind: "refused", message: `${input.file} already exists`, hint: EXISTS_HINT };
-  const name = basename3(input.file);
+  const name = basename4(input.file);
   return input.file.endsWith(".test.ts") ? { kind: "file", path: input.file, content: testTemplate(name.slice(0, -".test.ts".length)) } : { kind: "file", path: input.file, content: featureTemplate(name.slice(0, -".feature".length)) };
 }
 function selectLab(candidates2, query) {
@@ -103691,7 +104579,7 @@ function specifiers(source) {
   }
   return found;
 }
-function resolve9(from, specifier, files) {
+function resolve10(from, specifier, files) {
   if (!specifier.startsWith("./") && !specifier.startsWith("../"))
     return null;
   const base = normalize(`${dirname10(from)}/${specifier}`);
@@ -103706,12 +104594,12 @@ function isBarrel(source) {
   const rest = source.replace(/\bexport\b[^;]*?\bfrom\s*['"][^'"]+['"]/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   return !/\bimport\b/.test(rest) && !/\bexport\s+(?:const|let|var|function|class|type|interface|enum|default)\b/.test(rest);
 }
-function reachable(relative3, imports, barrels, seen = new Set) {
+function reachable(relative4, imports, barrels, seen = new Set) {
   const out = new Set;
-  if (seen.has(relative3))
+  if (seen.has(relative4))
     return out;
-  seen.add(relative3);
-  for (const target of imports.get(relative3) ?? []) {
+  seen.add(relative4);
+  for (const target of imports.get(relative4) ?? []) {
     if (barrels.has(target))
       for (const next of reachable(target, imports, barrels, seen))
         out.add(next);
@@ -103739,11 +104627,11 @@ function resolvePackage(specifier, dependencies) {
   const exact = entry.exports[subpath];
   if (exact !== undefined)
     return at(exact);
-  for (const [key, target] of Object.entries(entry.exports)) {
-    const star = key.indexOf("*");
+  for (const [key2, target] of Object.entries(entry.exports)) {
+    const star = key2.indexOf("*");
     if (star < 0)
       continue;
-    const before = key.slice(0, star), after = key.slice(star + 1);
+    const before = key2.slice(0, star), after = key2.slice(star + 1);
     if (!subpath.startsWith(before) || !subpath.endsWith(after))
       continue;
     const middle = subpath.slice(before.length, subpath.length - after.length);
@@ -103758,12 +104646,12 @@ function selectAffected(input) {
   const spelled = new Map;
   const sources = new Map;
   for (const [path, source] of input.files) {
-    const key = relativeOf(path);
-    if (!key)
+    const key2 = relativeOf(path);
+    if (!key2)
       continue;
-    own.add(key);
-    spelled.set(key, path);
-    sources.set(key, source);
+    own.add(key2);
+    spelled.set(key2, path);
+    sources.set(key2, source);
   }
   const dependencies = input.dependencies ?? {};
   for (const [path, source] of input.dependencyFiles ?? new Map) {
@@ -103777,9 +104665,9 @@ function selectAffected(input) {
   const imports = new Map;
   for (const [path, source] of sources) {
     const edges = specifiers(source).map((specifier) => {
-      const relative3 = resolve9(path, specifier, present);
-      if (relative3 !== null)
-        return relative3;
+      const relative4 = resolve10(path, specifier, present);
+      if (relative4 !== null)
+        return relative4;
       return resolvePackage(specifier, dependencies);
     }).filter((target) => target !== null && present.has(target));
     imports.set(path, [...new Set(edges)]);
@@ -103884,11 +104772,11 @@ function parseBunTestOutput(output) {
     total = passed + failed + skipped;
   return { total, passed, failed, skipped, failures };
 }
-function bunTestRun(packagePath, code, output) {
+function bunTestRun(packagePath, code2, output) {
   const counts = parseBunTestOutput(output);
   const results = counts.failures.map(({ file, scenario }) => ({ status: "fail", feature: file, scenario }));
-  if (code !== 0 && results.length === 0)
-    results.push({ status: "fail", feature: packagePath, scenario: `bun test exited ${code}` });
+  if (code2 !== 0 && results.length === 0)
+    results.push({ status: "fail", feature: packagePath, scenario: `bun test exited ${code2}` });
   const failed = Math.max(counts.failed, results.length);
   return {
     runId: `bun-test:${packagePath}`,
@@ -104109,7 +104997,7 @@ async function changedSelection(since, ports) {
   const selectedRoots = widen !== null ? [...roots].sort((a, b) => a.localeCompare(b, "en")) : [...new Set([...grouped.keys(), ...namedByTable])].sort((a, b) => a.localeCompare(b, "en"));
   const groups = [];
   for (const root of selectedRoots) {
-    const packagePath = join12(ports.checkout.root, root);
+    const packagePath = join14(ports.checkout.root, root);
     groups.push({
       root,
       path: packagePath,
@@ -104303,7 +105191,7 @@ async function devopsTestReport(args, ports, upload) {
 async function projectFile2(cwd, ports) {
   let text3;
   try {
-    text3 = await ports.readFile(join12(cwd, "praxis.jsonc"));
+    text3 = await ports.readFile(join14(cwd, "praxis.jsonc"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -104318,7 +105206,7 @@ async function projectFile2(cwd, ports) {
 async function projectYaml(cwd, ports) {
   let text3;
   try {
-    text3 = await ports.readFile(join12(cwd, "praxis.yaml"));
+    text3 = await ports.readFile(join14(cwd, "praxis.yaml"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -104337,7 +105225,7 @@ async function devopsTestReportUpload(args, ports) {
   if (id === undefined || id === "")
     throw new UsageError("--upload needs --id", "Run `praxis devops test report` first to list this machine's runs, then pass one with --id.");
   const root = await ports.root();
-  const file = join12(root, ".praxis", "ctrf", `${id}.json`);
+  const file = join14(root, ".praxis", "ctrf", `${id}.json`);
   let report;
   try {
     report = await ports.readFile(file);
@@ -104379,8 +105267,8 @@ function localFilePorts(cwd) {
       }
     },
     writeFile: async (path2, content) => {
-      await mkdir5(dirname11(path2), { recursive: true });
-      await writeFile6(path2, content, "utf8");
+      await mkdir6(dirname11(path2), { recursive: true });
+      await writeFile7(path2, content, "utf8");
     }
   };
 }
@@ -104390,7 +105278,7 @@ async function devopsTestNew(args, ports) {
   const port = args.port === undefined ? undefined : Number(args.port);
   if (port !== undefined && (!Number.isSafeInteger(port) || port <= 0))
     throw new UsageError(`--port must be a positive integer: ${args.port}`, "e.g. --port 5173.");
-  const plan = planNewTest({ file: args.file, e2e: args.e2e, exists: args.e2e ? false : await ports.exists(resolve11(ports.cwd, args.file)) });
+  const plan = planNewTest({ file: args.file, e2e: args.e2e, exists: args.e2e ? false : await ports.exists(resolve12(ports.cwd, args.file)) });
   if (plan.kind === "refused")
     throw new UsageError(plan.message, plan.hint);
   if (plan.kind === "e2e") {
@@ -104402,7 +105290,7 @@ async function devopsTestNew(args, ports) {
     ports.emit({ kind: "object", data: { kind: "e2e", pkg: plan.pkg, name: plan.name, next: next2, report } });
     return 0;
   }
-  await ports.writeFile(resolve11(ports.cwd, plan.path), plan.content);
+  await ports.writeFile(resolve12(ports.cwd, plan.path), plan.content);
   const next = `praxis devops test ${plan.path}`;
   ports.human(`Wrote ${plan.path}`);
   ports.human(`Run it: ${next}`);
@@ -104542,7 +105430,7 @@ async function localCheckout(cwd, spawn4) {
         const dependencyRoot = byName.get(name);
         if (dependencyRoot === undefined || dependencyRoot === "")
           continue;
-        const dependencyManifest = await readManifest(join12(root, dependencyRoot));
+        const dependencyManifest = await readManifest(join14(root, dependencyRoot));
         if (dependencyManifest === null)
           continue;
         found[name] = {
@@ -104556,13 +105444,13 @@ async function localCheckout(cwd, spawn4) {
     dependencySources: async (_packagePath, dependencies) => {
       const files = new Map;
       for (const entry of Object.values(dependencies))
-        await walkSources(root, join12(root, entry.root), files);
+        await walkSources(root, join14(root, entry.root), files);
       return files;
     },
     runTests: (packagePath, files) => spawn4("nice", ["-n", "10", "bun", "test", ...files], { cwd: packagePath }),
     read: async (path2) => {
       try {
-        return await readFile7(join12(root, path2), "utf8");
+        return await readFile7(join14(root, path2), "utf8");
       } catch (error) {
         if (error.code === "ENOENT")
           return null;
@@ -104577,19 +105465,19 @@ function localUnitLane(cwd, root, spawn4) {
     for (const entry of await readdir2(dir, { withFileTypes: true })) {
       if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
         continue;
-      if (entry.isDirectory() ? await hasTestFile(join12(dir, entry.name)) : isUnitTestFile(entry.name))
+      if (entry.isDirectory() ? await hasTestFile(join14(dir, entry.name)) : isUnitTestFile(entry.name))
         return true;
     }
     return false;
   };
   return {
     locate: (target) => {
-      const dir = resolve11(cwd, target ?? ".");
-      return { dir, pkg: relative4(root, dir) || "." };
+      const dir = resolve12(cwd, target ?? ".");
+      return { dir, pkg: relative5(root, dir) || "." };
     },
     manifest: async (dir) => {
       try {
-        return await readFile7(join12(dir, "package.json"), "utf8");
+        return await readFile7(join14(dir, "package.json"), "utf8");
       } catch {
         return null;
       }
@@ -104601,7 +105489,7 @@ function localUnitLane(cwd, root, spawn4) {
         return false;
       }
     },
-    outfile: () => join12(tmpdir2(), `praxis-unit-${process.pid}-${Date.now()}-${counter++}.xml`),
+    outfile: () => join14(tmpdir2(), `praxis-unit-${process.pid}-${Date.now()}-${counter++}.xml`),
     run: (dir, args) => spawn4("nice", ["-n", "10", "bun", ...args], { cwd: dir }),
     readJunit: async (path2) => {
       try {
@@ -104615,7 +105503,7 @@ function localUnitLane(cwd, root, spawn4) {
 }
 async function readManifest(dir) {
   try {
-    const parsed = JSON.parse(await readFile7(join12(dir, "package.json"), "utf8"));
+    const parsed = JSON.parse(await readFile7(join14(dir, "package.json"), "utf8"));
     return parsed !== null && typeof parsed === "object" ? parsed : null;
   } catch {
     return null;
@@ -104627,7 +105515,7 @@ async function manifestsOfRoot(root) {
     for (const entry of await readdir2(dir, { withFileTypes: true })) {
       if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
         continue;
-      const full = join12(dir, entry.name);
+      const full = join14(dir, entry.name);
       if (entry.isDirectory()) {
         await walk(full);
         continue;
@@ -104636,7 +105524,7 @@ async function manifestsOfRoot(root) {
         continue;
       const manifest = await readManifest(dir);
       if (manifest?.name)
-        byName.set(relative4(root, full), manifest.name);
+        byName.set(relative5(root, full), manifest.name);
     }
   };
   await walk(root);
@@ -104649,8 +105537,8 @@ function flatExports(exports) {
     if (value === null || typeof value !== "object")
       return null;
     const conditions = value;
-    for (const key of ["bun", "workerd", "import", "types", "default"]) {
-      const found = fileOf(conditions[key]);
+    for (const key2 of ["bun", "workerd", "import", "types", "default"]) {
+      const found = fileOf(conditions[key2]);
       if (found !== null)
         return found;
     }
@@ -104661,7 +105549,7 @@ function flatExports(exports) {
   if (exports === null || typeof exports !== "object")
     return {};
   const map = exports;
-  const subpaths = Object.keys(map).some((key) => key.startsWith(".")) ? map : { ".": map };
+  const subpaths = Object.keys(map).some((key2) => key2.startsWith(".")) ? map : { ".": map };
   const out = {};
   for (const [subpath, value] of Object.entries(subpaths)) {
     const file = fileOf(value);
@@ -104674,17 +105562,17 @@ async function walkSources(repositoryRoot, dir, files) {
   for (const entry of await readdir2(dir, { withFileTypes: true })) {
     if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
       continue;
-    const full = join12(dir, entry.name);
+    const full = join14(dir, entry.name);
     if (entry.isDirectory()) {
       await walkSources(repositoryRoot, full, files);
       continue;
     }
     if (/\.(ts|tsx|feature)$/.test(entry.name)) {
-      files.set(relative4(repositoryRoot, full), await readFile7(full, "utf8"));
+      files.set(relative5(repositoryRoot, full), await readFile7(full, "utf8"));
       continue;
     }
     if (entry.name.endsWith(".json"))
-      files.set(relative4(repositoryRoot, full), "");
+      files.set(relative5(repositoryRoot, full), "");
   }
 }
 async function withEngineStdoutOnStderr(body) {
@@ -104774,12 +105662,12 @@ function planContextCommand(command, flags, paths) {
 }
 
 // ../cli/src/commands/devops-flag.ts
-import { join as join13, resolve as resolve12 } from "node:path";
+import { join as join15, resolve as resolve13 } from "node:path";
 
 // ../cli/src/devops/flag.ts
 var DEFAULT_REGISTRY = "packages/praxis/flags-client/src/flag-registry.generated.ts";
 function registryFromProject(value) {
-  const section = (member4, key) => member4 !== null && typeof member4 === "object" && !Array.isArray(member4) ? member4[key] : undefined;
+  const section = (member4, key2) => member4 !== null && typeof member4 === "object" && !Array.isArray(member4) ? member4[key2] : undefined;
   const registry = section(section(section(value, "devops"), "flags"), "registry");
   if (registry === undefined)
     return;
@@ -104796,57 +105684,57 @@ function missingCheckout(command) {
 function missingRegistry(path2) {
   return new UsageError(`the flag registry ${path2} is not in this checkout`, "Generate it in the checkout: `praxis devops flag sync`.");
 }
-function unknownFlag(key) {
-  return new UsageError(`the platform has no flag with the key ${key}`, `Create it on the platform first: \`praxis api devops project flag create --project <dvp_…> --key ${key}\` (or the Console). A key is created there, never here.`);
+function unknownFlag(key2) {
+  return new UsageError(`the platform has no flag with the key ${key2}`, `Create it on the platform first: \`praxis api devops project flag create --project <dvp_…> --key ${key2}\` (or the Console). A key is created there, never here.`);
 }
-function scaffoldCall(key) {
+function scaffoldCall(key2) {
   return [
     `// Read once at the entry point, pass the boolean into pure code (skill feature-flag, 后端).`,
     `import { flagsFor, type FlagKey } from '@deepractice-ai/flags-client';`,
     ``,
-    `const ${constantName(key)}: FlagKey = ${JSON.stringify(key)};`,
+    `const ${constantName(key2)}: FlagKey = ${JSON.stringify(key2)};`,
     `// Every key is answered by the DevOps ruleset read through the config binding; without it the code default stands.`,
     `const flags = flagsFor(env.PRAXIS_CONFIG, { tenantId, userId });`,
-    `const on = await ${call("flags.bool", constantName(key))};`
+    `const on = await ${call("flags.bool", constantName(key2))};`
   ].join(`
 `);
 }
 var call = (fn, arg) => `${fn}(${arg})`;
-function constantName(key) {
-  return `${key.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "")}_FLAG`;
+function constantName(key2) {
+  return `${key2.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "")}_FLAG`;
 }
-function scaffoldFeature(key) {
+function scaffoldFeature(key2) {
   return [
-    `# Written by \`praxis devops flag scaffold ${key}\` (ADR-050 §6, ADR-125 §4).`,
+    `# Written by \`praxis devops flag scaffold ${key2}\` (ADR-050 §6, ADR-125 §4).`,
     `# Fill in the steps and delete this header. Test the pair, not the combinations.`,
-    `Feature: ${key}`,
+    `Feature: ${key2}`,
     ``,
     `  @flag @control`,
-    `  Scenario: ${key} off — the old behaviour is unchanged`,
-    `    Given the ${key} flag is off`,
+    `  Scenario: ${key2} off — the old behaviour is unchanged`,
+    `    Given the ${key2} flag is off`,
     `    When <the flow that reads it>`,
     `    Then <what the code did before the flag>`,
     ``,
     `  @flag`,
-    `  Scenario: ${key} on — the new behaviour`,
-    `    Given the ${key} flag is on`,
+    `  Scenario: ${key2} on — the new behaviour`,
+    `    Given the ${key2} flag is on`,
     `    When <the flow that reads it>`,
     `    Then <what the flag turns on>`,
     ``
   ].join(`
 `);
 }
-function scaffoldFileName(key) {
-  return `${key}.feature`;
+function scaffoldFileName(key2) {
+  return `${key2}.feature`;
 }
-var literalOf = (key) => new RegExp(`(?:"|')${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:"|')`);
+var literalOf = (key2) => new RegExp(`(?:"|')${key2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:"|')`);
 function flagReferences(files, keys) {
   const refs = [];
-  for (const key of keys) {
-    const literal = literalOf(key);
+  for (const key2 of keys) {
+    const literal = literalOf(key2);
     for (const file of files) {
       for (const match of file.text.matchAll(new RegExp(literal.source, "g"))) {
-        refs.push({ key, file: file.path, line: file.text.slice(0, match.index).split(`
+        refs.push({ key: key2, file: file.path, line: file.text.slice(0, match.index).split(`
 `).length });
       }
     }
@@ -104856,9 +105744,9 @@ function flagReferences(files, keys) {
 function checkSummary(issueCount, registered) {
   return issueCount ? `${issueCount} problem(s) found.` : `Feature flag registry check passed (${registered} registered flags).`;
 }
-function removalSteps(key) {
+function removalSteps(key2) {
   return [
-    `No code references ${key}. The rest is not this command's to do:`,
+    `No code references ${key2}. The rest is not this command's to do:`,
     `  1. Deploy the code that removed the references (deploy never writes the trunk).`,
     `  2. Retire the flag on the platform: praxis api devops flag archive <flg_…> — the terminal state.`,
     `     Archiving keeps the key reserved, and is refused while reported references remain or an environment still has it on; there is no separate delete call (ADR-125 §4).`,
@@ -104875,17 +105763,17 @@ function registryCheckLine(registry, result) {
 }
 
 // ../cli/src/commands/devops-flag.ts
-async function repositoryRoot(cwd, read) {
-  let dir = resolve12(cwd);
+async function repositoryRoot(cwd, read2) {
+  let dir = resolve13(cwd);
   for (;; ) {
     try {
-      await read(join13(dir, "praxis.yaml"));
+      await read2(join15(dir, "praxis.yaml"));
       return dir;
     } catch (error) {
       if (error?.code !== "ENOENT")
         throw error;
     }
-    const parent = resolve12(dir, "..");
+    const parent = resolve13(dir, "..");
     if (parent === dir)
       return;
     dir = parent;
@@ -104927,7 +105815,7 @@ async function registryOf(ports) {
     throw missingCheckout("devops flag");
   let declared;
   try {
-    declared = registryFromProject((await Promise.resolve().then(() => __toESM(require_dist(), 1))).parse(await ports.readFile(join13(root, "praxis.yaml"))));
+    declared = registryFromProject((await Promise.resolve().then(() => __toESM(require_dist(), 1))).parse(await ports.readFile(join15(root, "praxis.yaml"))));
   } catch (error) {
     if (error.code !== "ENOENT")
       throw error;
@@ -104941,8 +105829,8 @@ async function devopsFlagSync(args, ports) {
     registry,
     ...args.allowSkip === true ? { allowSkip: true } : {},
     git: async (argv) => {
-      const { code, output } = await runGit(ports, argv);
-      return { code, output };
+      const { code: code2, output } = await runGit(ports, argv);
+      return { code: code2, output };
     }
   });
   for (const line of outcome.lines)
@@ -104961,49 +105849,49 @@ async function devopsFlagCheck(ports) {
     check: true,
     registry,
     git: async (argv) => {
-      const { code, output } = await runGit(ports, argv);
-      return { code, output };
+      const { code: code2, output } = await runGit(ports, argv);
+      return { code: code2, output };
     }
   });
   ports.human(registryCheckLine(registry, compared.result));
   ports.emit({ kind: "object", data: { registry, issues, registered: Object.keys(flags).length, platform: compared.result } });
   return issues.length ? 1 : 0;
 }
-async function devopsFlagScaffold(key, args, ports) {
+async function devopsFlagScaffold(key2, args, ports) {
   const registry = await registryOf(ports);
   let flags = await ports.loadRegistry(registry);
-  if (!(key in flags)) {
+  if (!(key2 in flags)) {
     for (const line of (await ports.runSync({
       check: false,
       registry,
       git: async (argv) => {
-        const { code, output } = await runGit(ports, argv);
-        return { code, output };
+        const { code: code2, output } = await runGit(ports, argv);
+        return { code: code2, output };
       }
     })).lines)
       ports.human(line);
     flags = await ports.loadRegistry(registry);
-    if (!(key in flags))
-      throw unknownFlag(key);
+    if (!(key2 in flags))
+      throw unknownFlag(key2);
   }
-  const dir = resolve12(ports.cwd, args.out ?? ".");
-  const file = join13(dir, scaffoldFileName(key));
+  const dir = resolve13(ports.cwd, args.out ?? ".");
+  const file = join15(dir, scaffoldFileName(key2));
   await ports.mkdir(dir);
-  await ports.writeFile(file, scaffoldFeature(key));
-  ports.human(scaffoldCall(key));
+  await ports.writeFile(file, scaffoldFeature(key2));
+  ports.human(scaffoldCall(key2));
   ports.human(`Wrote ${file}`);
-  ports.emit({ kind: "object", data: { key, registry, file, call: scaffoldCall(key) } });
+  ports.emit({ kind: "object", data: { key: key2, registry, file, call: scaffoldCall(key2) } });
   return 0;
 }
-async function devopsFlagRefs(key, args, ports) {
+async function devopsFlagRefs(key2, args, ports) {
   const registry = await registryOf(ports);
   const flags = await ports.loadRegistry(registry);
-  const keys = key !== undefined ? [key] : Object.keys(flags).sort();
+  const keys = key2 !== undefined ? [key2] : Object.keys(flags).sort();
   const sources = await codeSources(ports, registry);
   const refs = flagReferences(sources, keys);
   for (const ref of refs)
     ports.human(`${ref.file}:${ref.line}: ${ref.key}`);
-  ports.human(refs.length ? `${refs.length} reference(s) in ${new Set(refs.map((r) => r.file)).size} file(s).` : `No references to ${key ?? "any registered flag"} in this checkout.`);
+  ports.human(refs.length ? `${refs.length} reference(s) in ${new Set(refs.map((r) => r.file)).size} file(s).` : `No references to ${key2 ?? "any registered flag"} in this checkout.`);
   if (!args.report) {
     ports.emit({ kind: "object", data: { refs, reported: false } });
     return 0;
@@ -105024,14 +105912,14 @@ async function devopsFlagRefs(key, args, ports) {
   ports.emit({ kind: "object", data: { refs, reported: true, project, scannedCommit, updated: answer.updated, unknownKeys: answer.unknownKeys } });
   return 0;
 }
-async function devopsFlagRemove(key, ports) {
+async function devopsFlagRemove(key2, ports) {
   const registry = await registryOf(ports);
   await ports.loadRegistry(registry);
-  const refs = flagReferences(await codeSources(ports, registry), [key]);
+  const refs = flagReferences(await codeSources(ports, registry), [key2]);
   for (const ref of refs)
     ports.human(`${ref.file}:${ref.line}: ${ref.key}`);
-  ports.human(refs.length ? `${refs.length} reference(s) to ${key} remain; remove them first — the code default is off, so deleting the flag first turns the feature off.` : removalSteps(key));
-  ports.emit({ kind: "object", data: { key, refs, removed: false, next: refs.length ? "remove the references" : "deploy" } });
+  ports.human(refs.length ? `${refs.length} reference(s) to ${key2} remain; remove them first — the code default is off, so deleting the flag first turns the feature off.` : removalSteps(key2));
+  ports.emit({ kind: "object", data: { key: key2, refs, removed: false, next: refs.length ? "remove the references" : "deploy" } });
   return 0;
 }
 
@@ -105042,8 +105930,8 @@ function unknownChange(id) {
 }
 function isMissingChange(error) {
   const status = error?.status;
-  const code = error?.code;
-  return status === 404 || code === "CHANGE_NOT_FOUND" || error instanceof PraxisError && error.status === 404;
+  const code2 = error?.code;
+  return status === 404 || code2 === "CHANGE_NOT_FOUND" || error instanceof PraxisError && error.status === 404;
 }
 function changeBranch(change) {
   if (typeof change.branch !== "string" || !change.branch.trim())
@@ -105223,10 +106111,10 @@ function parseCredentialRequest(input) {
     const at2 = line.indexOf("=");
     if (at2 <= 0)
       continue;
-    const key = line.slice(0, at2), value = line.slice(at2 + 1).trim();
-    if (key === "protocol")
+    const key2 = line.slice(0, at2), value = line.slice(at2 + 1).trim();
+    if (key2 === "protocol")
       out.protocol = value;
-    if (key === "host")
+    if (key2 === "host")
       out.host = value;
   }
   return out;
@@ -105309,9 +106197,9 @@ function planRecordImpactLaunch(input) {
   if (script === undefined || !/\.[cm]?tsx?$/.test(script))
     throw new UsageError("--record-impact needs the CLI to run from a repository checkout", "Run it as `bun apps/cli/src/main.ts devops test … --record-impact` from the Praxis checkout.");
   const env = {};
-  for (const [key, value] of Object.entries(input.env))
+  for (const [key2, value] of Object.entries(input.env))
     if (value !== undefined)
-      env[key] = value;
+      env[key2] = value;
   env[RECORD_IMPACT_ENV] = "1";
   return {
     cmd: input.execPath,
@@ -105321,22 +106209,22 @@ function planRecordImpactLaunch(input) {
 }
 
 // ../cli/src/commands/devops-tools.ts
-import { isAbsolute as isAbsolute5, join as join14, resolve as resolve13, sep } from "node:path";
+import { isAbsolute as isAbsolute7, join as join16, resolve as resolve14, sep } from "node:path";
 var MARKERS = ["biome.json", "biome.jsonc", "bun.lock", "bun.lockb", "pnpm-lock.yaml", "package-lock.json", "uv.lock", "package.json", "pyproject.toml"];
 var isMissing = (error) => error?.code === "ENOENT";
-async function checkoutRoot(cwd, read) {
-  let dir = resolve13(cwd);
+async function checkoutRoot(cwd, read2) {
+  let dir = resolve14(cwd);
   for (;; ) {
     try {
-      await read(join14(dir, "praxis.yaml"));
+      await read2(join16(dir, "praxis.yaml"));
       return dir;
     } catch (error) {
       if (!isMissing(error))
         throw error;
     }
-    const parent = resolve13(dir, "..");
+    const parent = resolve14(dir, "..");
     if (parent === dir)
-      return resolve13(cwd);
+      return resolve14(cwd);
     dir = parent;
   }
 }
@@ -105350,7 +106238,7 @@ async function readIfPresent(ports, path2) {
   }
 }
 async function declaredTools(ports, root) {
-  const text3 = await readIfPresent(ports, join14(root, "praxis.yaml"));
+  const text3 = await readIfPresent(ports, join16(root, "praxis.yaml"));
   if (text3 === undefined)
     return {};
   let project;
@@ -105364,19 +106252,19 @@ async function declaredTools(ports, root) {
 async function projectFacts(ports, dir) {
   const present = new Set;
   for (const name of MARKERS)
-    if (await readIfPresent(ports, join14(dir, name)) !== undefined)
+    if (await readIfPresent(ports, join16(dir, name)) !== undefined)
       present.add(name);
-  const pyproject = await readIfPresent(ports, join14(dir, "pyproject.toml"));
+  const pyproject = await readIfPresent(ports, join16(dir, "pyproject.toml"));
   if (pyproject !== undefined && /\[tool\.ruff[.\]]/.test(pyproject))
     present.add("ruff");
-  const manifest = await readIfPresent(ports, join14(dir, "package.json"));
+  const manifest = await readIfPresent(ports, join16(dir, "package.json"));
   if (manifest === undefined)
     return { present };
   let packageJson;
   try {
     packageJson = JSON.parse(manifest);
   } catch (error) {
-    throw new UsageError(`${join14(dir, "package.json")} is not valid JSON: ${error.message}`, "Fix the file, or declare the command in praxis.yaml devops.tools.");
+    throw new UsageError(`${join16(dir, "package.json")} is not valid JSON: ${error.message}`, "Fix the file, or declare the command in praxis.yaml devops.tools.");
   }
   return { present, packageJson };
 }
@@ -105437,7 +106325,7 @@ async function fmt(args, declared, ports, root) {
   return await execute("fmt", decision, files, root, ports);
 }
 async function build(args, declared, ports, root) {
-  const dir = args.path === undefined ? ports.cwd : resolve13(ports.cwd, args.path);
+  const dir = args.path === undefined ? ports.cwd : resolve14(ports.cwd, args.path);
   const facts = await projectFacts(ports, dir);
   const projectFactsAtRoot = dir === root ? facts : await projectFacts(ports, root);
   const present = new Set([...projectFactsAtRoot.present, ...facts.present]);
@@ -105447,8 +106335,8 @@ async function build(args, declared, ports, root) {
 }
 var NO_MARKERS = new Set;
 function scaffoldTarget(root, path2) {
-  const target = resolve13(root, path2);
-  if (isAbsolute5(path2) || target === root || !target.startsWith(`${root}${sep}`))
+  const target = resolve14(root, path2);
+  if (isAbsolute7(path2) || target === root || !target.startsWith(`${root}${sep}`))
     throw new UsageError(`devops scaffold refuses ${path2}: the package path must be a directory inside this checkout`, "Pass a repository-relative path that stays inside it, e.g. `praxis devops scaffold packages/praxis/my-thing`.");
   return target;
 }
@@ -105483,7 +106371,7 @@ async function devopsTool(args, ports) {
 }
 
 // ../cli/src/commands/devops-refactor.ts
-import { dirname as dirname12, join as join15, relative as relative5, resolve as resolve14, sep as sep2 } from "node:path";
+import { dirname as dirname12, join as join17, relative as relative6, resolve as resolve15, sep as sep2 } from "node:path";
 
 // ../cli/src/devops/refactor.ts
 function refactorDirs(fileRelToCheckout) {
@@ -105515,8 +106403,8 @@ var isMissing2 = (error) => error?.code === "ENOENT";
 function refusal(error) {
   if (!(error instanceof Error))
     return String(error);
-  const code = error.code;
-  return typeof code === "string" && code ? `${code}: ${error.message}` : error.message;
+  const code2 = error.code;
+  return typeof code2 === "string" && code2 ? `${code2}: ${error.message}` : error.message;
 }
 async function call2(use, hint3) {
   try {
@@ -105534,28 +106422,28 @@ function locate(cwd, root, at2) {
   const match = at2.match(/^(.+):(\d+):(\d+)$/);
   if (!match)
     throw new UsageError(`--at must be <file>:<line>:<column>, got ${at2}`, `Pass a location inside the symbol, e.g. ${RENAME_EXAMPLE}.`);
-  const file = resolve14(cwd, match[1]);
+  const file = resolve15(cwd, match[1]);
   if (!file.startsWith(`${root}${sep2}`))
     throw new UsageError(`--at ${match[1]} is outside this checkout (${root})`, "Pass a path that stays inside the checkout, relative to the working directory or absolute.");
-  return { file: relative5(root, file).split(sep2).join("/"), line: match[2], column: match[3] };
+  return { file: relative6(root, file).split(sep2).join("/"), line: match[2], column: match[3] };
 }
 var inside2 = (dir, file) => dir === "." ? file : file.slice(dir.length + 1);
-async function sidecarPath(ports, root, digest) {
-  const answer = await ports.git(["rev-parse", "--git-path", `praxis/refactor/${digest}.json`], root);
+async function sidecarPath(ports, root, digest2) {
+  const answer = await ports.git(["rev-parse", "--git-path", `praxis/refactor/${digest2}.json`], root);
   const path2 = answer.output.trim();
   if (answer.code !== 0 || !path2)
     throw new UsageError(`git rev-parse --git-path failed: ${path2 || `exit ${answer.code}`}`, "Run this inside a git worktree: a rename plan and its sidecar live in the git directory.");
-  return resolve14(root, path2);
+  return resolve15(root, path2);
 }
-async function rename5(args, ports) {
+async function rename6(args, ports) {
   const at2 = required2(args.at, "--at", RENAME_EXAMPLE);
   const to = required2(args.to, "--to", RENAME_EXAMPLE);
   const source = locate(args.cwd, args.root, at2);
-  const packageRoot = refactorRoot(source.file, (dir) => ports.hasFile(join15(args.root, dir, "tsconfig.json")));
+  const packageRoot = refactorRoot(source.file, (dir) => ports.hasFile(join17(args.root, dir, "tsconfig.json")));
   if (packageRoot === undefined)
     throw new UsageError(`${source.file} is in no package: no tsconfig.json was found between its directory and ${args.root}`, "The rename engine reads one tsconfig.json; name a file of a package that has one.");
   const plan = await call2(() => ports.engine.rename({
-    root: resolve14(args.root, packageRoot),
+    root: resolve15(args.root, packageRoot),
     at: `${inside2(packageRoot, source.file)}:${source.line}:${source.column}`,
     to
   }), RENAME_HINT);
@@ -105572,15 +106460,15 @@ async function rename5(args, ports) {
     ports.emit({ kind: "object", data: { refactor: "rename", digest: plan.digest, root: packageRoot, files: plan.files.length, edits: plan.files.reduce((count3, file) => count3 + file.edits.length, 0), next } });
   return 0;
 }
-async function planRoot(args, ports, digest) {
-  const sidecar = await sidecarPath(ports, args.root, digest);
+async function planRoot(args, ports, digest2) {
+  const sidecar = await sidecarPath(ports, args.root, digest2);
   let text3;
   try {
     text3 = await ports.readFile(sidecar);
   } catch (error) {
     if (!isMissing2(error))
       throw error;
-    throw new UsageError(`plan-not-found: ${digest} has no plan in this checkout`, `Run \`praxis devops refactor rename --at <file:line:column> --to <identifier>\` first: the plan's sidecar records the package it belongs to.`);
+    throw new UsageError(`plan-not-found: ${digest2} has no plan in this checkout`, `Run \`praxis devops refactor rename --at <file:line:column> --to <identifier>\` first: the plan's sidecar records the package it belongs to.`);
   }
   let parsed;
   try {
@@ -105591,15 +106479,15 @@ async function planRoot(args, ports, digest) {
   const root = parsed !== null && typeof parsed === "object" ? parsed.root : undefined;
   if (typeof root !== "string" || !root.trim())
     throw new UsageError(`the plan sidecar ${sidecar} does not name the package the plan belongs to`, PLAN_HINT);
-  const packageRoot = resolve14(args.root, root.trim());
+  const packageRoot = resolve15(args.root, root.trim());
   if (packageRoot !== args.root && !packageRoot.startsWith(`${args.root}${sep2}`))
     throw new UsageError(`the plan sidecar ${sidecar} names a package outside this checkout: ${root}`, PLAN_HINT);
   return root.trim();
 }
 async function check(args, ports) {
-  const digest = required2(args.digest, "a plan digest", "`praxis devops refactor check <digest>`");
-  const root = await planRoot(args, ports, digest);
-  const inspection = await call2(() => ports.engine.check({ root: resolve14(args.root, root), digest }), PLAN_HINT);
+  const digest2 = required2(args.digest, "a plan digest", "`praxis devops refactor check <digest>`");
+  const root = await planRoot(args, ports, digest2);
+  const inspection = await call2(() => ports.engine.check({ root: resolve15(args.root, root), digest: digest2 }), PLAN_HINT);
   const next = `praxis devops refactor apply ${inspection.plan.digest}`;
   if (ports.mode === "human") {
     ports.human(`Rename plan ${inspection.plan.digest}: ${inspection.status}`);
@@ -105609,9 +106497,9 @@ async function check(args, ports) {
   return 0;
 }
 async function apply(args, ports) {
-  const digest = required2(args.digest, "a plan digest", "`praxis devops refactor apply <digest>`");
-  const root = await planRoot(args, ports, digest);
-  const result = await call2(() => ports.engine.apply({ root: resolve14(args.root, root), digest }), PLAN_HINT);
+  const digest2 = required2(args.digest, "a plan digest", "`praxis devops refactor apply <digest>`");
+  const root = await planRoot(args, ports, digest2);
+  const result = await call2(() => ports.engine.apply({ root: resolve15(args.root, root), digest: digest2 }), PLAN_HINT);
   if (ports.mode === "human")
     ports.human(`Rename plan ${result.digest}: ${result.status} (${result.files.length} file(s))`);
   else
@@ -105620,14 +106508,14 @@ async function apply(args, ports) {
 }
 async function devopsRefactor(args, ports) {
   if (args.subcommand === "rename")
-    return await rename5(args, ports);
+    return await rename6(args, ports);
   if (args.subcommand === "check")
     return await check(args, ports);
   return await apply(args, ports);
 }
 
 // ../cli/src/commands/canvas-import.ts
-import { basename as basename4, dirname as dirname13, join as join16, resolve as resolve15 } from "node:path";
+import { basename as basename5, dirname as dirname13, join as join18, resolve as resolve16 } from "node:path";
 
 // ../../packages/canvas/document/src/types.ts
 class OpRejectedError extends Error {
@@ -105651,8 +106539,8 @@ function ownIconProps(node2) {
 function migrateLegacyIconProps(node2) {
   const out = ownIconProps(node2);
   if (node2.descendants && typeof node2.descendants === "object" && !Array.isArray(node2.descendants))
-    out.descendants = Object.fromEntries(Object.entries(node2.descendants).map(([key, value]) => [
-      key,
+    out.descendants = Object.fromEntries(Object.entries(node2.descendants).map(([key2, value]) => [
+      key2,
       value && typeof value === "object" && !Array.isArray(value) ? migrateLegacyIconProps(value) : value
     ]));
   if (Array.isArray(node2.children))
@@ -105674,8 +106562,8 @@ function migrateLegacyProps(node2) {
   if (Array.isArray(node2.children))
     out.children = node2.children.map((child) => migrateLegacyProps(child));
   if (node2.descendants && typeof node2.descendants === "object" && !Array.isArray(node2.descendants))
-    out.descendants = Object.fromEntries(Object.entries(node2.descendants).map(([key, value]) => [
-      key,
+    out.descendants = Object.fromEntries(Object.entries(node2.descendants).map(([key2, value]) => [
+      key2,
       value && typeof value === "object" && !Array.isArray(value) ? migrateLegacyProps(value) : value
     ]));
   return out;
@@ -105813,12 +106701,12 @@ function flatten(nodes, parent, top, rev, out = []) {
   return out;
 }
 function subtree(store, id, depth = Infinity, withOrd = false) {
-  const row = store.get(id);
-  if (!row)
+  const row3 = store.get(id);
+  if (!row3)
     throw new Error(`node ${id} not found`);
-  const node2 = migrateLegacyIconProps(row.props);
+  const node2 = migrateLegacyIconProps(row3.props);
   if (withOrd)
-    node2.__ord = row.ord;
+    node2.__ord = row3.ord;
   const kids = store.children(id);
   if (kids.length) {
     if (depth <= 0)
@@ -105842,27 +106730,27 @@ function applyOp(store, op, rev) {
       return [rows2[0].top];
     }
     case "update": {
-      const row = store.get(op.id);
-      const props = { ...row.props };
+      const row3 = store.get(op.id);
+      const props = { ...row3.props };
       for (const [k, v] of Object.entries(op.patch)) {
         if (v === undefined || v === null)
           delete props[k];
         else
           props[k] = v;
       }
-      store.put({ ...row, props, rev });
-      return [row.top];
+      store.put({ ...row3, props, rev });
+      return [row3.top];
     }
     case "delete": {
-      const row = store.get(op.id);
+      const row3 = store.get(op.id);
       removeSubtree(store, op.id);
-      return [row.top];
+      return [row3.top];
     }
     case "move": {
-      const row = store.get(op.id);
-      const oldTop = row.top;
+      const row3 = store.get(op.id);
+      const oldTop = row3.top;
       const newTop = op.parent === null ? op.id : store.get(op.parent).top;
-      store.put({ ...row, parent: op.parent, ord: op.ord, top: newTop, rev });
+      store.put({ ...row3, parent: op.parent, ord: op.ord, top: newTop, rev });
       if (newTop !== oldTop)
         retop(store, op.id, newTop, rev);
       return oldTop === newTop ? [newTop] : [oldTop, newTop];
@@ -105886,8 +106774,8 @@ function removeSubtree(store, id) {
 }
 function retop(store, id, top, rev) {
   for (const c of store.children(id)) {
-    const row = store.get(c);
-    store.put({ ...row, top, rev });
+    const row3 = store.get(c);
+    store.put({ ...row3, top, rev });
     retop(store, c, top, rev);
   }
 }
@@ -106324,11 +107212,11 @@ function unknownProperties(node2, type) {
   if (type === "ref")
     return [];
   const allowed = Object.hasOwn(KNOWN_PROPS, type) ? KNOWN_PROPS[type] : keys("");
-  return Object.keys(node2).filter((key) => !key.startsWith("__") && !allowed.has(key));
+  return Object.keys(node2).filter((key2) => !key2.startsWith("__") && !allowed.has(key2));
 }
 function iconNameOf(node2) {
-  for (const key of ["icon", "iconName"]) {
-    const value = node2[key];
+  for (const key2 of ["icon", "iconName"]) {
+    const value = node2[key2];
     if (typeof value === "string" && value.trim() !== "")
       return value;
   }
@@ -106387,7 +107275,7 @@ function pathLineBounds(geometry) {
     }
     if (command === null)
       return null;
-    const relative6 = command === command.toLowerCase();
+    const relative7 = command === command.toLowerCase();
     const upper = command.toUpperCase();
     if (upper === "H" || upper === "V") {
       const value = tokens[i];
@@ -106395,9 +107283,9 @@ function pathLineBounds(geometry) {
         return null;
       i++;
       if (upper === "H")
-        x = relative6 ? x + value : value;
+        x = relative7 ? x + value : value;
       else
-        y = relative6 ? y + value : value;
+        y = relative7 ? y + value : value;
       add(x, y);
       continue;
     }
@@ -106405,8 +107293,8 @@ function pathLineBounds(geometry) {
     if (typeof nx !== "number" || typeof ny !== "number")
       return null;
     i += 2;
-    x = relative6 ? x + nx : nx;
-    y = relative6 ? y + ny : ny;
+    x = relative7 ? x + nx : nx;
+    y = relative7 ? y + ny : ny;
     if (upper === "M") {
       startX = x;
       startY = y;
@@ -106537,10 +107425,10 @@ function planKit(existing, kit) {
 function existingKitNodesIn(store, kitName) {
   const out = [];
   const walk = (id) => {
-    const row = store.get(id);
-    if (!row)
+    const row3 = store.get(id);
+    if (!row3)
       return;
-    const stamp = kitStampOf(row.props);
+    const stamp = kitStampOf(row3.props);
     if (stamp && (kitName === undefined || stamp.name === kitName))
       out.push({ key: stamp.key, version: stamp.version, id });
     for (const child of store.children(id))
@@ -106624,9 +107512,9 @@ function optionKeys(value, allowed, name) {
     return {};
   if (typeof value !== "object" || Array.isArray(value))
     return invalid(name, "expected an options object");
-  for (const key of Object.keys(value))
-    if (!allowed.includes(key))
-      return invalid(key, `${name} does not take ${key}`);
+  for (const key2 of Object.keys(value))
+    if (!allowed.includes(key2))
+      return invalid(key2, `${name} does not take ${key2}`);
   return value;
 }
 function requiredString(value, property) {
@@ -106728,8 +107616,8 @@ function planTable(options, ctx) {
       children: [cellRow("HeaderRow", columns.map((c, i) => headerCell(c.title, widths[i], c.align)))]
     }
   ];
-  rows2.forEach((row, i) => {
-    const record = row && typeof row === "object" && !Array.isArray(row) ? row : {};
+  rows2.forEach((row3, i) => {
+    const record = row3 && typeof row3 === "object" && !Array.isArray(row3) ? row3 : {};
     children.push({
       type: "frame",
       name: "Row",
@@ -106952,11 +107840,11 @@ function pickOption(value, allowed, property, fallback) {
     return value;
   return invalid2(property, `expected one of ${allowed.join(", ")}`);
 }
-function numberOption(value, property, fallback, positive = false) {
+function numberOption(value, property, fallback, positive2 = false) {
   if (value === undefined || value === null)
     return fallback;
-  if (typeof value !== "number" || !Number.isFinite(value) || positive && value <= 0)
-    return invalid2(property, positive ? "expected a positive number" : "expected a number");
+  if (typeof value !== "number" || !Number.isFinite(value) || positive2 && value <= 0)
+    return invalid2(property, positive2 ? "expected a positive number" : "expected a number");
   return value;
 }
 function optionKeys2(value, allowed, name) {
@@ -106964,9 +107852,9 @@ function optionKeys2(value, allowed, name) {
     return {};
   if (typeof value !== "object" || Array.isArray(value))
     return invalid2(name, "expected an options object");
-  for (const key of Object.keys(value))
-    if (!allowed.has(key))
-      return invalid2(key, `${name} does not take ${key}`);
+  for (const key2 of Object.keys(value))
+    if (!allowed.has(key2))
+      return invalid2(key2, `${name} does not take ${key2}`);
   return value;
 }
 function dashOption(value) {
@@ -106982,8 +107870,8 @@ var VECTORIZE_KEYS = new Set(["mode", "maxColors", "allowComplex"]);
 var KIT_FRAME_GAP = 24;
 var KIT_FRAME_PADDING = 24;
 var ID_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-function undeclared(node2, key) {
-  return node2[key] === undefined || node2[key] === null;
+function undeclared(node2, key2) {
+  return node2[key2] === undefined || node2[key2] === null;
 }
 var TEXT_DEFAULT_KEYS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "fill"];
 var TEXT_DEFAULTS_BYTES = 4 * 1024;
@@ -107042,16 +107930,16 @@ class ExecuteApi {
     const raw = value;
     if (raw === null || typeof raw !== "object" || Array.isArray(raw))
       throw new OpRejectedError({ code: "INVALID_VALUE", property: "SetDefaults", reason: "expected { text: { … } } or { text: null }" });
-    for (const key of Object.keys(raw))
-      if (key !== "text")
-        throw new OpRejectedError({ code: "INVALID_VALUE", property: key, reason: "SetDefaults only accepts text" });
+    for (const key2 of Object.keys(raw))
+      if (key2 !== "text")
+        throw new OpRejectedError({ code: "INVALID_VALUE", property: key2, reason: "SetDefaults only accepts text" });
     const text3 = raw.text;
     if (text3 !== null && text3 !== undefined) {
       if (typeof text3 !== "object" || Array.isArray(text3))
         throw new OpRejectedError({ code: "INVALID_VALUE", property: "text", reason: "expected an object of text properties" });
-      for (const key of Object.keys(text3))
-        if (!TEXT_DEFAULT_KEYS.includes(key))
-          throw new OpRejectedError({ code: "INVALID_VALUE", property: `text.${key}`, reason: `not a default text property; use ${TEXT_DEFAULT_KEYS.join(", ")}` });
+      for (const key2 of Object.keys(text3))
+        if (!TEXT_DEFAULT_KEYS.includes(key2))
+          throw new OpRejectedError({ code: "INVALID_VALUE", property: `text.${key2}`, reason: `not a default text property; use ${TEXT_DEFAULT_KEYS.join(", ")}` });
       if (new TextEncoder().encode(JSON.stringify(text3)).byteLength > TEXT_DEFAULTS_BYTES)
         throw new OpRejectedError({ code: "INVALID_VALUE", property: "text", reason: `defaults over ${TEXT_DEFAULTS_BYTES} bytes` });
     }
@@ -107085,10 +107973,10 @@ class ExecuteApi {
       this.layoutCache.clear();
   }
   rowOf(path2) {
-    const row = this.store.get(path2);
-    if (!row)
+    const row3 = this.store.get(path2);
+    if (!row3)
       throw new OpRejectedError({ code: "NODE_NOT_FOUND", path: path2 });
-    return row;
+    return row3;
   }
   writable(path2) {
     if (aliasOf(path2.split("/")[0]) !== null)
@@ -107101,11 +107989,11 @@ class ExecuteApi {
     if (parent.includes("/"))
       throw new OpRejectedError({ code: "INVALID_VALUE", property: "parent", reason: "cannot insert inside a component instance; use Replace on the instance child" });
     this.writable(parent);
-    const row = this.store.get(parent);
-    if (!row)
+    const row3 = this.store.get(parent);
+    if (!row3)
       throw new OpRejectedError({ code: "PARENT_NOT_FOUND", path: parent });
-    if (!CONTAINER_TYPES.has(row.props.type))
-      throw new OpRejectedError({ code: "CANNOT_HAVE_CHILDREN", parent, type: row.props.type });
+    if (!CONTAINER_TYPES.has(row3.props.type))
+      throw new OpRejectedError({ code: "CANNOT_HAVE_CHILDREN", parent, type: row3.props.type });
     return parent;
   }
   lastOrd(parent) {
@@ -107177,13 +108065,13 @@ class ExecuteApi {
       this.warnProps(child, child.type, child.id ?? nodeId, declared);
     if (data.descendants && typeof data.descendants === "object") {
       const descendants = typeof data.ref === "string" ? this.resolveDescendantKeys(data.ref, data.descendants) : data.descendants;
-      for (const [key, value] of Object.entries(descendants)) {
+      for (const [key2, value] of Object.entries(descendants)) {
         if (!value || typeof value !== "object")
           continue;
         const patch = value;
         const refAlias = typeof data.ref === "string" ? aliasOf(data.ref) : null;
-        const target = this.store.get(refAlias ? `${refAlias}:${key}` : key)?.props.type ?? (typeof data.ref === "string" ? this.expandedAt(`${data.ref}/${key}`, {})?.node.type : undefined);
-        this.warnProps(patch, typeof patch.type === "string" ? patch.type : target ?? "ref", `${nodeId}/${key}`);
+        const target = this.store.get(refAlias ? `${refAlias}:${key2}` : key2)?.props.type ?? (typeof data.ref === "string" ? this.expandedAt(`${data.ref}/${key2}`, {})?.node.type : undefined);
+        this.warnProps(patch, typeof patch.type === "string" ? patch.type : target ?? "ref", `${nodeId}/${key2}`);
       }
     }
   }
@@ -107191,7 +108079,7 @@ class ExecuteApi {
     if (!("geometry" in data) && !("width" in data) && !("height" in data) && !("viewBox" in data))
       return;
     const stored = this.store.get(nodeId)?.props;
-    const value = (key) => data[key] ?? stored?.[key];
+    const value = (key2) => data[key2] ?? stored?.[key2];
     const viewBox = value("viewBox");
     if (Array.isArray(viewBox) && viewBox.length === 4)
       return;
@@ -107232,13 +108120,13 @@ class ExecuteApi {
     walk(rootId);
     const out = {};
     for (const [k, v] of Object.entries(desc)) {
-      let key = k;
+      let key2 = k;
       if (!k.includes("/") && !this.store.get(alias ? `${alias}:${k}` : k)) {
         const hits = byName.get(k);
         if (hits?.length === 1)
-          key = hits[0];
+          key2 = hits[0];
       }
-      out[key] = v;
+      out[key2] = v;
     }
     return out;
   }
@@ -107297,20 +108185,20 @@ class ExecuteApi {
       this.commit({ op: "update", id: owner.id, patch: { descendants: desc } });
       return;
     }
-    const row = this.store.get(path2);
-    if (!row)
+    const row3 = this.store.get(path2);
+    if (!row3)
       throw new OpRejectedError({ code: "NODE_NOT_FOUND", path: path2 });
     for (const f of ["id", "type", "ref"])
-      if (f in updateData && updateData[f] !== row.props[f])
+      if (f in updateData && updateData[f] !== row3.props[f])
         throw new OpRejectedError({ code: "IMMUTABLE_FIELD", field: f });
     if ("children" in updateData)
       throw new OpRejectedError({ code: "INVALID_VALUE", property: "children", reason: "use Replace to change children" });
     const { id: _i, type: _t, ref: _r, ...patch } = updateData;
-    if (patch.descendants && row.props.type === "ref")
-      patch.descendants = { ...row.props.descendants ?? {}, ...this.resolveDescendantKeys(row.props.ref, patch.descendants) };
-    this.warnProps({ ...patch, ...row.props.type === "ref" ? { ref: row.props.ref } : {} }, row.props.type, row.id);
-    this.commit({ op: "update", id: row.id, patch });
-    if (MOVING_KEYS.some((k) => (k in patch)) || patch.descendants && this.store.get(row.id))
+    if (patch.descendants && row3.props.type === "ref")
+      patch.descendants = { ...row3.props.descendants ?? {}, ...this.resolveDescendantKeys(row3.props.ref, patch.descendants) };
+    this.warnProps({ ...patch, ...row3.props.type === "ref" ? { ref: row3.props.ref } : {} }, row3.props.type, row3.id);
+    this.commit({ op: "update", id: row3.id, patch });
+    if (MOVING_KEYS.some((k) => (k in patch)) || patch.descendants && this.store.get(row3.id))
       this.finalizeConnectors();
   }
   Replace(path2, nodeData) {
@@ -107326,31 +108214,31 @@ class ExecuteApi {
       this.commit({ op: "update", id: owner.id, patch: { descendants: desc } });
       return node3.id;
     }
-    const row = this.store.get(path2);
-    if (!row)
+    const row3 = this.store.get(path2);
+    if (!row3)
       throw new OpRejectedError({ code: "NODE_NOT_FOUND", path: path2 });
     const node2 = this.withIds(applyTextDefaults(migrateLegacyProps(nodeData), this.defaults.text));
     this.warnProps(node2, node2.type, node2.id, true);
-    this.commit({ op: "delete", id: row.id });
-    this.commit({ op: "insert", parent: row.parent, ord: row.ord, node: node2 });
+    this.commit({ op: "delete", id: row3.id });
+    this.commit({ op: "insert", parent: row3.parent, ord: row3.ord, node: node2 });
     return node2.id;
   }
   Move(path2, parent, index) {
     this.writable(path2);
     if (path2.includes("/"))
       throw new OpRejectedError({ code: "INVALID_VALUE", property: "path", reason: "instance children cannot be moved; edit the component" });
-    const row = this.store.get(path2);
-    if (!row)
+    const row3 = this.store.get(path2);
+    if (!row3)
       throw new OpRejectedError({ code: "NODE_NOT_FOUND", path: path2 });
-    const p = parent === undefined ? row.parent : this.parentId(parent);
+    const p = parent === undefined ? row3.parent : this.parentId(parent);
     for (let cur = p;cur !== null; cur = this.store.get(cur)?.parent ?? null)
-      if (cur === row.id)
-        throw new OpRejectedError({ code: "CYCLE", id: row.id, parent: p });
-    const siblings = this.store.children(p).filter((s) => s !== row.id);
+      if (cur === row3.id)
+        throw new OpRejectedError({ code: "CYCLE", id: row3.id, parent: p });
+    const siblings = this.store.children(p).filter((s) => s !== row3.id);
     const i = index === undefined ? siblings.length : Math.max(0, Math.min(index, siblings.length));
     const before = i > 0 ? this.store.get(siblings[i - 1]).ord : null;
     const after = i < siblings.length ? this.store.get(siblings[i]).ord : null;
-    this.commit({ op: "move", id: row.id, parent: p, ord: between(before, after) });
+    this.commit({ op: "move", id: row3.id, parent: p, ord: between(before, after) });
     this.finalizeConnectors();
   }
   Delete(path2) {
@@ -107368,8 +108256,8 @@ class ExecuteApi {
     this.Move(path2, undefined, 0);
   }
   MoveToFront(path2) {
-    const row = this.rowOf(path2);
-    this.Move(path2, undefined, this.store.children(row.parent).length);
+    const row3 = this.rowOf(path2);
+    this.Move(path2, undefined, this.store.children(row3.parent).length);
   }
   SetVariables(variables, replace = false) {
     const themes = {};
@@ -107485,12 +108373,12 @@ class ExecuteApi {
   mutations = 0;
   expandedAt(path2, _opts) {
     const first = path2.split("/")[0];
-    const row = this.store.get(first);
-    if (!row)
+    const row3 = this.store.get(first);
+    if (!row3)
       return null;
-    let hit = this.expandedCache.get(row.top);
+    let hit = this.expandedCache.get(row3.top);
     if (!hit || hit.rev !== this.mutations) {
-      const tree = expandNode(this.store, row.top, defaultTheme(this.store.themes()));
+      const tree = expandNode(this.store, row3.top, defaultTheme(this.store.themes()));
       if (!tree)
         return null;
       const index = new Map;
@@ -107500,12 +108388,12 @@ class ExecuteApi {
       };
       walk(tree);
       hit = { rev: this.mutations, index };
-      this.expandedCache.set(row.top, hit);
+      this.expandedCache.set(row3.top, hit);
       if (this.expandedCache.size > 8)
         this.expandedCache.delete(this.expandedCache.keys().next().value);
     }
     const node2 = hit.index.get(path2);
-    return node2 ? { node: node2, top: row.top } : null;
+    return node2 ? { node: node2, top: row3.top } : null;
   }
   layoutOf(top) {
     let l = this.layoutCache.get(top);
@@ -107594,10 +108482,10 @@ class ExecuteApi {
   }
   boundsOf(path2) {
     const first = path2.split("/")[0];
-    const row = this.store.get(first);
-    if (!row)
+    const row3 = this.store.get(first);
+    if (!row3)
       return { bounds: { x: 0, y: 0, width: 0, height: 0 } };
-    const l = this.layoutOf(row.top);
+    const l = this.layoutOf(row3.top);
     const b = l.boxes.get(path2);
     const p = l.problems.find((q) => q.path === path2 && (q.code === "PARTIALLY_CLIPPED" || q.code === "FULLY_CLIPPED"));
     return {
@@ -107722,16 +108610,16 @@ class ExecuteApi {
     return [...this.connectors.keys()];
   }
   redrawConnector(id) {
-    const row = this.store.get(id);
-    const meta = row ? connectorMetaOf(row.props) : null;
-    if (!row || !meta) {
+    const row3 = this.store.get(id);
+    const meta = row3 ? connectorMetaOf(row3.props) : null;
+    if (!row3 || !meta) {
       this.connectors.delete(id);
       return;
     }
     const from = this.absoluteOf(meta.from);
     const to = this.absoluteOf(meta.to);
     if (!from || !to || from.width === 0 && from.height === 0 || to.width === 0 && to.height === 0) {
-      this.warnOnce("CONNECTOR_ENDPOINT_GONE", id, `connector ${String(row.props.name ?? id)}: ${meta.from} or ${meta.to} is gone or has no laid-out box; the line was left where it was`);
+      this.warnOnce("CONNECTOR_ENDPOINT_GONE", id, `connector ${String(row3.props.name ?? id)}: ${meta.from} or ${meta.to} is gone or has no laid-out box; the line was left where it was`);
       return;
     }
     const end = (box2, path2) => {
@@ -107745,15 +108633,15 @@ class ExecuteApi {
       arrow: meta.arrow,
       labelPos: meta.labelPos,
       dash: meta.dash,
-      strokeWidth: typeof row.props.strokeWidth === "number" ? row.props.strokeWidth : 1.5
+      strokeWidth: typeof row3.props.strokeWidth === "number" ? row3.props.strokeWidth : 1.5
     });
-    const origin = this.originOf(row.parent);
+    const origin = this.originOf(row3.parent);
     const box = { x: geom.bbox.x - origin.x, y: geom.bbox.y - origin.y, width: geom.bbox.width, height: geom.bbox.height };
     const viewBox = [0, 0, geom.bbox.width, geom.bbox.height];
     const patch = {};
-    for (const [key, value] of Object.entries({ ...box, viewBox, geometry: geom.geometry }))
-      if (JSON.stringify(row.props[key]) !== JSON.stringify(value))
-        patch[key] = value;
+    for (const [key2, value] of Object.entries({ ...box, viewBox, geometry: geom.geometry }))
+      if (JSON.stringify(row3.props[key2]) !== JSON.stringify(value))
+        patch[key2] = value;
     if (Object.keys(patch).length)
       this.commit({ op: "update", id, patch });
     if (meta.labelId) {
@@ -107773,24 +108661,24 @@ class ExecuteApi {
     }
     this.warnConnector(id, geom);
   }
-  warnOnce(code, nodeId, message2) {
+  warnOnce(code2, nodeId, message2) {
     if (this.rec.warnings.length >= 20)
       return;
-    if (this.rec.warnings.some((w) => w.code === code && w.nodeId === nodeId))
+    if (this.rec.warnings.some((w) => w.code === code2 && w.nodeId === nodeId))
       return;
-    this.rec.warnings.push({ code, nodeId, message: message2 });
+    this.rec.warnings.push({ code: code2, nodeId, message: message2 });
   }
   warnConnector(id, geom) {
-    const row = this.store.get(id);
-    if (!row)
+    const row3 = this.store.get(id);
+    if (!row3)
       return;
-    const meta = connectorMetaOf(row.props);
+    const meta = connectorMetaOf(row3.props);
     const labelIds = new Set;
     for (const m of this.connectors.values())
       if (m.labelId)
         labelIds.add(m.labelId);
     let labelBox = null;
-    for (const sibling of this.store.children(row.parent)) {
+    for (const sibling of this.store.children(row3.parent)) {
       const props = this.store.get(sibling)?.props;
       if (!props || sibling === id)
         continue;
@@ -107815,10 +108703,10 @@ class ExecuteApi {
   absoluteOf(path2) {
     if (path2 === null || path2 === "")
       return { x: 0, y: 0, width: 0, height: 0 };
-    const row = this.store.get(path2.split("/")[0]);
-    if (!row)
+    const row3 = this.store.get(path2.split("/")[0]);
+    if (!row3)
       return null;
-    const b = this.layoutOf(row.top).boxes.get(path2);
+    const b = this.layoutOf(row3.top).boxes.get(path2);
     return b ? { x: b.wx, y: b.wy, width: b.width, height: b.height } : null;
   }
   originOf(parent) {
@@ -107830,11 +108718,11 @@ class ExecuteApi {
     return { x: box.x, y: box.y };
   }
   connectorEnd(id, property) {
-    const row = this.rowOf(id);
+    const row3 = this.rowOf(id);
     const box = this.absoluteOf(id);
     if (!box || box.width === 0 && box.height === 0)
       invalid2(property, `${id} has no laid-out box to attach to`);
-    return { box, shape: String(row.props.type), cornerRadius: typeof row.props.cornerRadius === "number" ? row.props.cornerRadius : 0 };
+    return { box, shape: String(row3.props.type), cornerRadius: typeof row3.props.cornerRadius === "number" ? row3.props.cornerRadius : 0 };
   }
   commonParent(a, b) {
     this.rowOf(a);
@@ -107859,10 +108747,10 @@ class ExecuteApi {
     const rects = [];
     const tops = input.nodeId ? [input.nodeId] : this.store.children(null);
     for (const t of tops) {
-      const row = this.store.get(t);
-      if (!row)
+      const row3 = this.store.get(t);
+      if (!row3)
         continue;
-      const b = this.layoutOf(row.top).boxes.get(t);
+      const b = this.layoutOf(row3.top).boxes.get(t);
       if (b)
         rects.push({ x: b.wx, y: b.wy, width: b.width, height: b.height });
     }
@@ -107910,9 +108798,9 @@ class ExecuteApi {
     for (const node2 of plan.add)
       this.insertKitComponent(frame2, null, node2);
     for (const { id, node: node2 } of plan.update) {
-      const row = this.rowOf(id);
+      const row3 = this.rowOf(id);
       this.commit({ op: "delete", id });
-      this.insertKitComponent(row.parent, row.ord, node2);
+      this.insertKitComponent(row3.parent, row3.ord, node2);
     }
     const names = kitPlanNames(plan);
     return { version: entry.kit.version, added: names.added, updated: names.updated, unchanged: plan.unchanged, variables: plan.variables };
@@ -108016,67 +108904,67 @@ var keywords$1 = {
 var keywordRelationalOperator = /^in(stanceof)?$/;
 var nonASCIIidentifierStart = new RegExp("[" + nonASCIIidentifierStartChars + "]");
 var nonASCIIidentifier = new RegExp("[" + nonASCIIidentifierStartChars + nonASCIIidentifierChars + "]");
-function isInAstralSet(code, set) {
+function isInAstralSet(code2, set) {
   var pos = 65536;
   for (var i = 0;i < set.length; i += 2) {
     pos += set[i];
-    if (pos > code) {
+    if (pos > code2) {
       return false;
     }
     pos += set[i + 1];
-    if (pos >= code) {
+    if (pos >= code2) {
       return true;
     }
   }
   return false;
 }
-function isIdentifierStart(code, astral) {
-  if (code < 65) {
-    return code === 36;
+function isIdentifierStart(code2, astral) {
+  if (code2 < 65) {
+    return code2 === 36;
   }
-  if (code < 91) {
+  if (code2 < 91) {
     return true;
   }
-  if (code < 97) {
-    return code === 95;
+  if (code2 < 97) {
+    return code2 === 95;
   }
-  if (code < 123) {
+  if (code2 < 123) {
     return true;
   }
-  if (code <= 65535) {
-    return code >= 170 && nonASCIIidentifierStart.test(String.fromCharCode(code));
+  if (code2 <= 65535) {
+    return code2 >= 170 && nonASCIIidentifierStart.test(String.fromCharCode(code2));
   }
   if (astral === false) {
     return false;
   }
-  return isInAstralSet(code, astralIdentifierStartCodes);
+  return isInAstralSet(code2, astralIdentifierStartCodes);
 }
-function isIdentifierChar(code, astral) {
-  if (code < 48) {
-    return code === 36;
+function isIdentifierChar(code2, astral) {
+  if (code2 < 48) {
+    return code2 === 36;
   }
-  if (code < 58) {
+  if (code2 < 58) {
     return true;
   }
-  if (code < 65) {
+  if (code2 < 65) {
     return false;
   }
-  if (code < 91) {
+  if (code2 < 91) {
     return true;
   }
-  if (code < 97) {
-    return code === 95;
+  if (code2 < 97) {
+    return code2 === 95;
   }
-  if (code < 123) {
+  if (code2 < 123) {
     return true;
   }
-  if (code <= 65535) {
-    return code >= 170 && nonASCIIidentifier.test(String.fromCharCode(code));
+  if (code2 <= 65535) {
+    return code2 >= 170 && nonASCIIidentifier.test(String.fromCharCode(code2));
   }
   if (astral === false) {
     return false;
   }
-  return isInAstralSet(code, astralIdentifierStartCodes) || isInAstralSet(code, astralIdentifierCodes);
+  return isInAstralSet(code2, astralIdentifierStartCodes) || isInAstralSet(code2, astralIdentifierCodes);
 }
 var TokenType = function TokenType2(label, conf) {
   if (conf === undefined)
@@ -108185,16 +109073,16 @@ var types$1 = {
 };
 var lineBreak = /\r\n?|\n|\u2028|\u2029/;
 var lineBreakG = new RegExp(lineBreak.source, "g");
-function isNewLine(code) {
-  return code === 10 || code === 13 || code === 8232 || code === 8233;
+function isNewLine(code2) {
+  return code2 === 10 || code2 === 13 || code2 === 8232 || code2 === 8233;
 }
-function nextLineBreak(code, from, end) {
+function nextLineBreak(code2, from, end) {
   if (end === undefined)
-    end = code.length;
+    end = code2.length;
   for (var i = from;i < end; i++) {
-    var next = code.charCodeAt(i);
+    var next = code2.charCodeAt(i);
     if (isNewLine(next)) {
-      return i < end - 1 && next === 13 && code.charCodeAt(i + 1) === 10 ? i + 2 : i + 1;
+      return i < end - 1 && next === 13 && code2.charCodeAt(i + 1) === 10 ? i + 2 : i + 1;
     }
   }
   return -1;
@@ -108214,12 +109102,12 @@ var regexpCache = Object.create(null);
 function wordsRegexp(words) {
   return regexpCache[words] || (regexpCache[words] = new RegExp("^(?:" + words.replace(/ /g, "|") + ")$"));
 }
-function codePointToString(code) {
-  if (code <= 65535) {
-    return String.fromCharCode(code);
+function codePointToString(code2) {
+  if (code2 <= 65535) {
+    return String.fromCharCode(code2);
   }
-  code -= 65536;
-  return String.fromCharCode((code >> 10) + 55296, (code & 1023) + 56320);
+  code2 -= 65536;
+  return String.fromCharCode((code2 >> 10) + 55296, (code2 & 1023) + 56320);
 }
 var loneSurrogate = /(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/;
 var Position = function Position2(line, col) {
@@ -109380,16 +110268,16 @@ pp$8.parseClassElementName = function(element) {
   }
 };
 pp$8.parseClassMethod = function(method, isGenerator, isAsync, allowsDirectSuper) {
-  var key = method.key;
+  var key2 = method.key;
   if (method.kind === "constructor") {
     if (isGenerator) {
-      this.raise(key.start, "Constructor can't be a generator");
+      this.raise(key2.start, "Constructor can't be a generator");
     }
     if (isAsync) {
-      this.raise(key.start, "Constructor can't be an async method");
+      this.raise(key2.start, "Constructor can't be an async method");
     }
   } else if (method.static && checkKeyName(method, "prototype")) {
-    this.raise(key.start, "Classes may not have a static property named prototype");
+    this.raise(key2.start, "Classes may not have a static property named prototype");
   }
   var value = method.value = this.parseMethod(isGenerator, isAsync, allowsDirectSuper);
   if (method.kind === "get" && value.params.length !== 0) {
@@ -109493,8 +110381,8 @@ function isPrivateNameConflicted(privateNameMap, element) {
 }
 function checkKeyName(node2, name) {
   var computed = node2.computed;
-  var key = node2.key;
-  return !computed && (key.type === "Identifier" && key.name === name || key.type === "Literal" && key.value === name);
+  var key2 = node2.key;
+  return !computed && (key2.type === "Identifier" && key2.name === name || key2.type === "Literal" && key2.value === name);
 }
 pp$8.parseExportAllDeclaration = function(node2, exports$1) {
   if (this.options.ecmaVersion >= 11) {
@@ -110174,14 +111062,14 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
   if (this.options.ecmaVersion >= 6 && (prop.computed || prop.method || prop.shorthand)) {
     return;
   }
-  var key = prop.key;
+  var key2 = prop.key;
   var name;
-  switch (key.type) {
+  switch (key2.type) {
     case "Identifier":
-      name = key.name;
+      name = key2.name;
       break;
     case "Literal":
-      name = String(key.value);
+      name = String(key2.value);
       break;
     default:
       return;
@@ -110192,10 +111080,10 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
       if (propHash.proto) {
         if (refDestructuringErrors) {
           if (refDestructuringErrors.doubleProto < 0) {
-            refDestructuringErrors.doubleProto = key.start;
+            refDestructuringErrors.doubleProto = key2.start;
           }
         } else {
-          this.raiseRecoverable(key.start, "Redefinition of __proto__ property");
+          this.raiseRecoverable(key2.start, "Redefinition of __proto__ property");
         }
       }
       propHash.proto = true;
@@ -110212,7 +111100,7 @@ pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
       redefinition = other.init || other[kind];
     }
     if (redefinition) {
-      this.raiseRecoverable(key.start, "Redefinition of property");
+      this.raiseRecoverable(key2.start, "Redefinition of property");
     }
   } else {
     other = propHash[name] = {
@@ -112580,19 +113468,19 @@ pp.nextToken = function() {
     this.readToken(this.fullCharCodeAtPos());
   }
 };
-pp.readToken = function(code) {
-  if (isIdentifierStart(code, this.options.ecmaVersion >= 6) || code === 92) {
+pp.readToken = function(code2) {
+  if (isIdentifierStart(code2, this.options.ecmaVersion >= 6) || code2 === 92) {
     return this.readWord();
   }
-  return this.getTokenFromCode(code);
+  return this.getTokenFromCode(code2);
 };
 pp.fullCharCodeAt = function(pos) {
-  var code = this.input.charCodeAt(pos);
-  if (code <= 55295 || code >= 56320) {
-    return code;
+  var code2 = this.input.charCodeAt(pos);
+  if (code2 <= 55295 || code2 >= 56320) {
+    return code2;
   }
   var next = this.input.charCodeAt(pos + 1);
-  return next <= 56319 || next >= 57344 ? code : (code << 10) + next - 56613888;
+  return next <= 56319 || next >= 57344 ? code2 : (code2 << 10) + next - 56613888;
 };
 pp.fullCharCodeAtPos = function() {
   return this.fullCharCodeAt(this.pos);
@@ -112703,11 +113591,11 @@ pp.readToken_slash = function() {
   }
   return this.finishOp(types$1.slash, 1);
 };
-pp.readToken_mult_modulo_exp = function(code) {
+pp.readToken_mult_modulo_exp = function(code2) {
   var next = this.input.charCodeAt(this.pos + 1);
   var size = 1;
-  var tokentype = code === 42 ? types$1.star : types$1.modulo;
-  if (this.options.ecmaVersion >= 7 && code === 42 && next === 42) {
+  var tokentype = code2 === 42 ? types$1.star : types$1.modulo;
+  if (this.options.ecmaVersion >= 7 && code2 === 42 && next === 42) {
     ++size;
     tokentype = types$1.starstar;
     next = this.input.charCodeAt(this.pos + 2);
@@ -112717,21 +113605,21 @@ pp.readToken_mult_modulo_exp = function(code) {
   }
   return this.finishOp(tokentype, size);
 };
-pp.readToken_pipe_amp = function(code) {
+pp.readToken_pipe_amp = function(code2) {
   var next = this.input.charCodeAt(this.pos + 1);
-  if (next === code) {
+  if (next === code2) {
     if (this.options.ecmaVersion >= 12) {
       var next2 = this.input.charCodeAt(this.pos + 2);
       if (next2 === 61) {
         return this.finishOp(types$1.assign, 3);
       }
     }
-    return this.finishOp(code === 124 ? types$1.logicalOR : types$1.logicalAND, 2);
+    return this.finishOp(code2 === 124 ? types$1.logicalOR : types$1.logicalAND, 2);
   }
   if (next === 61) {
     return this.finishOp(types$1.assign, 2);
   }
-  return this.finishOp(code === 124 ? types$1.bitwiseOR : types$1.bitwiseAND, 1);
+  return this.finishOp(code2 === 124 ? types$1.bitwiseOR : types$1.bitwiseAND, 1);
 };
 pp.readToken_caret = function() {
   var next = this.input.charCodeAt(this.pos + 1);
@@ -112740,9 +113628,9 @@ pp.readToken_caret = function() {
   }
   return this.finishOp(types$1.bitwiseXOR, 1);
 };
-pp.readToken_plus_min = function(code) {
+pp.readToken_plus_min = function(code2) {
   var next = this.input.charCodeAt(this.pos + 1);
-  if (next === code) {
+  if (next === code2) {
     if (next === 45 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 62 && (this.lastTokEnd === 0 || lineBreak.test(this.input.slice(this.lastTokEnd, this.pos)))) {
       this.skipLineComment(3);
       this.skipSpace();
@@ -112755,17 +113643,17 @@ pp.readToken_plus_min = function(code) {
   }
   return this.finishOp(types$1.plusMin, 1);
 };
-pp.readToken_lt_gt = function(code) {
+pp.readToken_lt_gt = function(code2) {
   var next = this.input.charCodeAt(this.pos + 1);
   var size = 1;
-  if (next === code) {
-    size = code === 62 && this.input.charCodeAt(this.pos + 2) === 62 ? 3 : 2;
+  if (next === code2) {
+    size = code2 === 62 && this.input.charCodeAt(this.pos + 2) === 62 ? 3 : 2;
     if (this.input.charCodeAt(this.pos + size) === 61) {
       return this.finishOp(types$1.assign, size + 1);
     }
     return this.finishOp(types$1.bitShift, size);
   }
-  if (next === 33 && code === 60 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 45 && this.input.charCodeAt(this.pos + 3) === 45) {
+  if (next === 33 && code2 === 60 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 45 && this.input.charCodeAt(this.pos + 3) === 45) {
     this.skipLineComment(4);
     this.skipSpace();
     return this.nextToken();
@@ -112775,16 +113663,16 @@ pp.readToken_lt_gt = function(code) {
   }
   return this.finishOp(types$1.relational, size);
 };
-pp.readToken_eq_excl = function(code) {
+pp.readToken_eq_excl = function(code2) {
   var next = this.input.charCodeAt(this.pos + 1);
   if (next === 61) {
     return this.finishOp(types$1.equality, this.input.charCodeAt(this.pos + 2) === 61 ? 3 : 2);
   }
-  if (code === 61 && next === 62 && this.options.ecmaVersion >= 6) {
+  if (code2 === 61 && next === 62 && this.options.ecmaVersion >= 6) {
     this.pos += 2;
     return this.finishToken(types$1.arrow);
   }
-  return this.finishOp(code === 61 ? types$1.eq : types$1.prefix, 1);
+  return this.finishOp(code2 === 61 ? types$1.eq : types$1.prefix, 1);
 };
 pp.readToken_question = function() {
   var ecmaVersion2 = this.options.ecmaVersion;
@@ -112810,18 +113698,18 @@ pp.readToken_question = function() {
 };
 pp.readToken_numberSign = function() {
   var ecmaVersion2 = this.options.ecmaVersion;
-  var code = 35;
+  var code2 = 35;
   if (ecmaVersion2 >= 13) {
     ++this.pos;
-    code = this.fullCharCodeAtPos();
-    if (isIdentifierStart(code, true) || code === 92) {
+    code2 = this.fullCharCodeAtPos();
+    if (isIdentifierStart(code2, true) || code2 === 92) {
       return this.finishToken(types$1.privateId, this.readWord1());
     }
   }
-  this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'");
+  this.raise(this.pos, "Unexpected character '" + codePointToString(code2) + "'");
 };
-pp.getTokenFromCode = function(code) {
-  switch (code) {
+pp.getTokenFromCode = function(code2) {
+  switch (code2) {
     case 46:
       return this.readToken_dot();
     case 40:
@@ -112882,26 +113770,26 @@ pp.getTokenFromCode = function(code) {
       return this.readNumber(false);
     case 34:
     case 39:
-      return this.readString(code);
+      return this.readString(code2);
     case 47:
       return this.readToken_slash();
     case 37:
     case 42:
-      return this.readToken_mult_modulo_exp(code);
+      return this.readToken_mult_modulo_exp(code2);
     case 124:
     case 38:
-      return this.readToken_pipe_amp(code);
+      return this.readToken_pipe_amp(code2);
     case 94:
       return this.readToken_caret();
     case 43:
     case 45:
-      return this.readToken_plus_min(code);
+      return this.readToken_plus_min(code2);
     case 60:
     case 62:
-      return this.readToken_lt_gt(code);
+      return this.readToken_lt_gt(code2);
     case 61:
     case 33:
-      return this.readToken_eq_excl(code);
+      return this.readToken_eq_excl(code2);
     case 63:
       return this.readToken_question();
     case 126:
@@ -112909,7 +113797,7 @@ pp.getTokenFromCode = function(code) {
     case 35:
       return this.readToken_numberSign();
   }
-  this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'");
+  this.raise(this.pos, "Unexpected character '" + codePointToString(code2) + "'");
 };
 pp.finishOp = function(type, size) {
   var str = this.input.slice(this.pos, this.pos + size);
@@ -112962,8 +113850,8 @@ pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
   var isLegacyOctalNumericLiteral = maybeLegacyOctalNumericLiteral && this.input.charCodeAt(this.pos) === 48;
   var start = this.pos, total = 0, lastCode = 0;
   for (var i2 = 0, e = len == null ? Infinity : len;i2 < e; ++i2, ++this.pos) {
-    var code = this.input.charCodeAt(this.pos), val = undefined;
-    if (allowSeparators && code === 95) {
+    var code2 = this.input.charCodeAt(this.pos), val = undefined;
+    if (allowSeparators && code2 === 95) {
       if (isLegacyOctalNumericLiteral) {
         this.raiseRecoverable(this.pos, "Numeric separator is not allowed in legacy octal numeric literals");
       }
@@ -112973,22 +113861,22 @@ pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
       if (i2 === 0) {
         this.raiseRecoverable(this.pos, "Numeric separator is not allowed at the first of digits");
       }
-      lastCode = code;
+      lastCode = code2;
       continue;
     }
-    if (code >= 97) {
-      val = code - 97 + 10;
-    } else if (code >= 65) {
-      val = code - 65 + 10;
-    } else if (code >= 48 && code <= 57) {
-      val = code - 48;
+    if (code2 >= 97) {
+      val = code2 - 97 + 10;
+    } else if (code2 >= 65) {
+      val = code2 - 65 + 10;
+    } else if (code2 >= 48 && code2 <= 57) {
+      val = code2 - 48;
     } else {
       val = Infinity;
     }
     if (val >= radix) {
       break;
     }
-    lastCode = code;
+    lastCode = code2;
     total = total * radix + val;
   }
   if (allowSeparators && lastCode === 95) {
@@ -113068,21 +113956,21 @@ pp.readNumber = function(startsWithDot) {
   return this.finishToken(types$1.num, val);
 };
 pp.readCodePoint = function() {
-  var ch = this.input.charCodeAt(this.pos), code;
+  var ch = this.input.charCodeAt(this.pos), code2;
   if (ch === 123) {
     if (this.options.ecmaVersion < 6) {
       this.unexpected();
     }
     var codePos = ++this.pos;
-    code = this.readHexChar(this.input.indexOf("}", this.pos) - this.pos);
+    code2 = this.readHexChar(this.input.indexOf("}", this.pos) - this.pos);
     ++this.pos;
-    if (code > 1114111) {
+    if (code2 > 1114111) {
       this.invalidStringToken(codePos, "Code point out of bounds");
     }
   } else {
-    code = this.readHexChar(4);
+    code2 = this.readHexChar(4);
   }
-  return code;
+  return code2;
 };
 pp.readString = function(quote) {
   var out = "", chunkStart = ++this.pos;
@@ -113365,8 +114253,8 @@ function visit2(value, nodeId, fn) {
     return;
   const id = typeof node2.id === "string" ? node2.id : nodeId;
   fn(node2, id);
-  for (const key of Object.keys(node2))
-    visit2(node2[key], id, fn);
+  for (const key2 of Object.keys(node2))
+    visit2(node2[key2], id, fn);
 }
 function indexTops(tops) {
   const owner = new Map;
@@ -113424,10 +114312,10 @@ function planPenImport(doc, opts = {}) {
         const ref2 = node2.ref;
         const target = owner.get(ref2);
         if (target === undefined) {
-          const key = `${ref2}\x00${nodeId}`;
-          if (dangling.has(key))
+          const key2 = `${ref2}\x00${nodeId}`;
+          if (dangling.has(key2))
             return;
-          dangling.add(key);
+          dangling.add(key2);
           warnings.push({ code: "REF_DANGLING", ref: ref2, nodeId });
           return;
         }
@@ -113518,11 +114406,11 @@ var CONTENT_TYPES = {
 var contentTypeOf = (url) => CONTENT_TYPES[url.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
 var viewerUrlFor = (canvasId, env) => `https://console${env === "develop" ? "-develop" : ""}.deepraxis.com/canvases/${canvasId}`;
 function imageCandidates(url, penFile, roots) {
-  const name = basename4(url);
+  const name = basename5(url);
   return [...new Set([
-    join16(dirname13(penFile), url),
-    ...roots.map((root) => join16(root, url)),
-    ...roots.map((root) => join16(root, name))
+    join18(dirname13(penFile), url),
+    ...roots.map((root) => join18(root, url)),
+    ...roots.map((root) => join18(root, name))
   ])];
 }
 var isMissing3 = (error) => error?.code === "ENOENT";
@@ -113557,7 +114445,7 @@ async function canvasImport(args, ports) {
   if (args.canvas !== undefined && !args.yes) {
     throw new UsageError(`--canvas ${args.canvas} clears every node already on that canvas`, "It is a whole-canvas replacement, not a merge. Re-run with --yes, or omit --canvas to import into a new canvas.");
   }
-  const file = resolve15(ports.cwd, args.file);
+  const file = resolve16(ports.cwd, args.file);
   let text3;
   try {
     text3 = await ports.readFile(file);
@@ -113573,7 +114461,7 @@ async function canvasImport(args, ports) {
   if (!Array.isArray(doc.children))
     throw new UsageError(`${args.file} has no children array`, "A .pen document is an object with a children array of top-level nodes.");
   const frames = args.frames?.filter((frame2) => frame2 !== "");
-  const roots = (args.imageRoots ?? []).map((root) => resolve15(ports.cwd, root));
+  const roots = (args.imageRoots ?? []).map((root) => resolve16(ports.cwd, root));
   const selection = planPenImport(doc, frames ? { frames } : {});
   const urls = penImageUrls(selection.children);
   const found = new Map;
@@ -113590,15 +114478,15 @@ async function canvasImport(args, ports) {
   let reused = 0;
   if (!args.dryRun) {
     const byDigest = new Map;
-    for (const [url, { bytes, digest }] of found) {
-      const existing = byDigest.get(digest);
+    for (const [url, { bytes, digest: digest2 }] of found) {
+      const existing = byDigest.get(digest2);
       if (existing !== undefined) {
         images[url] = existing;
         reused++;
         continue;
       }
-      const id = await ports.upload({ filename: basename4(url), bytes, contentType: contentTypeOf(url) });
-      byDigest.set(digest, id);
+      const id = await ports.upload({ filename: basename5(url), bytes, contentType: contentTypeOf(url) });
+      byDigest.set(digest2, id);
       images[url] = id;
       uploaded++;
     }
@@ -113610,7 +114498,7 @@ async function canvasImport(args, ports) {
   let canvasId = null;
   let revision = null;
   if (!args.dryRun) {
-    canvasId = args.canvas ?? (await ports.rpc("canvas.canvases.create", { name: args.name ?? basename4(file).replace(/\.pen$/, "") })).id;
+    canvasId = args.canvas ?? (await ports.rpc("canvas.canvases.create", { name: args.name ?? basename5(file).replace(/\.pen$/, "") })).id;
     for (let index = 0;index < chunks.length; index++) {
       const result2 = await ports.rpc("canvas.canvases.import", {
         canvasId,
@@ -113642,7 +114530,7 @@ async function canvasImport(args, ports) {
     dry_run: args.dryRun
   };
   ports.emit({ kind: "object", data: result });
-  const name = args.name ?? basename4(file).replace(/\.pen$/, "");
+  const name = args.name ?? basename5(file).replace(/\.pen$/, "");
   const headline = `${plan.children.length} top-level nodes (${plan.added.length} added as component dependencies), ${nodes} nodes, ${chunks.length} chunk(s)`;
   ports.human([
     args.dryRun ? `${file}: ${headline}` : `${canvasId} ${name} — ${headline}, ${uploaded} image(s) uploaded${reused ? `, ${reused} reused` : ""}`,
@@ -113657,7 +114545,7 @@ async function canvasImport(args, ports) {
 }
 
 // ../cli/src/commands/connect.ts
-import { chmod as chmod2, mkdir as mkdir6, readFile as readFile8, realpath as realpath2, rm as rm2, stat as stat3, writeFile as writeFile7 } from "node:fs/promises";
+import { chmod as chmod2, mkdir as mkdir7, readFile as readFile8, realpath as realpath3, rm as rm2, stat as stat3, writeFile as writeFile8 } from "node:fs/promises";
 
 // ../../packages/cli-core/src/agent/org.ts
 var isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -113665,9 +114553,9 @@ function problemOf(reply) {
   const b = reply.body;
   if (isObject(b)) {
     const message2 = typeof b.message === "string" ? b.message : isObject(b.error) && typeof b.error.message === "string" ? b.error.message : undefined;
-    const code = typeof b.code === "string" ? b.code : isObject(b.error) && typeof b.error.code === "string" ? b.error.code : undefined;
-    if (message2 || code)
-      return `HTTP ${reply.status}${code ? ` ${code}` : ""}${message2 ? `: ${message2}` : ""}`;
+    const code2 = typeof b.code === "string" ? b.code : isObject(b.error) && typeof b.error.code === "string" ? b.error.code : undefined;
+    if (message2 || code2)
+      return `HTTP ${reply.status}${code2 ? ` ${code2}` : ""}${message2 ? `: ${message2}` : ""}`;
   }
   return `HTTP ${reply.status}`;
 }
@@ -113710,7 +114598,7 @@ async function credentialOrgOfAgent(agent, opts, ports) {
 }
 
 // ../cli/src/commands/connect.ts
-import { join as join17, resolve as resolve16 } from "node:path";
+import { join as join19, resolve as resolve17 } from "node:path";
 var ADAPTER_PACKAGE = "@agentclientprotocol/claude-agent-acp";
 var ADAPTER_VERSION = "0.110.0";
 var ADAPTER_ENTRY = `node_modules/${ADAPTER_PACKAGE}/dist/index.js`;
@@ -113741,22 +114629,22 @@ function sdkPlatformPackage(nodePlatform, arch, musl, optionalDependencies) {
   return { name, version: version2 };
 }
 async function installAdapter(ports) {
-  await mkdir6(ports.adapterPrefix, { recursive: true });
+  await mkdir7(ports.adapterPrefix, { recursive: true });
   const free = await ports.freeBytes(ports.adapterPrefix);
   if (free < MIN_FREE_BYTES)
     throw new Error(`not enough free disk space to install the coding-agent adapter: ${(free / 1024 ** 3).toFixed(1)} GB free in ${ports.adapterPrefix}, 2 GB needed`);
   const first = await ports.runNpm(adapterInstallArgs(ports.adapterPrefix));
   if (first !== 0)
     throw new Error(`installing ${ADAPTER_PACKAGE}@${ADAPTER_VERSION} failed (npm exit ${first})`);
-  const sdk = await readJson(join17(ports.adapterPrefix, "node_modules", SDK_PACKAGE, "package.json"));
+  const sdk = await readJson(join19(ports.adapterPrefix, "node_modules", SDK_PACKAGE, "package.json"));
   const pkg = sdkPlatformPackage(ports.platform, ports.arch, ports.musl, sdk?.optionalDependencies);
   const second = await ports.runNpm(sdkPlatformInstallArgs(ports.adapterPrefix, pkg.name, pkg.version));
   if (second !== 0)
     throw new Error(`installing ${pkg.name}@${pkg.version} failed (npm exit ${second})`);
 }
 function layoutOf(configDir, env) {
-  const dir = join17(configDir, "connect", env);
-  return { dir, device: join17(dir, "device.json"), credential: join17(dir, "credential"), dirs: join17(dir, "dirs.json"), bypass: join17(dir, "bypass.json"), pid: join17(dir, "envd.pid"), log: join17(dir, "envd.log"), status: join17(dir, "envd.status"), config: join17(dir, "connect.json") };
+  const dir = join19(configDir, "connect", env);
+  return { dir, device: join19(dir, "device.json"), credential: join19(dir, "credential"), dirs: join19(dir, "dirs.json"), bypass: join19(dir, "bypass.json"), pid: join19(dir, "envd.pid"), log: join19(dir, "envd.log"), status: join19(dir, "envd.status"), config: join19(dir, "connect.json") };
 }
 function connectArgsOf(c) {
   return [
@@ -113789,7 +114677,7 @@ async function readJson(path2) {
   }
 }
 async function writeSecret(path2, text3) {
-  await writeFile7(path2, text3, { mode: 384 });
+  await writeFile8(path2, text3, { mode: 384 });
   await chmod2(path2, 384);
 }
 async function readDevice(l) {
@@ -113831,11 +114719,11 @@ async function resolveAgent(flag, dir, env) {
   const fromEnv = env.PRAXIS_ASSUME_AGENT?.trim();
   if (fromEnv)
     return fromEnv;
-  const settings = await readJson(join17(dir, ".claude", "settings.local.json"));
+  const settings = await readJson(join19(dir, ".claude", "settings.local.json"));
   const fromFile = isObject2(settings?.env) ? settings.env.PRAXIS_ASSUME_AGENT : undefined;
   if (typeof fromFile === "string" && fromFile.trim())
     return fromFile.trim();
-  throw new UsageError("no agent for this directory", `Pass --agent <identity number or agent id>, set PRAXIS_ASSUME_AGENT in the environment, or set it under "env" in ${join17(dir, ".claude", "settings.local.json")}.`);
+  throw new UsageError("no agent for this directory", `Pass --agent <identity number or agent id>, set PRAXIS_ASSUME_AGENT in the environment, or set it under "env" in ${join19(dir, ".claude", "settings.local.json")}.`);
 }
 var dirArg = (e) => e.agent ? `${e.dir}=${e.agent}` : e.dir;
 async function storedBypass(l) {
@@ -113929,7 +114817,7 @@ function serviceKindOf(nodePlatform) {
 function serviceSpecOf(kind, env, home) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(env))
     throw new Error(`cannot name a service for environment "${env}"`);
-  return kind === "launchd" ? { kind, name: `com.deepraxis.praxis-envd.${env}`, path: join17(home, "Library", "LaunchAgents", `com.deepraxis.praxis-envd.${env}.plist`) } : { kind, name: `praxis-envd-${env}.service`, path: join17(home, ".config", "systemd", "user", `praxis-envd-${env}.service`) };
+  return kind === "launchd" ? { kind, name: `com.deepraxis.praxis-envd.${env}`, path: join19(home, "Library", "LaunchAgents", `com.deepraxis.praxis-envd.${env}.plist`) } : { kind, name: `praxis-envd-${env}.service`, path: join19(home, ".config", "systemd", "user", `praxis-envd-${env}.service`) };
 }
 var xml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function launchdPlist(label, command, args, env, logPath) {
@@ -114021,12 +114909,12 @@ async function desktopOf(ports) {
 }
 async function connectAgent(opts, ports) {
   const platform = devicePlatformOf(ports.platform);
-  const wanted = resolve16(ports.cwd, opts.dir ?? ".");
+  const wanted = resolve17(ports.cwd, opts.dir ?? ".");
   let dir;
   try {
     if (!(await stat3(wanted)).isDirectory())
       throw new Error("not a directory");
-    dir = await realpath2(wanted);
+    dir = await realpath3(wanted);
   } catch {
     throw new UsageError(`--dir ${wanted} is not a directory`, "Name an existing directory, or run the command inside the project.");
   }
@@ -114038,7 +114926,7 @@ async function connectAgent(opts, ports) {
   const current2 = (await registeredDirs(l)).find((e) => e.dir === dir);
   if (current2?.agent && current2.agent !== agent && !opts.rebind)
     throw new UsageError(`${dir} is already bound to agent ${current2.agent}`, `Run again with --rebind to bind it to ${agent} instead.`);
-  await mkdir6(l.dir, { recursive: true, mode: 448 });
+  await mkdir7(l.dir, { recursive: true, mode: 448 });
   await chmod2(l.dir, 448);
   for (let attempt = 0;attempt < 2; attempt++) {
     let device = await readDevice(l);
@@ -114053,10 +114941,10 @@ async function connectAgent(opts, ports) {
     let paired = false;
     if (!device) {
       const made = await ports.api("POST", `${byodPath()}/pairings`, {}, org);
-      const code = isObject2(made.body) ? made.body.code : undefined;
-      if (made.status >= 300 || typeof code !== "string")
+      const code2 = isObject2(made.body) ? made.body.code : undefined;
+      if (made.status >= 300 || typeof code2 !== "string")
         throw new Error(`could not create a pairing (${problemOf(made)})`);
-      const claimed = await ports.publicApi("POST", `/sandbox/v1/byod/pairings/${encodeURIComponent(code)}:claim`, { platform, name: ports.hostname });
+      const claimed = await ports.publicApi("POST", `/sandbox/v1/byod/pairings/${encodeURIComponent(code2)}:claim`, { platform, name: ports.hostname });
       const c = claimed.body;
       if (claimed.status >= 300 || !isObject2(c) || typeof c.device_id !== "string" || typeof c.credential !== "string" || typeof c.socket_url !== "string")
         throw new Error(`could not claim the pairing (${problemOf(claimed)})`);
@@ -114070,13 +114958,13 @@ async function connectAgent(opts, ports) {
     const before = await registeredDirs(l);
     const unchanged = before.some((e) => e.dir === dir && e.agent === agent);
     const dirs = before.some((e) => e.dir === dir) ? before.map((e) => e.dir === dir ? { dir, agent } : e) : [...before, { dir, agent }];
-    await writeFile7(l.dirs, JSON.stringify(dirs, null, 2) + `
+    await writeFile8(l.dirs, JSON.stringify(dirs, null, 2) + `
 `, { mode: 384 });
     const wasBypass = await storedBypass(l);
     const allowBypass = opts.bypass ?? wasBypass;
-    await writeFile7(l.bypass, JSON.stringify({ allow_bypass: allowBypass }) + `
+    await writeFile8(l.bypass, JSON.stringify({ allow_bypass: allowBypass }) + `
 `, { mode: 384 });
-    const adapter = join17(ports.adapterPrefix, ADAPTER_ENTRY);
+    const adapter = join19(ports.adapterPrefix, ADAPTER_ENTRY);
     const config = {
       socket_url: device.socket_url,
       credential_file: l.credential,
@@ -114160,7 +115048,7 @@ async function connectAgent(opts, ports) {
       if (running !== null || registered)
         await stopEnvd(l, ports);
       pid = await ports.spawnDetached(envd.path, args, l.log);
-      await writeFile7(l.pid, JSON.stringify({ pid, bin: envd.path }) + `
+      await writeFile8(l.pid, JSON.stringify({ pid, bin: envd.path }) + `
 `, { mode: 384 });
     }
     const started = await awaitStart(l, pid, ports);
@@ -114258,14 +115146,14 @@ async function connectDisconnect(ports) {
 
 // ../cli/src/commands/connect-ports.ts
 import { spawn as spawn4, spawnSync as spawnSync3 } from "node:child_process";
-import { constants as constants2, closeSync as closeSync2, openSync as openSync2 } from "node:fs";
-import { access, mkdir as mkdir7, rm as rm3, statfs, writeFile as writeFile8 } from "node:fs/promises";
+import { constants as constants3, closeSync as closeSync2, openSync as openSync2 } from "node:fs";
+import { access, mkdir as mkdir8, rm as rm3, statfs, writeFile as writeFile9 } from "node:fs/promises";
 import { createRequire as createRequire3 } from "node:module";
-import { delimiter, dirname as dirname14, join as join18 } from "node:path";
+import { delimiter, dirname as dirname14, join as join20 } from "node:path";
 import { homedir as homedir3, hostname } from "node:os";
 function envdPackageOf(platform, arch) {
-  const key = `${platform}-${arch}`;
-  return key === "darwin-arm64" ? "@deepraxis/envd-darwin-arm64" : key === "linux-x64" ? "@deepraxis/envd-linux-x64-musl" : key === "linux-arm64" ? "@deepraxis/envd-linux-arm64-musl" : null;
+  const key2 = `${platform}-${arch}`;
+  return key2 === "darwin-arm64" ? "@deepraxis/envd-darwin-arm64" : key2 === "linux-x64" ? "@deepraxis/envd-linux-x64-musl" : key2 === "linux-arm64" ? "@deepraxis/envd-linux-arm64-musl" : null;
 }
 function praxisCliOf(execPath, entry) {
   const runtime = /(^|[\\/])(bun|node)(\.exe)?$/.test(execPath);
@@ -114325,9 +115213,9 @@ function run3(command, args) {
   const r = spawnSync3(command, args, { encoding: "utf8", timeout: 15000 });
   return { status: r.status ?? 1, stdout: r.stdout ?? "" };
 }
-async function waitFor(read, tries = 25) {
+async function waitFor(read2, tries = 25) {
   for (let i2 = 0;i2 < tries; i2++) {
-    const v = read();
+    const v = read2();
     if (v !== null)
       return v;
     await new Promise((r) => setTimeout(r, 200));
@@ -114348,16 +115236,16 @@ function realServicePorts(uid) {
   return {
     available: async () => uid !== 0 && (process.platform === "darwin" || run3("systemctl", ["--user", "show-environment"]).status === 0),
     install: async (spec) => {
-      await mkdir7(dirname14(spec.path), { recursive: true });
+      await mkdir8(dirname14(spec.path), { recursive: true });
       closeSync2(openSync2(spec.logPath, "a", 384));
       if (spec.kind === "launchd") {
         run3("launchctl", launchctl.bootout(uid, spec.name));
-        await writeFile8(spec.path, spec.text, { mode: 420 });
+        await writeFile9(spec.path, spec.text, { mode: 420 });
         const r = run3("launchctl", launchctl.bootstrap(uid, spec.path));
         if (r.status !== 0)
           throw new Error(`launchctl bootstrap ${launchctl.domain(uid)} ${spec.path} failed (exit ${r.status}); run \`praxis agent connect --no-service\` to start envd without a service`);
       } else {
-        await writeFile8(spec.path, spec.text, { mode: 420 });
+        await writeFile9(spec.path, spec.text, { mode: 420 });
         for (const args of [systemctl.reload, systemctl.enable(spec.name), systemctl.restart(spec.name)]) {
           const r = run3("systemctl", args);
           if (r.status !== 0)
@@ -114377,7 +115265,7 @@ function realServicePorts(uid) {
 }
 async function isExecutable(path2) {
   try {
-    await access(path2, constants2.X_OK);
+    await access(path2, constants3.X_OK);
     return true;
   } catch {
     return false;
@@ -114393,7 +115281,7 @@ async function readReply(response) {
 }
 function realConnectPorts(input) {
   const home = input.env.HOME || homedir3();
-  const configDir = join18(home, ".praxis", "cli");
+  const configDir = join20(home, ".praxis", "cli");
   const request = async (method, path2, body, headers) => readReply(await input.fetch(`${input.apiUrl}${path2}`, {
     method,
     headers: { ...headers, ...body === undefined ? {} : { "content-type": "application/json" } },
@@ -114410,13 +115298,13 @@ function realConnectPorts(input) {
     processEnv: input.env,
     praxisCli: praxisCliOf(process.execPath, process.argv[1]),
     configDir,
-    adapterPrefix: join18(configDir, "agent-adapter", "0.110.0"),
+    adapterPrefix: join20(configDir, "agent-adapter", "0.110.0"),
     homeDir: home,
     envdEnv: envdEnvironment(input.env),
     service: realServicePorts(process.getuid?.() ?? 0),
     desktopApp: async () => {
       try {
-        await access(join18(DESKTOP_APP, "Contents", "Helpers", "praxis-envd"), constants2.X_OK);
+        await access(join20(DESKTOP_APP, "Contents", "Helpers", "praxis-envd"), constants3.X_OK);
         return DESKTOP_APP;
       } catch {
         return null;
@@ -114446,7 +115334,7 @@ function realConnectPorts(input) {
         } catch {}
       }
       for (const dir of (input.env.PATH ?? "").split(delimiter)) {
-        const candidate = join18(dir, "praxis-envd");
+        const candidate = join20(dir, "praxis-envd");
         if (dir && await isExecutable(candidate))
           return { path: candidate, from: "path" };
       }
@@ -114457,10 +115345,10 @@ function realConnectPorts(input) {
       const f = await statfs(path2);
       return f.bavail * f.bsize;
     },
-    runNpm: (args) => new Promise((resolve17) => {
+    runNpm: (args) => new Promise((resolve18) => {
       const child = spawn4("npm", args, { stdio: "inherit" });
-      child.once("error", () => resolve17(127));
-      child.once("close", (code) => resolve17(code ?? 1));
+      child.once("error", () => resolve18(127));
+      child.once("close", (code2) => resolve18(code2 ?? 1));
     }),
     spawnDetached: async (command, args, logPath) => {
       const fd = openSync2(logPath, "a", 384);
@@ -114485,7 +115373,7 @@ function realConnectPorts(input) {
         process.kill(pid, "SIGTERM");
       } catch {}
     },
-    sleep: (ms) => new Promise((resolve17) => setTimeout(resolve17, ms)),
+    sleep: (ms) => new Promise((resolve18) => setTimeout(resolve18, ms)),
     exists: async (path2) => {
       try {
         await access(path2);
@@ -114528,7 +115416,7 @@ function decideOutputMode(input) {
     throw new UsageError("--format must be one of: human, agent, json");
   if (input.json && input.format && input.format !== "json")
     throw new UsageError("--json conflicts with --format " + input.format);
-  const agentName = agents.find(([key]) => Boolean(input.env[key]))?.[1];
+  const agentName = agents.find(([key2]) => Boolean(input.env[key2]))?.[1];
   const mode = input.json ? "json" : input.format ?? (input.stdoutIsTTY ? "human" : agentName ? "agent" : "json");
   return { mode, ...agentName ? { agentName } : {} };
 }
@@ -114536,28 +115424,28 @@ function decideOutputMode(input) {
 // ../cli/src/output/fields.ts
 var record = (value) => value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
 var groups = [["id"], ["name", "title", "display_name"], ["status", "state"], ["created_at", "created"]];
-var isExtraColumn = (key) => !groups.some((group) => group.includes(key));
+var isExtraColumn = (key2) => !groups.some((group) => group.includes(key2));
 function columnsFor(items) {
   const rows2 = items.map(record);
-  const keys2 = [...new Set(rows2.flatMap((row) => Object.keys(row)))];
+  const keys2 = [...new Set(rows2.flatMap((row3) => Object.keys(row3)))];
   const chosen = groups.flatMap((group) => {
-    const key = group.find((k) => keys2.includes(k));
-    return key ? [key] : [];
+    const key2 = group.find((k) => keys2.includes(k));
+    return key2 ? [key2] : [];
   });
   const standard = new Set([...groups.flat(), "object"]);
-  const extra = keys2.filter((key) => !standard.has(key) && rows2.some((row) => row[key] !== null && row[key] !== undefined) && rows2.every((row) => {
-    const v = row[key];
+  const extra = keys2.filter((key2) => !standard.has(key2) && rows2.some((row3) => row3[key2] !== null && row3[key2] !== undefined) && rows2.every((row3) => {
+    const v = row3[key2];
     return v === null || v === undefined || typeof v === "boolean" || typeof v === "number" || typeof v === "string" && [...v].length <= 24;
   })).slice(0, 2);
   return [...chosen, ...extra];
 }
-function timestamp(key, value) {
-  if (!/(?:_at|At)$|^(?:created|updated|started|finished|expires)$/.test(key))
+function timestamp(key2, value) {
+  if (!/(?:_at|At)$|^(?:created|updated|started|finished|expires)$/.test(key2))
     return;
   const time = typeof value === "number" ? Math.abs(value) < 100000000000 ? value * 1000 : value : typeof value === "string" && /^\d{4}-\d\d-\d\d[T ]/.test(value) ? Date.parse(value) : NaN;
   return Number.isFinite(time) ? new Date(time).toISOString() : undefined;
 }
-function relative6(iso, now) {
+function relative7(iso, now) {
   const delta = now - Date.parse(iso), seconds = Math.floor(Math.abs(delta) / 1000);
   if (Math.abs(delta) < 60000)
     return "just now";
@@ -114624,7 +115512,7 @@ function colorEnabled(mode, isTTY, env) {
   return isTTY;
 }
 function ansi(enabled) {
-  const wrap = (code, value) => enabled ? `\x1B[${code}m${value}\x1B[0m` : value;
+  const wrap = (code2, value) => enabled ? `\x1B[${code2}m${value}\x1B[0m` : value;
   return {
     dim: (s) => wrap(2, s),
     bold: (s) => wrap(1, s),
@@ -114640,10 +115528,10 @@ function plain(value) {
 
 // ../cli/src/output/list-columns.ts
 function workerStatus(item) {
-  const row = record(item), status = record(row.praxis).status;
+  const row3 = record(item), status = record(row3.praxis).status;
   if (typeof status !== "string")
     return item;
-  return { ...row, status };
+  return { ...row3, status };
 }
 var listProjections = {
   "application.workers.list": workerStatus
@@ -114694,19 +115582,19 @@ function table(items, ctx, paint) {
 `) + `
 `;
   const now = ctx.now ?? Date.now();
-  let rows2 = items.map((item) => columns.map((key) => {
-    const v = record(item)[key], iso = timestamp(key, v);
-    return plain(iso ? relative6(iso, now) : scalar(v));
+  let rows2 = items.map((item) => columns.map((key2) => {
+    const v = record(item)[key2], iso = timestamp(key2, v);
+    return plain(iso ? relative7(iso, now) : scalar(v));
   }));
-  let headers = columns.map((key) => key.toUpperCase());
-  let sizes = columns.map((_, i2) => Math.max(width(headers[i2]), ...rows2.map((row) => width(row[i2]))));
+  let headers = columns.map((key2) => key2.toUpperCase());
+  let sizes = columns.map((_, i2) => Math.max(width(headers[i2]), ...rows2.map((row3) => width(row3[i2]))));
   const budget = Math.max(1, ctx.columns ?? process.stdout.columns ?? 100);
   const overflow = () => sizes.reduce((a, b) => a + b, 0) + (sizes.length - 1) * 2 > budget;
   while (overflow() && columns.length > 1 && isExtraColumn(columns[columns.length - 1])) {
     columns.pop();
     headers = headers.slice(0, -1);
     sizes = sizes.slice(0, -1);
-    rows2 = rows2.map((row) => row.slice(0, -1));
+    rows2 = rows2.map((row3) => row3.slice(0, -1));
   }
   while (overflow()) {
     let index = -1;
@@ -114717,26 +115605,26 @@ function table(items, ctx, paint) {
       break;
     sizes[index]--;
   }
-  const line = (row, header) => row.map((v, i2) => {
+  const line = (row3, header) => row3.map((v, i2) => {
     const text3 = truncate(v, sizes[i2]);
     let styled = header ? paint.dim(text3) : text3;
     if (!header && ["status", "state"].includes(columns[i2])) {
       const color = /^(running|active|ready|succeeded|completed|enabled)$/i.test(v) ? paint.green : /^(pending|queued|starting|creating|paused)$/i.test(v) ? paint.yellow : /^(failed|error|cancelled|expired|disabled|deleted|purging|purged|suspended)$/i.test(v) ? paint.red : (s) => s;
       styled = color(text3);
     }
-    return styled + (i2 === row.length - 1 ? "" : " ".repeat(Math.max(0, sizes[i2] - width(text3))));
+    return styled + (i2 === row3.length - 1 ? "" : " ".repeat(Math.max(0, sizes[i2] - width(text3))));
   }).join("  ");
-  return [line(headers, true), ...rows2.map((row) => line(row, false))].join(`
+  return [line(headers, true), ...rows2.map((row3) => line(row3, false))].join(`
 `) + `
 `;
 }
 function objectView(data2, resource, id, ctx, paint) {
   let folded = false;
   const now = ctx.now ?? Date.now();
-  function value(key, v, depth) {
-    const iso = timestamp(key, v);
+  function value(key2, v, depth) {
+    const iso = timestamp(key2, v);
     if (iso)
-      return `${iso} (${relative6(iso, now)})`;
+      return `${iso} (${relative7(iso, now)})`;
     if (Array.isArray(v)) {
       if (v.every((x) => x === null || typeof x !== "object"))
         return v.map(scalar).map(plain).join(", ");
@@ -114860,7 +115748,7 @@ ${usage ? `usage: ${JSON.stringify(usage)}
     }
     case "list": {
       const items = projectList(result.items, result.op), columns = columnsFor(items);
-      const lines = columns.length ? ["|" + columns.map(cell).join("|") + "|", "|" + columns.map(() => "---").join("|") + "|", ...items.map((item) => "|" + columns.map((key) => cell(timestamp(key, record(item)[key]) ?? scalar(record(item)[key]))).join("|") + "|")] : [];
+      const lines = columns.length ? ["|" + columns.map(cell).join("|") + "|", "|" + columns.map(() => "---").join("|") + "|", ...items.map((item) => "|" + columns.map((key2) => cell(timestamp(key2, record(item)[key2]) ?? scalar(record(item)[key2]))).join("|") + "|")] : [];
       lines.push(result.total !== undefined ? `${result.items.length} of ${result.total} rows; more: \`${ctx.moreCommand ?? "praxis --help"}\`` : `${result.items.length} rows; ${result.nextCursor ? `more: \`${ctx.nextCommand ?? "praxis --help"}\`` : "end"}`);
       return { stdout: lines.join(`
 `) + `
@@ -114937,11 +115825,11 @@ function commandLine(words) {
 }
 function unlimitedCommand(words, parsed) {
   const args = [...words];
-  for (const [key, values] of Object.entries(parsed.flags)) {
-    if (key === "limit")
+  for (const [key2, values] of Object.entries(parsed.flags)) {
+    if (key2 === "limit")
       continue;
     for (const value of values)
-      args.push(`--${key}=${value}`);
+      args.push(`--${key2}=${value}`);
   }
   if (parsed.positional.length)
     args.push("--", ...parsed.positional);
@@ -114954,11 +115842,11 @@ function nextPageCommand(command, parsed, cursor) {
 }
 function pageCommand(words, parsed, flag, cursor) {
   const args = [...words, ...parsed.positional];
-  for (const [key, values] of Object.entries(parsed.flags)) {
-    if (["all", "cursor", "quiet", flag].includes(key))
+  for (const [key2, values] of Object.entries(parsed.flags)) {
+    if (["all", "cursor", "quiet", flag].includes(key2))
       continue;
     for (const value of values)
-      args.push(`--${key}=${value}`);
+      args.push(`--${key2}=${value}`);
   }
   args.push(`--${flag}=${cursor}`);
   return commandLine(args);
@@ -115012,9 +115900,9 @@ function listCommand(commands, selected, opts, org) {
 
 // ../cli/src/devops/tracking-notice.ts
 import { execFile as execFile2 } from "node:child_process";
-import { createHash as createHash7 } from "node:crypto";
-import { open as open2, stat as stat4, unlink as unlink3 } from "node:fs/promises";
-import { join as join19 } from "node:path";
+import { createHash as createHash9 } from "node:crypto";
+import { open as open3, stat as stat4, unlink as unlink3 } from "node:fs/promises";
+import { join as join21 } from "node:path";
 import { promisify } from "node:util";
 var run4 = promisify(execFile2);
 var interval = 10 * 60000;
@@ -115031,7 +115919,7 @@ async function claim(file) {
       return false;
     await unlink3(file);
   }
-  await (await open2(file, "wx", 384)).close();
+  await (await open3(file, "wx", 384)).close();
   return true;
 }
 async function trackingNotice(cwd, env) {
@@ -115050,8 +115938,8 @@ async function trackingNotice(cwd, env) {
 `).includes(`credential.https://${remote.host}.helper`))
       return;
     const dir = await git4("rev-parse", "--path-format=absolute", "--git-common-dir");
-    const key = createHash7("sha256").update(url).digest("hex");
-    if (!await claim(join19(dir, "praxis-tracking-" + key)))
+    const key2 = createHash9("sha256").update(url).digest("hex");
+    if (!await claim(join21(dir, "praxis-tracking-" + key2)))
       return;
     const head = await git4("ls-remote", "--symref", "origin", "HEAD");
     const branch = /^ref: refs\/heads\/([a-zA-Z0-9._/-]+)\tHEAD$/m.exec(head)?.[1];
@@ -115094,8 +115982,8 @@ function outputSession(write) {
 var genericHint = "Check PRAXIS_ENV and command arguments; add --debug for redacted request details.";
 var agentLoginAdvice = " If you are an agent, use `praxis-agent`: `praxis` signs in as a person.";
 var businessCode = (value) => typeof value === "string" && value.trim() && !/(?:Error|Exception)$/.test(value) ? value : undefined;
-var humanize = (code) => {
-  const words = code.toLowerCase().split("_").filter(Boolean).join(" ");
+var humanize = (code2) => {
+  const words = code2.toLowerCase().split("_").filter(Boolean).join(" ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 function authHint(source, env) {
@@ -115123,17 +116011,17 @@ function errorInput(error, ctx) {
   const serverText = (value) => typeof value === "string" && value.trim() ? value : undefined;
   let message2 = error instanceof Error ? error.message : "Unexpected error";
   const prefix = message2.match(/^([A-Z][A-Z0-9_]+):\s*/)?.[1];
-  const code = error instanceof UsageError ? error.code : businessCode(raw.code) ?? businessCode(nested.code) ?? businessCode(raw.error_code) ?? prefix ?? businessCode(sdk?.code) ?? (sdk?.status ? `HTTP_${sdk.status}` : sdk ? "API_ERROR" : "RUNTIME_ERROR");
+  const code2 = error instanceof UsageError ? error.code : businessCode(raw.code) ?? businessCode(nested.code) ?? businessCode(raw.error_code) ?? prefix ?? businessCode(sdk?.code) ?? (sdk?.status ? `HTTP_${sdk.status}` : sdk ? "API_ERROR" : "RUNTIME_ERROR");
   let stripped = false;
-  while (message2.startsWith(`${code}:`)) {
-    message2 = message2.slice(code.length + 1).trimStart();
+  while (message2.startsWith(`${code2}:`)) {
+    message2 = message2.slice(code2.length + 1).trimStart();
     stripped = true;
   }
   if (stripped)
-    message2 = `${humanize(code)}${message2 ? `: ${message2}` : ""}`;
+    message2 = `${humanize(code2)}${message2 ? `: ${message2}` : ""}`;
   const status = sdk?.status, request_id = sdk?.requestId;
   message2 = serverText(problem?.detail) ?? serverText(problem?.title) ?? message2;
-  const authFailure = status === 401 || ["NOT_LOGGED_IN", "UNAUTHENTICATED", "TOKEN_REVOKED", "LOGIN_FAILED", "MANAGED_LOGIN_EXPIRED"].includes(code);
+  const authFailure = status === 401 || ["NOT_LOGGED_IN", "UNAUTHENTICATED", "TOKEN_REVOKED", "LOGIN_FAILED", "MANAGED_LOGIN_EXPIRED"].includes(code2);
   const source = ctx.credentialSource ?? "login";
   let hint3 = genericHint;
   if (error instanceof UsageError)
@@ -115152,7 +116040,7 @@ function errorInput(error, ctx) {
     hint3 = "Rate limited; retry later.";
   else if (status !== undefined && status >= 500)
     hint3 = `Server error; retry later.${request_id ? ` Request id: ${request_id}.` : ""}`;
-  return { kind: "error", code, message: message2, hint: hint3, ...details !== undefined ? { details } : {}, ...problem !== undefined ? { problem } : {}, env: ctx.env, ...authFailure ? { credential_source: source } : {}, ...status !== undefined ? { status } : {}, ...request_id ? { request_id } : {} };
+  return { kind: "error", code: code2, message: message2, hint: hint3, ...details !== undefined ? { details } : {}, ...problem !== undefined ? { problem } : {}, env: ctx.env, ...authFailure ? { credential_source: source } : {}, ...status !== undefined ? { status } : {}, ...request_id ? { request_id } : {} };
 }
 
 // ../cli/src/output/progress.ts
@@ -115182,7 +116070,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.3";
+var version2 = "0.1.3+plugin.0.5.7";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -115259,20 +116147,20 @@ var defaults = {
   columns: process.stdout.columns ?? 100,
   readFile: (path2) => readFile17(path2, "utf8"),
   readBytes: (path2) => readFile17(path2),
-  sha256: async (bytes) => createHash17("sha256").update(bytes).digest("hex"),
+  sha256: async (bytes) => createHash19("sha256").update(bytes).digest("hex"),
   async readStdin() {
     const chunks = [];
     for await (const chunk of process.stdin)
       chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
     return Buffer.concat(chunks).toString("utf8");
   },
-  ask: () => new Promise((resolve26) => {
+  ask: () => new Promise((resolve27) => {
     const input = createInterface({ input: process.stdin, terminal: false });
     input.once("line", (line) => {
-      resolve26(/^(y|yes)$/i.test(line.trim()));
+      resolve27(/^(y|yes)$/i.test(line.trim()));
       input.close();
     });
-    input.once("close", () => resolve26(false));
+    input.once("close", () => resolve27(false));
   }),
   async openBrowser(url) {
     try {
@@ -115280,27 +116168,27 @@ var defaults = {
       if (!["https:", "http:"].includes(parsed.protocol))
         return;
       const cmd = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
-      await new Promise((resolve26, reject) => {
+      await new Promise((resolve27, reject) => {
         const child = spawn8(cmd[0], cmd.slice(1), { stdio: "ignore" });
         child.once("error", reject);
-        child.once("close", () => resolve26());
+        child.once("close", () => resolve27());
       });
     } catch {}
   },
-  wait: (ms) => new Promise((resolve26) => setTimeout(resolve26, ms)),
+  wait: (ms) => new Promise((resolve27) => setTimeout(resolve27, ms)),
   render,
-  spawn: (cmd, args, options) => new Promise((resolve26, reject) => {
+  spawn: (cmd, args, options) => new Promise((resolve27, reject) => {
     const child = spawn8(cmd, args, { cwd: options.cwd, stdio: ["ignore", 2, 2] });
     child.once("error", reject);
-    child.once("close", (code) => resolve26(code ?? 1));
+    child.once("close", (code2) => resolve27(code2 ?? 1));
   }),
-  spawnCapture: (cmd, args, options) => new Promise((resolve26, reject) => {
+  spawnCapture: (cmd, args, options) => new Promise((resolve27, reject) => {
     const child = spawn8(cmd, args, { cwd: options.cwd, stdio: ["ignore", "pipe", "pipe"] });
     const chunks = [];
     child.stdout.on("data", (c) => chunks.push(c));
     child.stderr.on("data", (c) => chunks.push(c));
     child.once("error", reject);
-    child.once("close", (code) => resolve26({ code: code ?? 1, output: Buffer.concat(chunks).toString("utf8") }));
+    child.once("close", (code2) => resolve27({ code: code2 ?? 1, output: Buffer.concat(chunks).toString("utf8") }));
   }),
   has: (bin) => spawnSync4(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" }).status === 0,
   cwd: process.cwd()
@@ -115318,13 +116206,13 @@ function flagPortsFor(ports, context2, emit, connect) {
     readFile: ports.readFile,
     git: async (args) => (await ports.spawnCapture("git", [...args], { cwd: ports.cwd })).output,
     client: connect,
-    writeFile: (path2, text3) => writeFile16(path2, text3, "utf8"),
+    writeFile: (path2, text3) => writeFile17(path2, text3, "utf8"),
     mkdir: async (path2) => {
-      await mkdir14(path2, { recursive: true });
+      await mkdir15(path2, { recursive: true });
     },
     sources: async () => (await Promise.resolve().then(() => (init_check_flags(), exports_check_flags))).repositorySources(ports.cwd),
     loadRegistry: async (path2) => {
-      const file = resolve25(ports.cwd, path2);
+      const file = resolve26(ports.cwd, path2);
       if (!existsSync10(file))
         throw missingRegistry(path2);
       return (await import(pathToFileURL(file).href)).FLAGS ?? {};
@@ -115362,16 +116250,16 @@ function toolPortsFor(ports, context2, emit) {
       }
     },
     git: (args, cwd) => ports.spawnCapture("git", args, { cwd }),
-    run: (cmd, args, cwd) => new Promise((resolve26, reject) => {
+    run: (cmd, args, cwd) => new Promise((resolve27, reject) => {
       const child = spawn8(cmd, args, { cwd, stdio: "inherit" });
       child.once("error", reject);
-      child.once("close", (code) => resolve26(code ?? 1));
+      child.once("close", (code2) => resolve27(code2 ?? 1));
     }),
     runQuiet: (cmd, args, cwd) => ports.spawn(cmd, args, { cwd })
   };
 }
-async function main3(argv, injected = {}) {
-  const ports = { ...defaults, ...injected };
+async function main3(argv, injected2 = {}) {
+  const ports = { ...defaults, ...injected2 };
   const secrets = [];
   const profile = ports.profile;
   const loginAdvice = "Run `praxis-agent login --agent <agent>`.";
@@ -115579,7 +116467,7 @@ Examples:
     };
     const auth2 = profile ? profile.auth({ config: config2, fetch: wireFetch, now: ports.now, remember: (s) => {
       secrets.push(s);
-    } }) : credentials(config2, ports.env, {
+    } }) : credentials2(config2, ports.env, {
       fetch: wireFetch,
       now: ports.now,
       path: path2,
@@ -115639,9 +116527,9 @@ Examples:
       await prepareMultipart(op, opts);
       ctx.listCommand = listCommand(commands, selected.command, opts, org);
       await confirm(op.http === "DELETE" ? "delete" : selected.command.words.at(-1));
-      const sdkName = `praxis.${op.resource}.${op.method}`, notice = deprecatedMethods[sdkName];
-      if (notice)
-        emit({ kind: "message", channel: "stderr", text: deprecationMessage(sdkName, notice) });
+      const sdkName = `praxis.${op.resource}.${op.method}`, notice2 = deprecatedMethods[sdkName];
+      if (notice2)
+        emit({ kind: "message", channel: "stderr", text: deprecationMessage(sdkName, notice2) });
       if (!quiet)
         stopProgress = startProgress(ctx);
       const client2 = await auth2.client(org);
@@ -115720,7 +116608,7 @@ Examples:
       const engine = parsed.flags.engine?.[0];
       if (engine !== undefined && engine !== "tofu")
         throw new UsageError(`unknown deploy engine ${String(engine)}`, "Omit --engine; the built-in engine is the default (ADR-110).");
-      const f = (key) => parsed.flags[key]?.[0];
+      const f = (key2) => parsed.flags[key2]?.[0];
       if (parsed.flags.capabilities) {
         emit({ kind: "message", channel: "stdout", text: JSON.stringify(deployCapabilities(version2)) });
         return 0;
@@ -115817,7 +116705,7 @@ Examples:
       return await devopsTool({ kind: "scaffold", path: parsed.positional[0] }, toolPortsFor(ports, ctx, emit));
     }
     if (name === "devops checkpoint register") {
-      const f = (key) => parsed.flags[key]?.[0];
+      const f = (key2) => parsed.flags[key2]?.[0];
       return await devopsCheckpointRegister({
         env: f("env"),
         target: f("target"),
@@ -115837,9 +116725,9 @@ Examples:
         cwd: ports.cwd,
         readFile: ports.readFile,
         readLiveVersion: async (worker, env) => {
-          const config3 = join30(ports.cwd, f("target") ?? "", "wrangler.jsonc");
-          const { code, output } = await ports.spawnCapture("wrangler", ["deployments", "list", "--name", worker, ...wranglerEnvArgs(env), "--config", config3, "--json"], { cwd: ports.cwd });
-          if (code !== 0)
+          const config3 = join32(ports.cwd, f("target") ?? "", "wrangler.jsonc");
+          const { code: code2, output } = await ports.spawnCapture("wrangler", ["deployments", "list", "--name", worker, ...wranglerEnvArgs(env), "--config", config3, "--json"], { cwd: ports.cwd });
+          if (code2 !== 0)
             throw new Error(`wrangler could not list the deployments of ${worker} (${env}): ${output.trim()}`);
           const live = liveVersionOf(jsonIn(output));
           if (live === null)
@@ -115870,9 +116758,9 @@ Examples:
         engine: codeRefactorEngine(),
         hasFile: (path3) => existsSync10(path3),
         readFile: ports.readFile,
-        writeFile: (path3, text3) => writeFile16(path3, text3, "utf8"),
+        writeFile: (path3, text3) => writeFile17(path3, text3, "utf8"),
         mkdir: async (path3) => {
-          await mkdir14(path3, { recursive: true });
+          await mkdir15(path3, { recursive: true });
         },
         git: (args, cwd) => ports.spawnCapture("git", args, { cwd })
       });
@@ -115924,14 +116812,14 @@ Examples:
           git: async (args) => (await ports.spawnCapture("git", [...args], { cwd: ports.cwd })).output,
           client: async () => await auth2.client(org)
         });
-      const f = (key) => parsed.flags[key]?.[0];
+      const f = (key2) => parsed.flags[key2]?.[0];
       if (parsed.flags["record-impact"]) {
         const launch = planRecordImpactLaunch({ execPath: process.execPath, argv: process.argv, env: process.env, root: await checkoutRoot(ports.cwd, ports.readFile) });
         if (launch !== undefined)
-          return await new Promise((resolve26, reject) => {
+          return await new Promise((resolve27, reject) => {
             const child = spawn8(launch.cmd, launch.args, { cwd: ports.cwd, env: launch.env, stdio: "inherit" });
             child.once("error", reject);
-            child.once("close", (code) => resolve26(code ?? 1));
+            child.once("close", (code2) => resolve27(code2 ?? 1));
           });
       }
       const recordPorts = {
@@ -116046,7 +116934,7 @@ Examples:
     if (name === "auth header") {
       if (!ports.env.PRAXIS_CWD)
         throw new UsageError("an agent's login lives in a directory: set PRAXIS_CWD", "Run it as `PRAXIS_CWD=<the agent's directory> praxis auth header`; the headersHelper sets PRAXIS_CWD to ${CLAUDE_PROJECT_DIR:-$PWD}.");
-      const directoryAuth = credentials(config2, {}, {
+      const directoryAuth = credentials2(config2, {}, {
         fetch: wireFetch,
         now: ports.now,
         path: path2,
@@ -116100,7 +116988,7 @@ Examples:
           const homeStorage = storageLocation({ ...ports.env, PRAXIS_CWD: undefined }, config2.env, home);
           const homeLegacy = legacyLoginPath(config2.env, home);
           const homeStore = storeFor(config2.env, { file: homeStorage.file, legacyPath: homeLegacy }, secretStore);
-          const homeAuth = credentials(config2, {}, { fetch: wireFetch, now: ports.now, path: homeStorage.file, store: homeStore, remember: (s) => {
+          const homeAuth = credentials2(config2, {}, { fetch: wireFetch, now: ports.now, path: homeStorage.file, store: homeStore, remember: (s) => {
             secrets.push(s);
           }, via: "home", dir: home, legacyPath: homeLegacy });
           const caller = await homeAuth.get(org).catch((error) => {
@@ -116261,7 +117149,7 @@ Examples:
           agent,
           secrets,
           cli: "praxis agent",
-          stateDir: join30(ports.env.HOME || homedir5(), ".praxis", "cli"),
+          stateDir: join32(ports.env.HOME || homedir5(), ".praxis", "cli"),
           headers: async () => {
             const credential = await auth2.get(agentOrgId);
             return { Authorization: `Bearer ${credential.token}`, ...credential.source === "api-key" ? { "X-API-Key": credential.token } : {} };
@@ -116425,36 +117313,36 @@ function facade(session) {
 }
 function withoutCredentialVariables(env) {
   const clean = {};
-  for (const [key, value] of Object.entries(env))
-    if (!CREDENTIAL_VARIABLE.test(key))
-      clean[key] = value;
+  for (const [key2, value] of Object.entries(env))
+    if (!CREDENTIAL_VARIABLE.test(key2))
+      clean[key2] = value;
   return clean;
 }
 function scrubProcessEnvironment(env = process.env) {
-  for (const key of Object.keys(env))
-    if (CREDENTIAL_VARIABLE.test(key) && key !== "PRAXIS_AGENT" && key !== "PRAXIS_ASSUME_AGENT")
-      delete env[key];
+  for (const key2 of Object.keys(env))
+    if (CREDENTIAL_VARIABLE.test(key2) && key2 !== "PRAXIS_AGENT" && key2 !== "PRAXIS_ASSUME_AGENT")
+      delete env[key2];
 }
 
 // src/registry.ts
-import { chmodSync as chmodSync2, mkdirSync as mkdirSync4, readFileSync as readFileSync11, renameSync as renameSync3, writeFileSync as writeFileSync6 } from "node:fs";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync5, readFileSync as readFileSync13, renameSync as renameSync4, writeFileSync as writeFileSync7 } from "node:fs";
 import { dirname as dirname24 } from "node:path";
 function ensurePrivateDir(dir) {
-  mkdirSync4(dir, { recursive: true, mode: 448 });
+  mkdirSync5(dir, { recursive: true, mode: 448 });
   chmodSync2(dir, 448);
 }
 function writeJsonAtomic(path2, value) {
   ensurePrivateDir(dirname24(path2));
   const temporary = `${path2}.${process.pid}.tmp`;
-  writeFileSync6(temporary, JSON.stringify(value, null, 2) + `
+  writeFileSync7(temporary, JSON.stringify(value, null, 2) + `
 `, { mode: 384 });
   chmodSync2(temporary, 384);
-  renameSync3(temporary, path2);
+  renameSync4(temporary, path2);
 }
-function readObject(path2, key) {
+function readObject(path2, key2) {
   try {
-    const value = JSON.parse(readFileSync11(path2, "utf8"));
-    const inner = value?.[key];
+    const value = JSON.parse(readFileSync13(path2, "utf8"));
+    const inner = value?.[key2];
     return inner && typeof inner === "object" && !Array.isArray(inner) ? inner : {};
   } catch {
     return {};
@@ -116486,20 +117374,20 @@ function idOfNumber(index, number) {
 
 // src/workspace.ts
 import { existsSync as existsSync11, realpathSync } from "node:fs";
-import { dirname as dirname25, resolve as resolve26 } from "node:path";
+import { dirname as dirname25, resolve as resolve27 } from "node:path";
 var realFs = {
   exists: existsSync11,
   realpath: (path2) => {
     try {
       return realpathSync(path2);
     } catch {
-      return resolve26(path2);
+      return resolve27(path2);
     }
   }
 };
 function startingDirectory(env, cwd) {
   const named = env.CLAUDE_PROJECT_DIR?.trim();
-  return named ? resolve26(cwd, named) : cwd;
+  return named ? resolve27(cwd, named) : cwd;
 }
 function workspaceRootOf(start, fs = realFs) {
   const real = fs.realpath(start);
@@ -116607,7 +117495,7 @@ class AgentSession {
     this.ports.remember(tokens.access_token);
     if (!this.auth || this.authFor !== tokens.access_token) {
       const { config: config2, layout } = this.ports;
-      this.auth = credentials(config2, {}, {
+      this.auth = credentials2(config2, {}, {
         fetch: this.ports.fetch,
         now: this.ports.now,
         path: file,
@@ -116684,20 +117572,20 @@ Files: ~/.praxis-agent only (credentials, state, workspaces.json, index.json).
 `;
 
 // src/layout.ts
-import { join as join31 } from "node:path";
+import { join as join33 } from "node:path";
 var AGENT_HOME_NAME = ".praxis-agent";
 function layoutOf2(home) {
-  const root = join31(home, AGENT_HOME_NAME);
-  const credentialsRoot = join31(root, "credentials");
+  const root = join33(home, AGENT_HOME_NAME);
+  const credentialsRoot = join33(root, "credentials");
   return {
     root,
     credentialsRoot,
-    workspacesFile: join31(root, "workspaces.json"),
-    indexFile: join31(root, "index.json"),
-    credentialDir: (id) => join31(credentialsRoot, id),
-    credentialFile: (id, env) => join31(credentialsRoot, id, `${env}.json`),
-    stateDir: (id) => join31(root, "state", id),
-    lastLogoutFile: (id, env) => join31(root, "state", id, `last-logout-${env}.json`)
+    workspacesFile: join33(root, "workspaces.json"),
+    indexFile: join33(root, "index.json"),
+    credentialDir: (id) => join33(credentialsRoot, id),
+    credentialFile: (id, env) => join33(credentialsRoot, id, `${env}.json`),
+    stateDir: (id) => join33(root, "state", id),
+    lastLogoutFile: (id, env) => join33(root, "state", id, `last-logout-${env}.json`)
   };
 }
 
@@ -116763,13 +117651,13 @@ async function login2(options, d) {
   });
   const exchanged = new Map;
   const exchange = (org) => {
-    const key = org ?? "";
-    if (!exchanged.has(key))
-      exchanged.set(key, identityRpc(config2, d.fetch, "identity.oauthToken.exchange", { access_token: person.tokens.access_token, ...org ? { organization_id: org } : {} }).then((r) => {
+    const key2 = org ?? "";
+    if (!exchanged.has(key2))
+      exchanged.set(key2, identityRpc(config2, d.fetch, "identity.oauthToken.exchange", { access_token: person.tokens.access_token, ...org ? { organization_id: org } : {} }).then((r) => {
         remember(r.access_token);
         return r;
       }));
-    return exchanged.get(key);
+    return exchanged.get(key2);
   };
   const api2 = async (method2, path2, body, org) => {
     const token2 = (await exchange(org)).access_token;
@@ -116871,15 +117759,15 @@ async function liveLogin(agentId, d) {
       d.secrets.push(exchanged.access_token);
     return true;
   } catch (error) {
-    const code = error instanceof PraxisError ? error.code : "UNREACHABLE";
-    d.io.err(`The existing login of ${agentId} was not accepted by the platform (${code}); asking for a new approval in the browser.`);
+    const code2 = error instanceof PraxisError ? error.code : "UNREACHABLE";
+    d.io.err(`The existing login of ${agentId} was not accepted by the platform (${code2}); asking for a new approval in the browser.`);
     return false;
   }
 }
 async function endPersonSession(config2, fetchImpl, exchange) {
   const token2 = (await exchange()).access_token;
   const page = await identityRpc(config2, fetchImpl, "identity.session.list", { as: token2, page_size: 50 }, token2);
-  const current2 = page.data.find((row) => row.current);
+  const current2 = page.data.find((row3) => row3.current);
   if (current2)
     await identityRpc(config2, fetchImpl, "identity.session.revoke", { as: token2, session_id: current2.id }, token2);
 }
@@ -116927,12 +117815,12 @@ async function pick(d, api2, organizationsOf) {
     }
     if (n2 === rows2.length + 1)
       return await createAgent2(d, api2, organizations);
-    const row = rows2[n2 - 1];
-    if (!row.agent.computer_id) {
+    const row3 = rows2[n2 - 1];
+    if (!row3.agent.computer_id) {
       io.err("That agent has no platform computer, so it cannot be logged in. Choose another.");
       continue;
     }
-    return { agent: row.agent, organization: row.organization };
+    return { agent: row3.agent, organization: row3.organization };
   }
 }
 async function createAgent2(d, api2, organizations) {
@@ -116985,12 +117873,12 @@ function loginTool(ports) {
   const start = (options) => {
     const lines = [];
     let opened = () => {};
-    const code = new Promise((resolve27) => {
-      opened = resolve27;
+    const code2 = new Promise((resolve28) => {
+      opened = resolve28;
     });
     const end = ports.run(options, (line) => lines.push(line), () => opened()).then(() => ({ ok: true }), (error) => ({ ok: false, reason: [error instanceof Error ? error.message : String(error), error?.hint].filter(Boolean).join(`
 `) }));
-    return { lines, code, end };
+    return { lines, code: code2, end };
   };
   return async (args) => {
     const asked = args ?? {};
@@ -119710,7 +120598,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.3";
+var VERSION = "0.1.3+plugin.0.5.7";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
@@ -119807,7 +120695,7 @@ class AgentBinding {
 }
 function agentsOnThisMachine(layout) {
   try {
-    return readdirSync3(layout.credentialsRoot);
+    return readdirSync4(layout.credentialsRoot);
   } catch {
     return [];
   }
@@ -119827,8 +120715,8 @@ async function run7(d) {
 function exitCodeOf(error) {
   if (error instanceof UsageError)
     return 2;
-  const code = error?.code;
-  return code === "NOT_LOGGED_IN" || code === "CREDENTIAL_REFUSED" ? 2 : 1;
+  const code2 = error?.code;
+  return code2 === "NOT_LOGGED_IN" || code2 === "CREDENTIAL_REFUSED" ? 2 : 1;
 }
 async function dispatch(d, secrets) {
   const first = splitOwnFlags(d.argv).rest.find((a) => !a.startsWith("-"));
@@ -119984,21 +120872,26 @@ If the login has ended, call the login tool.`,
       err2.push(text4);
     } };
     let failure2;
-    let code = 1;
+    let code2 = 1;
     try {
       const id = needAgent();
       session.stored();
-      const codex = d.env.PRAXIS_CODEX_HOOK === "1";
-      const claude = d.env.PRAXIS_CLAUDE_HOOK === "1";
+      const codex2 = d.env.PRAXIS_CODEX_HOOK === "1";
+      const claude2 = d.env.PRAXIS_CLAUDE_HOOK === "1";
       const goalHooks = goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE);
-      const organization = goalHooks && codex !== claude ? readIndex(layout)[id]?.organization_id : undefined;
-      const hostBinding = organization ? codex ? { host: "codex", organization, sessions: join32(d.env.CODEX_HOME || join32(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
-      code = await runMemoryShell({ ...shell(id), io: captured, hostBinding }, command, memoryOptions);
+      const organization = goalHooks && codex2 !== claude2 ? readIndex(layout)[id]?.organization_id : undefined;
+      const hostBinding = organization ? codex2 ? { host: "codex", organization, sessions: join34(d.env.CODEX_HOME || join34(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
+      code2 = await runMemoryShell({
+        ...shell(id),
+        io: captured,
+        hostBinding,
+        observationRoot: config2.env === "develop" && d.env.PRAXIS_ENV === "develop" && hostBinding ? hostBinding.host === "codex" ? hostBinding.sessions : join34(d.env.CLAUDE_CONFIG_DIR || join34(d.home, ".claude"), "projects") : undefined
+      }, command, memoryOptions);
     } catch (error) {
       failure2 = error;
       err2.push(error instanceof Error ? error.message : String(error));
     }
-    if (code === 0) {
+    if (code2 === 0) {
       if (out.length)
         d.shell.stdout(out.join(`
 `));
@@ -120103,7 +120996,7 @@ function realDeps(argv) {
     home: process.env.HOME || homedir6(),
     fetch: wrapped,
     now: () => Date.now(),
-    wait: (ms) => new Promise((resolve27) => setTimeout(resolve27, ms)),
+    wait: (ms) => new Promise((resolve28) => setTimeout(resolve28, ms)),
     openBrowser: async (url) => {
       if (!tty && argv[0] !== "mcp")
         return;
@@ -120121,17 +121014,17 @@ function realDeps(argv) {
 `);
       },
       tty,
-      ask: (question) => new Promise((resolve27) => {
+      ask: (question) => new Promise((resolve28) => {
         const rl = createInterface2({ input: process.stdin, output: process.stderr, terminal: true });
         let answered3 = false;
         rl.question(question, (answer) => {
           answered3 = true;
           rl.close();
-          resolve27(answer);
+          resolve28(answer);
         });
         rl.once("close", () => {
           if (!answered3)
-            resolve27(null);
+            resolve28(null);
         });
       })
     },

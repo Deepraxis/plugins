@@ -234,7 +234,7 @@ async function wait(session, codex) {
     queueNotice(session, hint, directory(), async text =>
       new Promise(resolve => execFile("codex", ["queue", "--thread", session, "--message", text],
         { timeout: 10000 }, error => resolve(!error)))),
-    pause, nextDelay);
+    pause, nextDelay, () => resolveBundledCli(installed));
   let ack = "";
   for (let delay = 0; ;) {
     const cli = resolveBundledCli(installed);
