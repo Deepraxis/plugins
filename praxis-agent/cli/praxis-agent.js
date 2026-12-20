@@ -115182,7 +115182,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.2";
+var version2 = "0.1.3";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -119710,9 +119710,9 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.2";
-function goalHooksEnabled(environment2, optIn) {
-  return environment2 === "develop" || environment2 === "production" && optIn === "1";
+var VERSION = "0.1.3";
+function goalHooksEnabled(environment2, override) {
+  return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
 var VALUE_FLAGS = new Set(["agent", "timeout", "session", "hook", "handles", "words", "content", "kind", "why", "reuse-when", "evidence", "supersedes", "about"]);
 var BOOLEAN_FLAGS = new Set(["rebind", "relogin", "json", "help", "version"]);
