@@ -26,6 +26,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" ]; then PRAXIS_CLAUDE_HOOK=1 node \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" memory --hook UserPromptSubmit >/dev/null 2>&1 || true; fi",
+            "timeout": 8
+          }
+        ]
+      }
     ]
   }
 }

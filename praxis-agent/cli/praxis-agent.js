@@ -38039,7 +38039,7 @@ async function runMemoryShell(p, which, flags) {
     if (!io.stdin.isTTY)
       for await (const chunk of io.stdin)
         raw += chunk;
-    const live = hostBinding && p.env === "develop" && p.observationRoot ? livePorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw, flags.hook, p.observationRoot, p.secrets) : undefined;
+    const live = hostBinding && p.observationRoot ? livePorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw, flags.hook, p.observationRoot, p.secrets) : undefined;
     const compact = live ?? (hostBinding && compactPorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw));
     if (live && flags.hook === "UserPromptSubmit") {
       await live.promptFrame();
@@ -74598,7 +74598,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.projects.units",
     method: "create",
-    summary: "Open a unit for a change",
+    summary: "Open a Code Space for a change",
     description: "Open the machine a change is developed on: one machine, one unit. Most callers never need this — opening a change opens its unit by itself — so call it to retry an automatic open that failed, or to open a unit for a change that has none yet. The unit is created from the project's development workspace settings, starts from the stage template, and checks out the change's branch. The change must exist in this project and must not be abandoned; a project holds at most one live unit per change, so a second call for the same change answers 409 UNIT_EXISTS_FOR_CHANGE instead of opening another (send requestId to make a retry of this same open answer the unit the first call made). The call answers at once with the unit in phase provisioning — no machine has been placed yet — and the sandbox's answer is folded into the same unit afterwards; read the unit to watch it reach available. A refusal never leaves a unit behind.",
     http: "POST",
     path: "/devops/v1/projects/{project}/units",
@@ -75830,7 +75830,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.units",
     method: "delete",
-    summary: "Delete a unit",
+    summary: "Delete a Code Space",
     description: "Destroy the unit and the machine behind it: the sandbox kills the machine, the unit moves to deleted, and its record stays for history. A unit holding uncommitted or unpushed work is refused with 409 UNIT_UNPUSHED_WORK so that work is not lost by accident; send force true to delete it anyway, which is what the Console offers behind a confirmation. Deleting an already deleted unit succeeds and changes nothing. Deleting is one-way: a deleted unit is never started again; open a new one for the change instead.",
     http: "DELETE",
     path: "/devops/v1/units/{id}",
@@ -75855,7 +75855,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.units",
     method: "retrieve",
-    summary: "Retrieve a unit",
+    summary: "Retrieve a Code Space",
     description: "Read one unit in full: its phase, the sandbox handle of its machine, its spec, and what its git checkout last showed. expand=transitions adds the most recent 20 transition records, which is how a caller sees what was asked of the machine and how each ask ended without paging the transitions collection. The phase is what the machine last reported and observedAt says when, so read it repeatedly after opening, starting or stopping a unit to watch the phase settle. A unit belonging to another organization answers UNIT_NOT_FOUND, exactly as an unknown id does.",
     http: "GET",
     path: "/devops/v1/units/{id}",
@@ -75933,7 +75933,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.units",
     method: "exec",
-    summary: "Run a command inside a unit",
+    summary: "Run a command inside a Code Space",
     description: "Run one command inside the unit's own machine, and answer what it printed: exitCode, stdout and stderr, verbatim (the sandbox already caps their length). This is the door for a caller that holds no reach of the machine on its own — an agent whose credential opens development units — and it goes through the unit, the way `gh codespace ssh` goes through the codespace rather than the VM underneath. The command's environment carries the caller's signature — GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL are the caller's Git identity: its current display name, followed by (Praxis Agent) when it is an agent, and the noreply address of its id — so a commit made here is signed by whoever ran it, and a checkout that has no user.email of its own is configured with the change's initiator when the unit is created. cwd defaults to the unit's repository directory. timeoutMs is the command's own budget: it defaults to 120000 milliseconds and may not exceed 600000, and that 600000 ceiling is fixed. The caller's budget can be shorter than the command's: a codemode program is stopped after 240 seconds and takes no answer back, whatever timeoutMs says, so an exec called from codemode cannot be awaited for longer than 240 seconds, and a task that needs longer belongs in the background, polled for its result, not in one long foreground call. When a command is stopped at its budget the answer is exitCode 124 with whatever it had already printed in stdout and stderr, so a stopped command shows its output instead of an empty result. A non-zero exit code is a result, not an error: it comes back in exitCode and is recorded on the unit's transitions as EXIT_<code> with the first line of stderr. The call needs a unit that is available with a machine and has no other operation in flight; otherwise it answers 409 UNIT_INVALID_STATE and nothing was run. An exec whose caller was cut off counts as in flight: the command may still be running on the machine, the unit keeps reading phase available, and the next exec is refused until that transition settles — by itself when the command ends, or at its own timeoutMs plus a minute at the latest — so read the unit with its transitions expanded — the newest transition is that operation while its finishedAt is null — wait for it to finish, and retry without restarting the unit. A unit of another organization answers 404 UNIT_NOT_FOUND, exactly as an unknown id does. The machine holds no git credential, so a commit made here still reaches the remote through devops.units.push; a command that fails to run at all answers 500 EXECUTION_FAILED and the machine's own words are in the unit's transitions.",
     http: "POST",
     path: "/devops/v1/units/{id}:exec",
@@ -76027,7 +76027,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.units",
     method: "start",
-    summary: "Start a unit",
+    summary: "Start a Code Space",
     description: "Start a stopped unit: the sandbox resumes its machine and the unit moves from shutdown back to available. Starting a unit that is already available, one that is deleted or failed, or one with another transition still in flight is refused with 409 UNIT_INVALID_STATE rather than queued; read the unit to see its phase first. The call answers once the transition is recorded, which can be before the machine is ready, so read the unit again for the observed phase.",
     http: "POST",
     path: "/devops/v1/units/{id}:start",
@@ -76045,7 +76045,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
   {
     resource: "devops.units",
     method: "stop",
-    summary: "Stop a unit",
+    summary: "Stop a Code Space",
     description: "Stop a running unit: the sandbox pauses its machine and the unit moves from available to shutting_down and then shutdown. A stopped unit is kept, not destroyed — start it again to resume the same machine — and it is destroyed only when its retention expires or it is deleted. Stopping a unit that is not available, or one with another transition in flight, is refused with 409 UNIT_INVALID_STATE; read the unit to see its phase first. A stop sent by a caller is also refused while a session is attached to the unit (409 UNIT_ATTACHED) and during the first ten minutes after its machine came up (409 UNIT_RECENTLY_STARTED), because work is about to start or is under way; the refusal is recorded as a failed stop in the unit's transitions, and nothing is stopped. Send force true when you mean to stop it anyway, for example a check that starts a unit, reads it and stops it again. A stopped unit starts again by itself when a session attaches or connects.",
     http: "POST",
     path: "/devops/v1/units/{id}:stop",
@@ -116070,7 +116070,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.3+plugin.0.5.7";
+var version2 = "0.1.4+plugin.0.5.8";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120598,7 +120598,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.3+plugin.0.5.7";
+var VERSION = "0.1.4+plugin.0.5.8";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
@@ -120885,7 +120885,7 @@ If the login has ended, call the login tool.`,
         ...shell(id),
         io: captured,
         hostBinding,
-        observationRoot: config2.env === "develop" && d.env.PRAXIS_ENV === "develop" && hostBinding ? hostBinding.host === "codex" ? hostBinding.sessions : join34(d.env.CLAUDE_CONFIG_DIR || join34(d.home, ".claude"), "projects") : undefined
+        observationRoot: hostBinding && (config2.env === "production" || d.env.PRAXIS_ENV === "develop") ? hostBinding.host === "codex" ? hostBinding.sessions : join34(d.env.CLAUDE_CONFIG_DIR || join34(d.home, ".claude"), "projects") : undefined
       }, command, memoryOptions);
     } catch (error) {
       failure2 = error;
