@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const SELF = fileURLToPath(import.meta.url);
 /** The CLI ships inside the plugin, so starting it downloads nothing and reads nothing of the folder the session is in. */
+import { bundledCli } from "./bundled-cli.mjs";
 const cliPath = () => fileURLToPath(new URL("../cli/praxis-agent.js", import.meta.url));
 
 const RETRY_MS = 5_000;
@@ -24,6 +25,7 @@ const ALIVE_MS = 2_000;
 /** How long to wait before the next try. Exit 2 is "not logged in yet": the person is about to, so it stays short. */
 export const nextDelay = (code, previous) => (code === 2 || previous === 0 ? RETRY_MS : Math.min(previous * 2, RETRY_MAX_MS));
 
+import { queueNotice } from "./queue.mjs";
 import { letterPrompt } from "../notice.mjs";
 export { letterPrompt };
 
@@ -117,9 +119,12 @@ async function wait(session, codex) {
     child = execFile(file, args, { env, maxBuffer: 4 * 1024 * 1024 }, (error, stdout) => { child = null; resolve({ code: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout: stdout.trim() }); });
   });
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const cli = cliPath();
+  let installed = cliPath();
   let ack = "";
   for (let delay = 0; ;) {
+    const cli = bundledCli(installed);
+    if (!cli) { delay = nextDelay(1, delay); await pause(delay); continue; }
+    installed = cli;
     const mode = groupProgress(process.cwd()) ? "group" : "drain";
     const { code, stdout } = await run(process.execPath, [cli, "events", "wait", "--session", session], {
       ...process.env, PRAXIS_AGENT_CODEX_WAIT: mode, PRAXIS_AGENT_CODEX_ACK: ack,
@@ -133,7 +138,7 @@ async function wait(session, codex) {
     const message = wake?.praxisWake === 1 ? wake.message : stdout;
     // The wait already counts the letter as shown, so a queue that fails is tried again here rather than dropped.
     for (let tries = 0, pauseMs = 0; tries < 5; tries++) {
-      if ((await run("codex", ["queue", "--thread", session, "--message", letterPrompt(message)])).code === 0) {
+      if (await queueNotice(session, letterPrompt(message), directory(), async text => (await run("codex", ["queue", "--thread", session, "--message", text])).code === 0)) {
         ack = wake?.praxisWake === 1 ? wake.token ?? "" : "";
         break;
       }
