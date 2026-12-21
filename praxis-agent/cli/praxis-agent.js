@@ -38626,7 +38626,8 @@ async function runEventsWaitShell(p, opts) {
     process.once(signal, onSignal);
   try {
     const mode = process.env.PRAXIS_AGENT_CODEX_WAIT;
-    const codex2 = session && timeoutMs === null && (mode === "group" || mode === "drain");
+    const claude2 = session && timeoutMs === null && process.env.PRAXIS_AGENT_CLAUDE_WAIT === "frame";
+    const codex2 = !claude2 && session && timeoutMs === null && (mode === "group" || mode === "drain");
     const outbox = codex2 ? await progressOutbox(historyPath + "." + createHash4("sha256").update(process.cwd()).digest("hex") + ".progress", process.env.PRAXIS_AGENT_CODEX_ACK) : null;
     const remaining = outbox?.remaining() ?? null;
     const frame2 = (data) => io.stdout(JSON.stringify({ praxisWake: 1, ...data }) + `
@@ -38664,7 +38665,9 @@ async function runEventsWaitShell(p, opts) {
         await rename4(tmp, historyPath);
       },
       print: (line, kind) => {
-        if (outbox)
+        if (claude2 && process.env.PRAXIS_AGENT_CLAUDE_QUIET === "0")
+          frame2({ message: line, kind, legacyTurn: true });
+        else if (outbox || claude2)
           frame2({ message: line, kind });
         else
           io.stdout(line + `
@@ -116646,7 +116649,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.13+plugin.0.5.17";
+var version2 = "0.1.14+plugin.0.5.18";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121174,7 +121177,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.13+plugin.0.5.17";
+var VERSION = "0.1.14+plugin.0.5.18";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
