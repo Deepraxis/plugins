@@ -37080,14 +37080,88 @@ function promptReceipt(host, session, hook) {
     return null;
   return new StoredPrompt(id, hash([host, session, id, hook.prompt]));
 }
-function prompts({ hooks, host, session }) {
+function pluginContent(r, c) {
+  if (!row2(r.origin) || r.origin.kind !== "plugin")
+    return null;
+  const prefix = `The praxis-agent plugin sent a message:
+`;
+  const suffix = `
+
+This is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.`;
+  if (r.origin.name !== "praxis-agent" || r.promptSource !== "system" || r.turnOrigin !== "system" || r.turnPromptId !== r.promptId || typeof c !== "string" || !c.startsWith(prefix) || !c.endsWith(suffix))
+    return null;
+  return c.slice(prefix.length, -suffix.length);
+}
+function queuedProofs(records, session, found, conflicts) {
+  let active;
+  let queued;
+  let drained = false;
+  for (const r of records) {
+    if (!row2(r))
+      return false;
+    if (r.type === "user" && uuid(r.promptId) && conflicts.has(r.promptId)) {
+      if (active || !row2(r.message) || pluginContent(r, r.message.content) === null)
+        return false;
+      active = r;
+      queued = undefined;
+      drained = false;
+    }
+    if (!active)
+      continue;
+    if (r.isSidechain || r.agentId != null || r.sessionId != null && r.sessionId !== session || r.subtype === "compact_boundary")
+      return false;
+    if (r.type === "queue-operation") {
+      if (r.sessionId !== session)
+        return false;
+      if (r.operation === "enqueue" && queued === undefined && typeof r.content === "string")
+        queued = r.content;
+      else if (r.operation === "dequeue" && queued !== undefined && !drained)
+        drained = true;
+      else
+        return false;
+    }
+    if (r.type !== "user" || r === active)
+      continue;
+    const a = active.turnPosition, b = r.turnPosition;
+    if (!drained || !queued || r.sessionId !== session || active.sessionId !== session || !uuid(active.promptId) || !uuid(r.promptId) || found.has(r.promptId) || r.turnPromptId !== r.promptId || !row2(r.origin) || r.origin.kind !== "human" || r.turnOrigin !== "human" || r.promptSource !== "queued" || !row2(a) || !row2(b) || !Number.isSafeInteger(a.turnIndex) || !Number.isSafeInteger(a.promptIndex) || b.turnIndex !== Number(a.turnIndex) + 1 || b.promptIndex !== Number(a.promptIndex) + 1 || !row2(r.message) || r.message.role !== "user" || r.message.content !== queued || !row2(active.message))
+      return false;
+    const id = active.promptId;
+    const original = hash([
+      "claude",
+      session,
+      id,
+      pluginContent(active, active.message.content)
+    ]);
+    const pair = conflicts.get(id);
+    const queuedDigest = hash(["claude", session, id, queued]);
+    if (pair?.size !== 2 || !pair.has(original) || original === queuedDigest || !pair.has(queuedDigest))
+      return false;
+    found.set(id, original);
+    found.set(r.promptId, hash(["claude", session, r.promptId, queued]));
+    conflicts.delete(id);
+    active = undefined;
+  }
+  return conflicts.size === 0;
+}
+function prompts({ hooks, host, session, records }) {
   const found = new Map;
+  const conflicts = new Map;
   for (const hook of hooks) {
     const receipt = hook instanceof StoredPrompt ? hook : promptReceipt(host, session, hook);
-    if (!receipt || !key(receipt.id) || !/^[a-f0-9]{64}$/.test(receipt.digest) || found.has(receipt.id) && found.get(receipt.id) !== receipt.digest)
+    if (!receipt || !key(receipt.id) || !/^[a-f0-9]{64}$/.test(receipt.digest))
       return null;
-    found.set(receipt.id, receipt.digest);
+    const prior = found.get(receipt.id);
+    if (prior && prior !== receipt.digest) {
+      if (host !== "claude")
+        return null;
+      const pair = conflicts.get(receipt.id) ?? new Set([prior]);
+      pair.add(receipt.digest);
+      conflicts.set(receipt.id, pair);
+    } else
+      found.set(receipt.id, receipt.digest);
   }
+  if (conflicts.size && !queuedProofs(records, session, found, conflicts))
+    return null;
   return found;
 }
 function codexStart(record, data) {
@@ -37346,20 +37420,10 @@ function extractHostTurns(input) {
         if (!uuid(r.promptId) || seen.has(r.promptId))
           return invalid();
         if (row2(r.origin) && r.origin.kind === "plugin") {
-          const prefix2 = `The praxis-agent plugin sent a message:
-`;
-          const suffix = `
-
-This is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.`;
-          if (r.origin.name !== "praxis-agent" || r.promptSource !== "system" || r.turnOrigin !== "system" || r.turnPromptId !== r.promptId || typeof c !== "string" || !c.startsWith(prefix2) || !c.endsWith(suffix))
+          const text2 = pluginContent(r, c);
+          if (text2 === null)
             return invalid();
-          observation = {
-            ...r,
-            message: {
-              ...r.message,
-              content: c.slice(prefix2.length, -suffix.length)
-            }
-          };
+          observation = { ...r, message: { ...r.message, content: text2 } };
           channel = true;
         }
         turn = { id: r.promptId, phase: "user" };
@@ -116582,7 +116646,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.12+plugin.0.5.16";
+var version2 = "0.1.13+plugin.0.5.17";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121110,7 +121174,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.12+plugin.0.5.16";
+var VERSION = "0.1.13+plugin.0.5.17";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
