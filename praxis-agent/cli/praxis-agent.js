@@ -7661,7 +7661,7 @@ var init_browser_extension = __esm(() => {
 });
 
 // ../../packages/praxis/deploy-core/src/opentofu.ts
-function openTofuDeclarationOf(text2) {
+function openTofuDeclarationOf(text2, target) {
   const parsed = text2 === null ? null : parseJsonc2(text2);
   if (parsed === null)
     return null;
@@ -7674,6 +7674,11 @@ function openTofuDeclarationOf(text2) {
     return null;
   if (new Set(environments).size !== environments.length)
     return null;
+  if (parsed.source !== undefined) {
+    if (target !== "infra/network" || name !== "network" || parsed.source !== "iac/network")
+      return null;
+    return { name, environments: [...environments], source: parsed.source };
+  }
   return { name, environments: [...environments] };
 }
 async function scan3(facts) {
@@ -7683,7 +7688,7 @@ async function scan3(facts) {
     if (file !== OPENTOFU_MARKER && !file.endsWith(`/${OPENTOFU_MARKER}`))
       continue;
     const dir = file === OPENTOFU_MARKER ? "." : file.slice(0, -`/${OPENTOFU_MARKER}`.length);
-    const declaration = openTofuDeclarationOf(await facts.read(file));
+    const declaration = openTofuDeclarationOf(await facts.read(file), dir);
     if (declaration === null) {
       warnings.push(`${dir}: ${OPENTOFU_MARKER} is not a declaration (it needs a lower-case "name" and "environments", a non-empty list of ${OPENTOFU_ENVIRONMENTS.join(" / ")})`);
     } else
@@ -7703,6 +7708,7 @@ function openTofuProvider(_options = {}) {
       const { found, warnings } = await scan3(facts);
       const targets = found.filter((entry) => !claimed.has(entry.path)).map((entry) => ({
         path: entry.path,
+        ...entry.declaration.source ? { externalInputs: [entry.declaration.source + "/"] } : {},
         name: entry.declaration.name,
         destination: "opentofu",
         environments: entry.declaration.environments,
@@ -8544,6 +8550,7 @@ function closePlan(drafts, workspaces) {
     dependsOn: [...new Set([...edges.get(draft.path) ?? [], ...draft.dependsOn ?? []])],
     ...draft.environments === undefined ? {} : { environments: draft.environments },
     production: draft.production === true,
+    ...draft.destination === "cloudflare" && hasIntegrationWorker(configOf.get(draft.path) ?? null) ? { integration: true } : {},
     onTrain: draft.onTrain !== false,
     workspaceDeps: workspaceDepsOf(draft, byName, dependenciesOf),
     ...draft.externalInputs === undefined || draft.externalInputs.length === 0 ? {} : { externalInputs: draft.externalInputs }
@@ -8565,10 +8572,23 @@ function isDeployToolDependency(name, path) {
   return name.startsWith("@mise/");
 }
 function targetsFor(plan, environment2) {
-  return plan.targets.filter((target) => target.environments === undefined || target.environments.includes(environment2));
+  return plan.targets.filter((target) => participatesIn(target, environment2));
+}
+function hasIntegrationWorker(config) {
+  const name = workerNameOf(config);
+  const env = config?.env;
+  if (!name?.endsWith("-develop") || name === "-develop" || !env || typeof env !== "object")
+    return false;
+  const block = "integration" in env && env.integration;
+  return !!block && typeof block === "object" && "name" in block && block.name === name.replace(/-develop$/, "-integration");
+}
+function participatesIn(target, environment2) {
+  if (target.environments !== undefined && !target.environments.includes(environment2))
+    return false;
+  return environment2 !== "integration" || target.destination === "cloudflare" && target.integration === true;
 }
 function deploysTo(target, environment2, options) {
-  if (target.environments !== undefined && !target.environments.includes(environment2))
+  if (!participatesIn(target, environment2))
     return false;
   if (environment2 === "production" && !target.production)
     return false;
@@ -8679,6 +8699,7 @@ function stronglyConnected(count3, edges) {
 }
 var TARGET_EXTERNAL_INPUTS;
 var init_plan = __esm(() => {
+  init_wrangler();
   init_graph();
   init_workspace_cloudflare();
   TARGET_EXTERNAL_INPUTS = {
@@ -11313,8 +11334,10 @@ var init_flag_registry_generated = __esm(() => {
     "computer-declared-packages": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_722936e3-7dc8-4fe5-8dfa-93a1c0ee2e46", ticket: 4913, expires: "2026-12-22" },
     "computer-elastic-home-disk": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7029, expires: "2026-12-27" },
     "computer-face-in-sandbox": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7330, expires: "2026-12-31" },
+    "computer-object-boot": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
     "computer-power-off-after-one-day": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 8119, expires: "2026-12-26" },
     "computer-rename-execute": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7291, expires: "2026-12-22" },
+    "computer-session-checkpoint": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-28" },
     "computer-start-retry": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7759, expires: "2026-12-21" },
     crm: { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7112, expires: "2026-12-31" },
     "device-name-registry": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7237, expires: "2026-12-28" },
@@ -11329,6 +11352,7 @@ var init_flag_registry_generated = __esm(() => {
     "home-mac-layout": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 6646, expires: "2026-12-24" },
     "host-deepractice-tray": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-26" },
     "host-machine-panel": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-26" },
+    "host-realtime-bootstrap": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
     "iam-member-identity": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_70a2b695-2658-4aac-ba22-798bb3401d7c", ticket: 4105, expires: "2027-01-15" },
     "identity-directory-from-agent": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_d4116b79-12aa-4bed-becf-335770fe87ae", ticket: 7556, expires: "2027-01-15" },
     "idle-change-abandon": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_dfdc3d7a-9746-493d-a34e-e2cd79c8a88b", ticket: 7825, expires: "2026-12-25" },
@@ -12693,6 +12717,8 @@ var init_transient = __esm(() => {
 // ../cli/src/devops/adapters/cdn.ts
 import { createHash as createHash10 } from "node:crypto";
 function cdnTarget(env) {
+  if (env === "integration")
+    throw new Error("integration has no CDN publication channel");
   return { origin: env === "develop" ? "https://cdn-develop.deepraxis.com" : "https://cdn.deepraxis.com", bucket: `praxis-kit-assets-${env}` };
 }
 function usesConsoleCdn(zones, relativePath) {
@@ -12895,10 +12921,10 @@ var init_cdn = __esm(() => {
 
 // ../cli/src/devops/adapters/wrangler.ts
 function effectiveConfig(wrangler, environment2) {
-  if (environment2 !== "production")
+  if (environment2 === "develop")
     return wrangler;
   const env = wrangler.env;
-  const block = env !== null && typeof env === "object" ? env.production : undefined;
+  const block = env !== null && typeof env === "object" ? env[environment2] : undefined;
   return block !== null && typeof block === "object" ? block : {};
 }
 function scriptNameOf(wrangler, environment2) {
@@ -12940,14 +12966,14 @@ function wranglerBuildArgs(environment2, outdir, generatedConfig = false, config
     outdir,
     ...metafile === undefined ? [] : ["--metafile", metafile],
     ...config === undefined ? [] : ["-c", config],
-    ...environment2 === "production" && !generatedConfig ? ["--env", "production"] : []
+    ...environment2 !== "develop" && !generatedConfig ? ["--env", environment2] : []
   ];
 }
 function wranglerDeployArgs(environment2, config) {
-  return ["wrangler", "deploy", ...config === undefined ? [] : ["-c", config], ...environment2 === "production" ? ["--env", "production"] : []];
+  return ["wrangler", "deploy", ...config === undefined ? [] : ["-c", config], ...environment2 !== "develop" ? ["--env", environment2] : []];
 }
 function wranglerD1Args(databaseName2, environment2) {
-  return ["wrangler", "d1", "migrations", "apply", databaseName2, "--remote", ...environment2 === "production" ? ["--env", "production"] : []];
+  return ["wrangler", "d1", "migrations", "apply", databaseName2, "--remote", ...environment2 !== "develop" ? ["--env", environment2] : []];
 }
 function bundleModuleName(wrangler, environment2) {
   const main3 = effectiveConfig(wrangler, environment2).main ?? wrangler.main;
@@ -13035,7 +13061,7 @@ function buildScriptOf(packageJson) {
 }
 function buildEnvOf(input) {
   const vars = effectiveConfig(input.wrangler, input.environment).vars;
-  const env = { CLOUDFLARE_ENV: input.environment === "production" ? "production" : "" };
+  const env = { CLOUDFLARE_ENV: input.environment === "develop" ? "" : input.environment };
   if (vars !== null && typeof vars === "object") {
     for (const [key2, value] of Object.entries(vars))
       if (key2.startsWith("NEXT_PUBLIC_") && typeof value === "string")
@@ -13657,18 +13683,99 @@ var init_images = __esm(() => {
 var CLOUDFLARE_PROVIDER_VERSION = "5.28.1", OPENTOFU_REQUIRED_VERSION = ">= 1.10.0";
 
 // ../cli/src/devops/adapters/generate.ts
-function projectEnvironment(wrangler, environment2) {
+function integrationTelemetry(entry) {
+  return entry.binding === "TELEMETRY" && entry.dataset === "practice_telemetry_integration";
+}
+function integrationGapsAllowed(gaps) {
+  if (!Array.isArray(gaps))
+    return false;
+  if (gaps.length === 0)
+    return true;
+  const gap = gaps[0];
+  return gaps.length === 1 && isRec2(gap) && gap.kind === "analytics-engine-dataset" && Object.keys(gap).length === 3 && integrationTelemetry(gap);
+}
+function safeModulePath(file) {
+  return /^[a-zA-Z0-9._/-]+$/.test(file) && file.split("/").every((part) => part !== "" && part !== "." && part !== "..");
+}
+function compiledWasmOnly(rules) {
+  if (!Array.isArray(rules) || rules.length !== 1)
+    return false;
+  const rule = rules[0];
+  return isRec2(rule) && Object.keys(rule).length === 3 && rule.type === "CompiledWasm" && rule.fallthrough === false && Array.isArray(rule.globs) && rule.globs.length === 1 && rule.globs[0] === "**/*.wasm";
+}
+function integrationRendererAllowed(target, config, wrangler) {
+  if (target !== "services/canvas-render" && target !== "services/studio-render") {
+    return !(("browser" in config) || ("keep_names" in config));
+  }
+  const browser = config.browser;
+  if (config.name !== `praxis-${target.slice("services/".length)}-integration` || !isRec2(browser) || Object.keys(browser).length !== 1 || browser.binding !== "BROWSER")
+    return false;
+  const keepNames = "keep_names" in config ? config.keep_names : wrangler.keep_names;
+  return keepNames === false || target === "services/canvas-render" && keepNames === undefined;
+}
+function integrationAssetsAllowed(target, block) {
+  if (target !== "apps/cdn")
+    return !("r2_buckets" in block) && block.name !== "praxis-cdn-integration";
+  const triggers = block.triggers;
+  if (triggers !== undefined && (!isRec2(triggers) || Object.keys(triggers).length !== 1 || !Array.isArray(triggers.crons) || triggers.crons.length !== 0))
+    return false;
+  const buckets = block.r2_buckets;
+  if (block.name !== "praxis-cdn-integration" || block.workers_dev !== false || block.preview_urls !== false || !Array.isArray(block.routes) || block.routes.length !== 0 || !Array.isArray(buckets) || buckets.length !== 1)
+    return false;
+  const bucket = buckets[0];
+  return isRec2(bucket) && Object.keys(bucket).length === 2 && bucket.binding === "PRAXIS_KIT_ASSETS" && bucket.bucket_name === "praxis-kit-assets-integration";
+}
+function projectEnvironment(wrangler, environment2, target) {
   if (environment2 === "develop") {
     const { env: _env, ...rest } = wrangler;
     return rest;
   }
-  const block = isRec2(wrangler.env) ? wrangler.env.production : undefined;
+  const block = isRec2(wrangler.env) ? wrangler.env[environment2] : undefined;
   if (!isRec2(block))
     return null;
   const projected = { ...block };
   for (const key2 of INHERITABLE)
     if (!(key2 in projected) && key2 in wrangler)
       projected[key2] = wrangler[key2];
+  if (environment2 === "integration") {
+    const allowed = [
+      "name",
+      "main",
+      "compatibility_date",
+      "compatibility_flags",
+      "vars",
+      "workers_dev",
+      "preview_urls",
+      "minify",
+      "routes",
+      "observability",
+      "analytics_engine_datasets",
+      "rules",
+      "browser",
+      "keep_names",
+      "r2_buckets",
+      ...target === "apps/cdn" ? ["triggers"] : []
+    ];
+    if (!integrationAssetsAllowed(target, block))
+      return null;
+    if (!integrationRendererAllowed(target, projected, wrangler))
+      return null;
+    if (projected.main !== undefined && (typeof projected.main !== "string" || !safeModulePath(projected.main.replace(/^\.\//, ""))))
+      return null;
+    const datasets = projected.analytics_engine_datasets;
+    if (datasets !== undefined && (!Array.isArray(datasets) || datasets.length !== 1 || !isRec2(datasets[0]) || Object.keys(datasets[0]).length !== 2 || !integrationTelemetry(datasets[0])))
+      return null;
+    if ([wrangler.rules, projected.rules].some((rules) => rules !== undefined && !compiledWasmOnly(rules)))
+      return null;
+    if (isRec2(projected.placement) && projected.placement.mode === "off" && Object.keys(projected.placement).length === 1)
+      delete projected.placement;
+    const { name, vars, routes, observability } = projected;
+    if (isRec2(observability) && [observability.logs, observability.traces].some((section) => isRec2(section) && ("destinations" in section)))
+      return null;
+    if (typeof name !== "string" || !/^[a-z0-9][a-z0-9-]*-integration$/.test(name) || typeof wrangler.name !== "string" || !wrangler.name.endsWith("-develop") || name !== wrangler.name.replace(/-develop$/, "-integration") || routes !== undefined && (!Array.isArray(routes) || routes.length !== 0) || isRec2(wrangler.env) && isRec2(wrangler.env.production) && name === wrangler.env.production.name || Object.keys(projected).some((key2) => !allowed.includes(key2)) || "workers_dev" in projected && projected.workers_dev !== false || "preview_urls" in projected && projected.preview_urls !== false || vars !== undefined && (!isRec2(vars) || Object.entries(vars).some(([key2, value]) => key2 !== "DEPLOY_ENV" || value !== "integration")))
+      return null;
+    return projected;
+  }
   if (str3(projected.name) === undefined) {
     const base = str3(wrangler.name);
     if (base !== undefined)
@@ -13989,12 +14096,19 @@ function observabilityOf(value) {
   return out;
 }
 function generateTargetTf(input) {
-  const config = projectEnvironment(input.wrangler, input.environment);
+  const config = projectEnvironment(input.wrangler, input.environment, input.target);
   if (config === null)
     return { ok: false, refusals: [{ kind: "missing-environment-block", target: input.target }] };
   const scriptName = str3(config.name);
   if (scriptName === undefined)
     return { ok: false, refusals: [{ kind: "unresolved-resource", binding: "name", detail: "wrangler config names no Worker" }] };
+  if (input.environment === "integration") {
+    for (const file of input.bundle.extraModules) {
+      if (!safeModulePath(file)) {
+        return { ok: false, refusals: [{ kind: "unresolved-resource", binding: "files", detail: "unsafe integration module path" }] };
+      }
+    }
+  }
   const collected = collectBindings(config, scriptName, input.bundle.assetsDir);
   const migrations = migrationsOf(config, input.liveMigrationTag);
   const refusals = [...collected.refusals, ...migrations.refusal ? [migrations.refusal] : []];
@@ -33059,7 +33173,7 @@ function contextFromEnv(env, root) {
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
-  if (environment2 !== "develop" && environment2 !== "production")
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
     throw new Refused(`unknown environment ${environment2}`);
   const mode = need("PRAXIS_DEPLOY_MODE");
   if (mode !== "plan-only" && mode !== "plan-and-apply" && mode !== "apply-plans")
@@ -33175,6 +33289,18 @@ async function deployNative(ports, args, cwd, target) {
 }
 async function runPhase(phase, ctx, ports) {
   const { root, target, environment: environment2, dir } = ctx;
+  if (environment2 === "integration" && phase !== "generate") {
+    const gaps = await readGaps(ports, dir);
+    const frontend = JSON.parse(await ports.read(`${dir}/frontend.json`) ?? "null");
+    if (!integrationGapsAllowed(gaps) || await ports.read(`${dir}/native.json`) !== null || frontend?.clientDir !== null || frontend.cdnAssets !== false || !Array.isArray(frontend.artifacts) || frontend.artifacts.length !== 0) {
+      throw new Refused(`${target}: integration supports stateless Worker plans only`);
+    }
+    for (const file of REGISTRATION_FILES) {
+      if (await ports.read(`${dir}/${REGISTRATIONS_DIR}/${file}`) !== null)
+        throw new Refused(`${target}: integration cannot publish ${file}`);
+    }
+    return;
+  }
   const step = async (cmd, args, cwd, env) => {
     ports.out(`$ ${cmd} ${args.join(" ")}`);
     const code2 = await ports.exec(cmd, args, cwd, env);
@@ -33393,6 +33519,15 @@ async function runPhase(phase, ctx, ports) {
       if (scriptName === undefined)
         throw new Refused(`${target}: the wrangler config names no Worker for ${environment2}`);
       const targetDir2 = `${root}/${target}`;
+      if (environment2 === "integration") {
+        if (!projectEnvironment(wrangler, environment2, target) || wrangler.build !== undefined || wrangler.assets !== undefined || usesConsoleCdn(ports.zones, target)) {
+          throw new Refused(`${target}: integration requires a stateless env.integration Worker named *-integration`);
+        }
+        for (const file of [...REGISTRATION_FILES, REDIRECT_FILE, "cdn-artifacts.json"]) {
+          if (await ports.read(`${targetDir2}/${file}`) !== null)
+            throw new Refused(`${target}: integration does not support ${file}`);
+        }
+      }
       const registrations = await writeRegistrations();
       const registrationPending = registrations.length === 0 ? [] : [`registrations after approval: ${registrations.join(", ")}`];
       const nativeEarly = nativeDeclaration(effectiveConfig(wrangler, environment2));
@@ -33446,7 +33581,7 @@ async function runPhase(phase, ctx, ports) {
 `);
         return;
       }
-      const built = await buildFrontend(wrangler, true);
+      const built = environment2 === "integration" ? null : await buildFrontend(wrangler, true);
       const redirectPath = `${targetDir2}/${REDIRECT_FILE}`;
       const redirectText = await ports.read(redirectPath);
       const configPath = redirectText === null ? null : redirectedConfigPath(redirectText, redirectPath);
@@ -33483,6 +33618,8 @@ async function runPhase(phase, ctx, ports) {
       });
       if (!generated.ok)
         throw new Refused(`generator refused: ${generated.refusals.map((r) => JSON.stringify(r)).join(", ")}`);
+      if (environment2 === "integration" && !integrationGapsAllowed(generated.gaps))
+        throw new Refused(`${target}: integration cannot apply provider gaps`);
       const schedule = scheduleGaps(generated.gaps);
       const listedOnly = d1Phase(environment2, ctx.mode) === "listed-only";
       const native = schedule.native.length > 0;
@@ -33633,6 +33770,8 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
       dockerBuilder: dockerBuilderFromEnv(env),
       registries: registriesFor(optIn, {
         publish: async (file, target, environment2, commit) => {
+          if (environment2 === "integration")
+            throw new Refused("integration has no registry publication channel");
           const deployTime = new Date().toISOString();
           if (file === "events.schema.json") {
             const { runEventbusManifestStage: runEventbusManifestStage2 } = await Promise.resolve().then(() => (init_eventbus_manifest_gate(), exports_eventbus_manifest_gate));
@@ -34943,7 +35082,7 @@ __export(exports_opentofu_adapter, {
   PHASES: () => PHASES5,
   OpenTofuRefused: () => OpenTofuRefused
 });
-import { mkdir as mkdir13, readdir as readdir6, readFile as readFile15, writeFile as writeFile15 } from "node:fs/promises";
+import { lstat, mkdir as mkdir13, readdir as readdir6, readFile as readFile15, writeFile as writeFile15 } from "node:fs/promises";
 import { dirname as dirname21, resolve as resolve24 } from "node:path";
 function contextFromEnv5(env, root) {
   const need = (key2) => {
@@ -35029,12 +35168,12 @@ async function sourcesOf(ctx, ports) {
 }
 async function generate4(ctx, ports) {
   const marker = await ports.read(`${ctx.root}/${ctx.target}/${OPENTOFU_MARKER}`);
-  const declaration = openTofuDeclarationOf(marker);
+  const declaration = openTofuDeclarationOf(marker, ctx.target);
   if (declaration === null)
     throw new OpenTofuRefused(`${ctx.target}: ${OPENTOFU_MARKER} is not a declaration`);
   if (!declaration.environments.includes(ctx.environment))
     throw new OpenTofuRefused(`${ctx.target}: ${OPENTOFU_MARKER} does not declare ${ctx.environment} (it declares ${declaration.environments.join(", ")})`);
-  const sources = await sourcesOf(ctx, ports);
+  const sources = await sourcesOf(declaration.source ? { ...ctx, target: declaration.source } : ctx, ports);
   for (const source of sources)
     await ports.write(`${ctx.dir}/${source.path}`, source.text);
   await ports.write(`${ctx.dir}/target.json`, `${JSON.stringify({ names: [declaration.name], warnings: [], pending: [] }, null, 2)}
@@ -35081,7 +35220,15 @@ function realPorts4() {
       await mkdir13(dirname21(path2), { recursive: true });
       await writeFile15(path2, content);
     },
-    list: listFiles,
+    list: async (dir) => {
+      if (dir.endsWith("/iac/network")) {
+        for (const path2 of [dirname21(dir), dir]) {
+          if ((await lstat(path2)).isSymbolicLink())
+            throw new OpenTofuRefused("symlink in the network source path");
+        }
+      }
+      return listFiles(dir);
+    },
     out: (line) => console.log(line)
   };
 }
@@ -36955,12 +37102,22 @@ function extractHostTurns(input) {
     return invalid();
   const seen = new Set;
   let prefix = scope;
-  const start = input.cursor ? before.offset : records.length;
+  let trailing = null;
+  let start = input.cursor ? before.offset : records.length;
   for (let i = 0;i < start; i++) {
     const r = records[i];
     prefix = hash([prefix, r]);
     if (!row2(r))
       return invalid();
+    if (host === "codex" && before.position === 0 && !before.turn) {
+      const p = r.payload;
+      if (!row2(p) || r.session_id !== undefined && r.session_id !== session || p.session_id != null && p.session_id !== session || r.agent_id != null || p.agent_id != null)
+        trailing = null;
+      else if (r.type === "event_msg" && p.type === "task_started")
+        trailing = key(p.turn_id) && !seen.has(p.turn_id) ? codexStart(r, p) : null;
+      else if (!(r.type === "world_state" || r.type === "token_usage_record" || r.type === "turn_context" && p.turn_id === trailing?.id || r.type === "response_item" && p.type === "message" && p.role === "developer" && (p.turn_id == null || p.turn_id === trailing?.id)))
+        trailing = null;
+    }
     if (host === "codex" && r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started" && key(r.payload.turn_id))
       seen.add(r.payload.turn_id);
     if (host === "claude" && r.type === "user" && key(r.promptId))
@@ -36974,14 +37131,38 @@ function extractHostTurns(input) {
     status
   });
   if (!input.cursor) {
+    cursor.turn = trailing;
     cursor.offset = start;
     cursor.prefix = prefix;
     return finish("caught-up");
   }
   if (prefix !== before.prefix)
     return invalid();
+  if (trailing) {
+    cursor.turn = trailing;
+    if (input.resume && trailing.phase === "user" && !hooks.has(trailing.id)) {
+      for (let i = start;i < records.length; i++) {
+        const r = records[i];
+        if (!row2(r) || !row2(r.payload) || r.type === "compacted")
+          break;
+        if (r.type !== "event_msg")
+          continue;
+        if (r.payload.type === "task_started")
+          break;
+        if (r.payload.type !== "task_complete" && r.payload.type !== "turn_aborted")
+          continue;
+        if (r.payload.turn_id !== trailing.id)
+          break;
+        for (;start <= i; start++)
+          cursor.prefix = hash([cursor.prefix, records[start]]);
+        cursor.offset = start;
+        cursor.turn = null;
+        break;
+      }
+    }
+  }
   for (const id of seen)
-    if (before.turn?.id !== id || before.turn.phase === "observed")
+    if (cursor.turn?.id !== id || cursor.turn.phase === "observed")
       hooks.delete(id);
   for (let i = start;i < records.length; i++) {
     if (events.length === 64)
@@ -37424,7 +37605,14 @@ async function journalSync(o) {
         anchor,
         live,
         index,
-        input: { host, session, records, secrets, hooks }
+        input: {
+          host,
+          session,
+          records,
+          secrets,
+          hooks,
+          resume: source === "open"
+        }
       });
       if (result.status === "read" && !current())
         return silent2;
@@ -100292,7 +100480,7 @@ function groupHelp(words, commands) {
 var BUILTIN_DESTINATIONS = ["cloudflare", "npm", "kit", "android-apk", "browser-extension", "opentofu"];
 var DEPLOY_OPTIONS = [
   { name: "engine", type: "string", description: "Deploy engine (default: built-in)." },
-  { name: "env", type: "string", description: "develop or production." },
+  { name: "env", type: "string", description: "develop, integration or production." },
   { name: "project", type: "string", description: "DevOps project id (dvp_…) holding the deploy state; default: the devops.project field of praxis.jsonc." },
   { name: "environment-id", type: "string", description: "DevOps environment id (dve_…) whose state this deploy reads and writes (required)." },
   { name: "targets", type: "string", description: "Comma-separated target paths (default: every deployable target)." },
@@ -102300,8 +102488,8 @@ function parseFence(value) {
 }
 function parseTofuDeployArgs(flags) {
   const environment2 = flags.env?.trim();
-  if (environment2 !== "develop" && environment2 !== "production") {
-    throw new UsageError(`--env must be develop or production, got ${JSON.stringify(flags.env ?? "")}`, "Pass --env develop or --env production.");
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production") {
+    throw new UsageError(`--env must be develop, integration or production, got ${JSON.stringify(flags.env ?? "")}`, "Pass --env develop, --env integration or --env production.");
   }
   const commit = flags.commit?.trim();
   if (!commit || !/^[0-9a-f]{7,64}$/i.test(commit))
@@ -102669,7 +102857,7 @@ function adapterEnv(input) {
     PRAXIS_DEPLOY_MODE: input.mode,
     PRAXIS_DEPLOY_COMMIT: input.commit,
     PRAXIS_DEPLOY_DIR: input.dir,
-    ...input.platformRegistries === true ? { PRAXIS_DEPLOY_PLATFORM_REGISTRIES: "1" } : {},
+    ...input.environment === "integration" ? { PRAXIS_DEPLOY_PLATFORM_REGISTRIES: "0" } : input.platformRegistries === true ? { PRAXIS_DEPLOY_PLATFORM_REGISTRIES: "1" } : {},
     ...input.promotion === undefined || input.promotion === "" ? {} : { PRAXIS_DEPLOY_PROMOTION: input.promotion }
   };
 }
@@ -103274,9 +103462,22 @@ async function runTofuDeploy(args, plan, ports) {
   const workdir = absolute(args.workdir ?? `${root}/.tofu-work`);
   const planDir = absolute(args.planDir ?? `${workdir}/plans`);
   const applying = args.mode !== "plan-only";
-  const events = applying && args.eventsFile !== undefined ? ports.openEvents(args.eventsFile, startedAt) : undefined;
+  if (args.environment === "integration" && !adapterBase(ports.project, "cloudflare", [])?.builtin) {
+    throw new UsageError("integration requires the built-in cloudflare adapter");
+  }
   const reports = new Map;
   const planSummary = args.mode === "apply-plans" ? await fs.read(`${planDir}/summary.json`) : null;
+  if (args.mode === "apply-plans") {
+    let saved = null;
+    try {
+      saved = JSON.parse(planSummary ?? "null");
+    } catch {}
+    if (args.environment === "integration" || saved?.environment === "integration") {
+      if (saved?.environment !== args.environment || saved.commit !== args.commit) {
+        throw new UsageError("integration requires an approved plan matching the environment and commit");
+      }
+    }
+  }
   const targets = args.targets ?? (args.mode === "apply-plans" ? plannedTargetsOf(planSummary) : undefined);
   const identicalAtPlan = identicalAtPlanOf(planSummary);
   const forced = new Set(args.forceRedeploy ?? []);
@@ -103288,6 +103489,7 @@ async function runTofuDeploy(args, plan, ports) {
         livePaths.add(entry.path);
   }
   const selection = selectTargets(early?.ok === true ? narrowedPlan(plan, livePaths) : plan, args.environment, targets, adapterDestinations(ports.project), ports.project.exclude ?? [], asyncTargets(ports.project), args.dependencies ?? "include", { lineTargets: ports.project.lineTargets ?? [], weakEdges: ports.project.weakEdges ?? [] });
+  const events = applying && args.eventsFile !== undefined ? ports.openEvents(args.eventsFile, startedAt) : undefined;
   const layers = deployWaves(selection.layers, args.order, heavyTargets(ports.project));
   const byPath = new Map(selection.targets.map((t) => [t.path, t]));
   const stored = early;
@@ -104051,6 +104253,19 @@ async function devopsDeployTofu(flags, ports) {
   const deployProject = parseDeployProject(parsedYaml);
   const plan = await planRepository(await localFacts(ports));
   const password = await ports.credential();
+  if (args.environment === "integration") {
+    const url = `${ports.apiUrl.replace(/\/+$/, "")}/devops/v1/projects/${encodeURIComponent(project)}/environments`;
+    const response = await ports.fetch(url, {
+      headers: { authorization: `Bearer ${password}` },
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok)
+      throw new UsageError(`Cannot verify integration environment (HTTP ${response.status})`);
+    const list = await response.json();
+    if (!Array.isArray(list?.items) || !list.items.some((item) => item?.name === "integration" && item.id === environmentId)) {
+      throw new UsageError("--environment-id must identify the integration environment of this project");
+    }
+  }
   const uploadSigned = signedUploader({ fetch: ports.fetch, apiUrl: ports.apiUrl, authorize: async () => ({ Authorization: `Bearer ${password}` }) });
   const state = { apiUrl: ports.apiUrl, project, environmentId, ...promotion === undefined ? {} : { promotion }, ...fence === undefined ? {} : { fence }, password };
   const result = await runTofuDeploy(args, plan, {
@@ -116070,7 +116285,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.4+plugin.0.5.8";
+var version2 = "0.1.5+plugin.0.5.9";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120598,7 +120813,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.4+plugin.0.5.8";
+var VERSION = "0.1.5+plugin.0.5.9";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
