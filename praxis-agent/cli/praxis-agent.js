@@ -37014,7 +37014,13 @@ function hostObservation(source, record) {
       text: "[tool output omitted: size limit]"
     };
   if (typeof text2 !== "string" || !text2.trim() || Buffer.byteLength(text2, "utf8") > 16384 || injected.test(text2) || credentials.test(text2) || redact(text2, secrets) !== text2)
-    return null;
+    return host === "codex" && role === "tool" && origin === "runtime" && typeof text2 === "string" ? {
+      id,
+      position,
+      turn,
+      kind: role,
+      text: "[tool output omitted: filtered]"
+    } : null;
   if (role !== "user")
     return origin === "runtime" ? { id, position, turn, kind: role, text: text2 } : null;
   if (origin === "queue" || origin === "channel" || notice.test(text2))
@@ -37082,6 +37088,16 @@ function codexStart(record, data) {
     return null;
   return { id, phase: a.turn_trigger };
 }
+function environmentRefresh(p, turn) {
+  const m = p.internal_chat_message_metadata_passthrough;
+  if (!turn || !row2(m) || m.turn_id !== turn.id || !Array.isArray(m.content_item_kinds) || m.content_item_kinds.length !== 1 || m.content_item_kinds[0] !== "environments.environment_context" || !Array.isArray(m.content_item_metadata) || m.content_item_metadata.length !== 1 || !row2(m.content_item_metadata[0]))
+    return false;
+  const provenance = m.content_item_metadata[0].provenance;
+  if (!row2(provenance) || provenance.type !== "harness" || provenance.hook !== false || !Array.isArray(p.content) || p.content.length !== 1)
+    return false;
+  const item = p.content[0];
+  return row2(item) && item.type === "input_text" && typeof item.text === "string" && item.text.startsWith("<environment_context>") && item.text.endsWith("</environment_context>");
+}
 function extractHostTurns(input) {
   const { host, session, records, secrets } = input;
   const scope = hash([host, session]);
@@ -37115,7 +37131,7 @@ function extractHostTurns(input) {
         trailing = null;
       else if (r.type === "event_msg" && p.type === "task_started")
         trailing = key(p.turn_id) && !seen.has(p.turn_id) ? codexStart(r, p) : null;
-      else if (!(r.type === "world_state" || r.type === "token_usage_record" || r.type === "turn_context" && p.turn_id === trailing?.id || r.type === "response_item" && p.type === "message" && p.role === "developer" && (p.turn_id == null || p.turn_id === trailing?.id)))
+      else if (!(r.type === "world_state" || r.type === "token_usage_record" || r.type === "turn_context" && p.turn_id === trailing?.id || r.type === "response_item" && p.type === "message" && (p.role === "developer" || p.role === "user" && environmentRefresh(p, trailing)) && (p.turn_id == null || p.turn_id === trailing?.id)))
         trailing = null;
     }
     if (host === "codex" && r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started" && key(r.payload.turn_id))
@@ -37202,7 +37218,7 @@ function extractHostTurns(input) {
       } else if (r.type === "response_item") {
         if (p.turn_id != null && p.turn_id !== turn?.id)
           return invalid();
-        user = p.type === "message" && p.role === "user";
+        user = p.type === "message" && p.role === "user" && !environmentRefresh(p, turn);
         const assistant = p.type === "message" && p.role === "assistant";
         const blankReply = assistant && turn?.phase === "observed" && Array.isArray(p.content) && p.content.every((item) => row2(item) && item.type === "output_text" && typeof item.text === "string" && !item.text.trim());
         visible2 = user || assistant && !blankReply || p.type === "function_call_output" || p.type === "custom_tool_call_output";
@@ -116393,7 +116409,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.6+plugin.0.5.10";
+var version2 = "0.1.7+plugin.0.5.11";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120921,7 +120937,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.6+plugin.0.5.10";
+var VERSION = "0.1.7+plugin.0.5.11";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
