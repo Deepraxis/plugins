@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" ]; then PRAXIS_CLAUDE_HOOK=1 node \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" memory --hook UserPromptSubmit >/dev/null 2>&1 || true; fi",
+            "command": "if [ -f \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" ]; then PRAXIS_CLAUDE_HOOK=1 node \"${CLAUDE_PLUGIN_ROOT}/cli/praxis-agent.js\" memory --hook UserPromptSubmit 2>/dev/null | node -e 'try {const s=require(\"fs\").readFileSync(0,\"utf8\");const o=JSON.parse(s).hookSpecificOutput;if(o.hookEventName===\"UserPromptSubmit\" && JSON.parse(o.additionalContext).targets.some(t=>t.slot===\"short\" && typeof t.assessment===\"string\" && t.assessment.trim()))process.stdout.write(s)} catch {}' || true; fi",
             "timeout": 8
           }
         ]
