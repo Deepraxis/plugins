@@ -37090,6 +37090,17 @@ function codexStart(record, data) {
 }
 function environmentRefresh(p, turn) {
   const m = p.internal_chat_message_metadata_passthrough;
+  if (row2(m) && Array.isArray(m.content_item_kinds) && m.content_item_kinds.length === 2 && m.content_item_kinds[0] === "agents_md.instructions" && Array.isArray(m.content_item_metadata) && m.content_item_metadata.length === 2 && row2(m.content_item_metadata[0]) && row2(m.content_item_metadata[0].provenance) && m.content_item_metadata[0].provenance.type === "agents_md" && Array.isArray(p.content) && p.content.length === 2 && row2(p.content[0]) && p.content[0].type === "input_text" && typeof p.content[0].text === "string" && p.content[0].text.startsWith("# AGENTS.md instructions for ")) {
+    return environmentRefresh({
+      ...p,
+      content: p.content.slice(1),
+      internal_chat_message_metadata_passthrough: {
+        ...m,
+        content_item_kinds: m.content_item_kinds.slice(1),
+        content_item_metadata: m.content_item_metadata.slice(1)
+      }
+    }, turn);
+  }
   if (!turn || !row2(m) || m.turn_id !== turn.id || !Array.isArray(m.content_item_kinds) || m.content_item_kinds.length !== 1 || m.content_item_kinds[0] !== "environments.environment_context" || !Array.isArray(m.content_item_metadata) || m.content_item_metadata.length !== 1 || !row2(m.content_item_metadata[0]))
     return false;
   const provenance = m.content_item_metadata[0].provenance;
@@ -37109,7 +37120,7 @@ function continues(records, index, id) {
   return false;
 }
 function closedGap(input, at, id, hooks) {
-  if (input.host !== "codex" || !input.resume)
+  if (input.host !== "codex" || !input.resume && !(input.cursor?.position === 0 && input.cursor.turn?.id === id))
     return null;
   let end = null;
   for (let j = at + 1;j < input.records.length; j++) {
@@ -37176,7 +37187,7 @@ function extractHostTurns(input) {
         trailing = null;
       else if (r.type === "event_msg" && p.type === "task_started")
         trailing = key(p.turn_id) && !seen.has(p.turn_id) ? codexStart(r, p) : null;
-      else if (!(r.type === "world_state" || r.type === "token_usage_record" || r.type === "turn_context" && p.turn_id === trailing?.id || r.type === "response_item" && p.type === "message" && (p.role === "developer" || p.role === "user" && environmentRefresh(p, trailing)) && (p.turn_id == null || p.turn_id === trailing?.id)))
+      else if (!(r.type === "response_item" && p.type === "additional_tools" && p.role === "developer" && Array.isArray(p.tools) && (p.turn_id == null || p.turn_id === trailing?.id) || r.type === "event_msg" && p.type === "thread_settings_applied" && (p.turn_id == null || p.turn_id === trailing?.id) || r.type === "world_state" || r.type === "token_usage_record" || r.type === "turn_context" && p.turn_id === trailing?.id || r.type === "response_item" && p.type === "message" && (p.role === "developer" || p.role === "user" && environmentRefresh(p, trailing)) && (p.turn_id == null || p.turn_id === trailing?.id)))
         trailing = null;
     }
     if (host === "codex" && r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started" && key(r.payload.turn_id))
@@ -37815,6 +37826,17 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
         throw e;
     }
     const opening = source === "startup" || source === "resume" || source === "clear";
+    if (!previous && prompt && scope.host === "codex") {
+      for (let attempt = 0;attempt < 40 && !previous; attempt++) {
+        await new Promise((resolve3) => setTimeout(resolve3, 50));
+        try {
+          previous = read2();
+        } catch (e) {
+          if (e.code !== "ENOENT")
+            throw e;
+        }
+      }
+    }
     if (!previous && !opening)
       return null;
     if (id && !/^acon_[\w-]{1,160}$/.test(id))
@@ -37856,14 +37878,14 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
       until: 0,
       prompts: []
     };
+    const data = await snapshot(root, input.transcript_path, scope, source === "startup" || source === "clear" || prompt);
+    if (!data)
+      return null;
     if (id) {
       link.live = id;
       link.until = Date.now() + 86400000;
       await save(link);
     }
-    const data = await snapshot(root, input.transcript_path, scope, source === "startup" || source === "clear" || prompt);
-    if (!data)
-      return null;
     let index;
     if (!opening && !prompt) {
       if (binding.host === "codex")
@@ -116464,7 +116486,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.8+plugin.0.5.12";
+var version2 = "0.1.9+plugin.0.5.13";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120992,7 +121014,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.8+plugin.0.5.12";
+var VERSION = "0.1.9+plugin.0.5.13";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
