@@ -7327,6 +7327,69 @@ var init_workspace = __esm(() => {
 var init_affected = __esm(() => {
   init_workspace();
 });
+
+// ../../packages/praxis/deploy-core/src/workflow.ts
+function invalid(reason) {
+  throw new Error("devops.workflow: " + reason);
+}
+function fields(value, at, allowed) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    invalid(at + " must be a mapping");
+  const row3 = value;
+  if (allowed && Object.keys(row3).some((key2) => !allowed.includes(key2)))
+    invalid("unknown field in " + at);
+  return row3;
+}
+function names(value, at, empty = false) {
+  if (!Array.isArray(value) || !empty && !value.length || value.length > 64 || value.some((v) => typeof v !== "string" || !/^[a-z][a-z0-9.-]{0,63}$/.test(v)) || new Set(value).size !== value.length)
+    invalid(at + " requires unique identifiers");
+  return value;
+}
+function stageOf(value) {
+  const stage = workflowStages.find((s) => s === value);
+  return stage ?? invalid("expected " + workflowStages.join(", "));
+}
+function previewWorkflow(source, requested) {
+  const stage = stageOf(requested);
+  const root = fields(import_yaml2.parse(source, { maxAliasCount: 32, prettyErrors: false }), "praxis.yaml");
+  const config = fields(fields(root.devops, "devops").workflow, "workflow", ["version", "jobs"]);
+  if (config.version !== 1)
+    invalid("expected version 1");
+  const rows = fields(config.jobs, "jobs");
+  const jobs = new Map;
+  for (const id of names(Object.keys(rows), "jobs")) {
+    const row3 = fields(rows[id], id, ["stage", "needs", "steps"]);
+    jobs.set(id, {
+      id,
+      stage: stageOf(row3.stage),
+      steps: names(row3.steps, id + ".steps"),
+      needs: names(row3.needs === undefined ? [] : row3.needs, id + ".needs", true)
+    });
+  }
+  for (const job of jobs.values()) {
+    for (const dep of job.needs) {
+      if (jobs.get(dep)?.stage !== job.stage)
+        invalid(job.id + " needs an existing job in its own stage: " + dep);
+    }
+  }
+  const layers = [];
+  while (jobs.size) {
+    const ready = [...jobs.values()].filter((job) => job.needs.every((id) => !jobs.has(id)));
+    if (!ready.length)
+      invalid("cyclic dependencies: " + [...jobs.keys()].join(", "));
+    const active = ready.filter((job) => job.stage === stage);
+    if (active.length)
+      layers.push(active);
+    for (const job of ready)
+      jobs.delete(job.id);
+  }
+  return { preview: true, version: 1, stage, layers, jobs: layers.flat().length };
+}
+var import_yaml2, workflowStages;
+var init_workflow = __esm(() => {
+  import_yaml2 = __toESM(require_dist(), 1);
+  workflowStages = ["check", "development", "integration", "promotion"];
+});
 // ../../packages/praxis/deploy-core/src/dockerfile.ts
 function copySources(dockerfile) {
   const sources = [];
@@ -7383,22 +7446,22 @@ function copyInputsOf(target, dockerfile) {
 var init_lockfile_impact = () => {};
 
 // ../../packages/praxis/deploy-core/src/async-targets.ts
-var import_yaml2;
-var init_async_targets = __esm(() => {
-  import_yaml2 = __toESM(require_dist(), 1);
-});
-
-// ../../packages/praxis/deploy-core/src/follows.ts
 var import_yaml3;
-var init_follows = __esm(() => {
+var init_async_targets = __esm(() => {
   import_yaml3 = __toESM(require_dist(), 1);
 });
 
-// ../../packages/praxis/deploy-core/src/deploy-exclude.ts
+// ../../packages/praxis/deploy-core/src/follows.ts
 var import_yaml4;
+var init_follows = __esm(() => {
+  import_yaml4 = __toESM(require_dist(), 1);
+});
+
+// ../../packages/praxis/deploy-core/src/deploy-exclude.ts
+var import_yaml5;
 var init_deploy_exclude = __esm(() => {
   init_workspace();
-  import_yaml4 = __toESM(require_dist(), 1);
+  import_yaml5 = __toESM(require_dist(), 1);
 });
 
 // ../../packages/praxis/deploy-core/src/graph.ts
@@ -7741,7 +7804,7 @@ function lambdaFunctionRootsOf(text2) {
     return { roots: DEFAULT_ROOTS, warnings: [] };
   let parsed;
   try {
-    parsed = import_yaml5.parse(text2);
+    parsed = import_yaml6.parse(text2);
   } catch (cause) {
     return {
       roots: DEFAULT_ROOTS,
@@ -7965,9 +8028,9 @@ function lambdaFunctionProvider(_options = {}) {
     }
   };
 }
-var import_yaml5, LAMBDA_FUNCTIONS_ROOT = "services/function/functions", UPSTREAM = "aliyun-fc", PROJECT_FILE = "praxis.yaml", DEFAULT_ROOTS, isText = (value) => typeof value === "string" && value !== "", isCount = (value, min, max) => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max, escapeRegExp = (text2) => text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), lambdaFunction;
+var import_yaml6, LAMBDA_FUNCTIONS_ROOT = "services/function/functions", UPSTREAM = "aliyun-fc", PROJECT_FILE = "praxis.yaml", DEFAULT_ROOTS, isText = (value) => typeof value === "string" && value !== "", isCount = (value, min, max) => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max, escapeRegExp = (text2) => text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), lambdaFunction;
 var init_lambda_function = __esm(() => {
-  import_yaml5 = __toESM(require_dist(), 1);
+  import_yaml6 = __toESM(require_dist(), 1);
   DEFAULT_ROOTS = [
     { root: LAMBDA_FUNCTIONS_ROOT, owner: lambdaFunctionRootOwner(LAMBDA_FUNCTIONS_ROOT) }
   ];
@@ -8277,8 +8340,8 @@ function npmDistributionEnvironmentsOf(text2) {
   const environments = text2 === null ? null : parseJsonc2(text2)?.environments;
   if (!Array.isArray(environments))
     return null;
-  const names = environments.filter((value) => typeof value === "string" && value.trim() !== "");
-  return names.length === 0 ? null : names;
+  const names2 = environments.filter((value) => typeof value === "string" && value.trim() !== "");
+  return names2.length === 0 ? null : names2;
 }
 async function scan5(facts) {
   const found = [];
@@ -8353,9 +8416,9 @@ function parsePlatformCritical(deploy) {
   }
   return { ok: true, value: [...new Set(declared.map(cleanPath))] };
 }
-var import_yaml6, cleanPath = (raw) => raw.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+var import_yaml7, cleanPath = (raw) => raw.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 var init_platform_critical = __esm(() => {
-  import_yaml6 = __toESM(require_dist(), 1);
+  import_yaml7 = __toESM(require_dist(), 1);
 });
 
 // ../../packages/praxis/deploy-core/src/line-order.ts
@@ -8501,9 +8564,9 @@ function parseLineOrder(deploy) {
     }
   };
 }
-var import_yaml7, cleanPath2 = (raw) => raw.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+var import_yaml8, cleanPath2 = (raw) => raw.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 var init_line_order = __esm(() => {
-  import_yaml7 = __toESM(require_dist(), 1);
+  import_yaml8 = __toESM(require_dist(), 1);
 });
 
 // ../../packages/praxis/deploy-core/src/plan.ts
@@ -8812,7 +8875,7 @@ function parseRootOwnership(text2, options) {
   }
   let parsed;
   try {
-    parsed = import_yaml8.parse(text2);
+    parsed = import_yaml9.parse(text2);
   } catch (error) {
     return {
       kind: "invalid",
@@ -8980,16 +9043,17 @@ function rootOwnershipDecisionOf(input) {
     allNone: !widened && unclaimed.length > 0 && named.size === 0
   };
 }
-var import_yaml8, ROOT_OWNERSHIP_FILE = "root-ownership.yaml", ROOT_OWNERSHIP_DEFAULT = "widen", KINDS;
+var import_yaml9, ROOT_OWNERSHIP_FILE = "root-ownership.yaml", ROOT_OWNERSHIP_DEFAULT = "widen", KINDS;
 var init_root_ownership = __esm(() => {
   init_workspace();
-  import_yaml8 = __toESM(require_dist(), 1);
+  import_yaml9 = __toESM(require_dist(), 1);
   KINDS = ["resolving", "package", "none"];
 });
 
 // ../../packages/praxis/deploy-core/src/index.ts
 var init_src = __esm(() => {
   init_affected();
+  init_workflow();
   init_lockfile_impact();
   init_async_targets();
   init_follows();
@@ -9215,7 +9279,7 @@ function readTree2(root, sha) {
   }
   return tree;
 }
-function readBlobs(root, blobs, parse3) {
+function readBlobs(root, blobs, parse4) {
   const result = new Map;
   const unique = new Map;
   for (const blob of blobs)
@@ -9235,7 +9299,7 @@ function readBlobs(root, blobs, parse3) {
       const start = newline + 1;
       if (data[start + size] !== 10)
         throw new Error("Truncated Git blob for " + file);
-      result.set(oid, parse3(file, decoder.decode(data.subarray(start, start + size))));
+      result.set(oid, parse4(file, decoder.decode(data.subarray(start, start + size))));
       offset = start + size + 1;
     }
     if (offset !== data.length)
@@ -9514,7 +9578,7 @@ var init_impact_graph_resolve = __esm(() => {
 import { createRequire as createRequire2 } from "node:module";
 import { posix as posix4 } from "node:path";
 function imports(ts, file, text3) {
-  const names = new Set;
+  const names2 = new Set;
   const risks = new Set;
   const directories = [];
   const readsDirectory = text3.includes("readdir") || text3.includes("\\u");
@@ -9524,12 +9588,12 @@ function imports(ts, file, text3) {
   if (diagnostics?.length)
     risks.add("invalid syntax");
   for (const ref of source.referencedFiles)
-    names.add(ref.fileName.startsWith("/") ? ref.fileName : "./" + ref.fileName);
+    names2.add(ref.fileName.startsWith("/") ? ref.fileName : "./" + ref.fileName);
   for (const ref of source.typeReferenceDirectives)
-    names.add(ref.fileName);
+    names2.add(ref.fileName);
   function add(node2) {
     if (node2 && ts.isStringLiteralLike(node2))
-      names.add(node2.text);
+      names2.add(node2.text);
     else
       risks.add("dynamic import");
   }
@@ -9563,7 +9627,7 @@ function imports(ts, file, text3) {
     ts.forEachChild(node2, walk);
   }
   walk(source);
-  return { names: [...names], risks: [...risks], directories };
+  return { names: [...names2], risks: [...risks], directories };
 }
 async function readImpactGraph(root, base, head) {
   const current = readTree2(root, head);
@@ -12951,14 +13015,14 @@ function namesOf(wrangler, environment2) {
   ];
 }
 function exportsOf(scriptName, configs, environment2) {
-  const names = new Set;
+  const names2 = new Set;
   for (const wrangler of configs.values()) {
     for (const entry of objects(effectiveConfig(wrangler, environment2).services)) {
       if (entry.service === scriptName && typeof entry.entrypoint === "string" && entry.entrypoint !== "")
-        names.add(entry.entrypoint);
+        names2.add(entry.entrypoint);
     }
   }
-  return [...names].sort();
+  return [...names2].sort();
 }
 function wranglerBuildArgs(environment2, outdir, generatedConfig = false, config, metafile) {
   return [
@@ -18192,7 +18256,7 @@ var init_ontology_types_gate = __esm(() => {
       const token2 = process.env.CLOUDFLARE_API_TOKEN;
       if (!token2)
         throw new Error("CLOUDFLARE_API_TOKEN is required to read deploy manifests");
-      const names = [];
+      const names2 = [];
       let cursor;
       for (;; ) {
         const url = `${kvKeysUrl(resolveCloudflareAccountId(token2), namespaceId, prefix)}${cursor === undefined ? "" : `&cursor=${encodeURIComponent(cursor)}`}`;
@@ -18207,10 +18271,10 @@ var init_ontology_types_gate = __esm(() => {
           throw new Error(`KV key list of ${prefix} answered ${response.status} (the answer has no JSON body)`);
         for (const entry of page.result ?? [])
           if (typeof entry.name === "string")
-            names.push(entry.name);
+            names2.push(entry.name);
         const next = page.result_info?.cursor;
         if (typeof next !== "string" || next === "")
-          return names;
+          return names2;
         cursor = next;
       }
     },
@@ -32703,7 +32767,7 @@ function decideLakeStage(env, targets, contractDirs, previousByService) {
     return { kind: "skip", reason: "Lake stage skipped: no lake.schema.json target." };
   const problems = [];
   const services = [];
-  const names = new Set;
+  const names2 = new Set;
   const buckets = new Set;
   for (const dir of dirs) {
     const validated = validateLakeContract(contractDirs.get(dir));
@@ -32719,11 +32783,11 @@ function decideLakeStage(env, targets, contractDirs, previousByService) {
       problems.push(`${service}: lakeBucket must end in -lake-${env}`);
     if (!/^[a-zA-Z0-9_]+$/.test(name))
       problems.push(`${service}: invalid Basin resource name`);
-    if (names.has(name))
+    if (names2.has(name))
       problems.push(`${service}: duplicate Basin resource prefix ${name}`);
     if (buckets.has(bucket))
       problems.push(`${service}: duplicate lakeBucket ${bucket}`);
-    names.add(name);
+    names2.add(name);
     buckets.add(bucket);
     const previous = previousByService.get(service);
     const checkedPrevious = previous == null ? null : validateLakeContract(previous);
@@ -32838,9 +32902,9 @@ async function applySilver(port, catalog, operations2, lines) {
       }
       existing = await load(table2.name);
     }
-    const fields = currentSchema(existing).fields;
+    const fields2 = currentSchema(existing).fields;
     for (const column of table2.properties) {
-      const field = fields.find((item) => item.name === column.name);
+      const field = fields2.find((item) => item.name === column.name);
       if (field)
         checkColumn(field, column);
       else
@@ -37237,6 +37301,33 @@ function closedGap(input, at, id, hooks) {
   }
   return null;
 }
+function activeSummary(records, i, session, turn) {
+  const r = records[i];
+  if (!turn || turn.phase !== "observed" || !row2(r) || r.type !== "user" || r.sessionId !== session || r.session_id !== session || r.isSidechain || r.agentId != null || r.origin != null || r.promptSource != null || r.turnOrigin !== "human" || r.promptId !== turn.id || r.turnPromptId !== turn.id || r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true || !uuid(r.uuid) || !row2(r.message) || r.message.role !== "user" || typeof r.message.content !== "string" || !Array.isArray(r.summarizedTurnPromptUuids) || r.summarizedTurnPromptUuids.length !== 1 || !uuid(r.summarizedTurnPromptUuids[0]))
+    return false;
+  let parent = r.parentUuid;
+  for (let j = i - 1;j >= 0; j--) {
+    const a = records[j];
+    if (!row2(a) || a.sessionId !== session || a.agentId != null || a.isSidechain || !uuid(a.uuid) || a.uuid !== parent)
+      return false;
+    if (a.type === "attachment") {
+      parent = a.parentUuid;
+      continue;
+    }
+    if (a.type !== "system" || a.subtype !== "compact_boundary" || !row2(a.compactMetadata) || a.compactMetadata.trigger !== "auto")
+      return false;
+    for (let k = j - 1;k >= 0; k--) {
+      const input = records[k];
+      if (!row2(input) || input.type === "assistant" || input.type === "system")
+        return false;
+      if (input.type !== "user")
+        continue;
+      return input.sessionId === session && !input.isSidechain && input.agentId == null && input.uuid === r.summarizedTurnPromptUuids[0] && input.promptId === turn.id && input.turnPromptId === turn.id && input.turnOrigin === "human" && row2(input.origin) && input.origin.kind === "human";
+    }
+    return false;
+  }
+  return false;
+}
 function compactControl(records, i, session) {
   const end = records[i];
   if (!row2(end) || !uuid(end.promptId))
@@ -37360,6 +37451,11 @@ function extractHostTurns(input) {
     if (host === "claude" && r.sessionId != null && r.sessionId !== session)
       return invalid();
     if (host === "claude" && r.type === "user" && uuid(r.promptId)) {
+      if (r.isCompactSummary && activeSummary(records, i, session, cursor.turn)) {
+        cursor.prefix = hash([cursor.prefix, r]);
+        cursor.offset = i + 1;
+        continue;
+      }
       const control = compactControl(records, i, session);
       if (control) {
         if (hooks.has(r.promptId) || control === 1 && seen.has(r.promptId))
@@ -100189,7 +100285,7 @@ var workflows = [
   { words: ["app", "rollback"], usage: "app rollback [--dir <path>] [--to <version_id>]", summary: "Deploy the previous version again (or --to a given version) and wait until it is active.", example: "praxis app rollback --to <version_id>" },
   {
     words: ["devops", "deploy", "plan"],
-    usage: "devops deploy plan [--env <name>] [--since <commit>]",
+    usage: "devops deploy plan [--env <name>] [--since <commit>] [--workflow <stage>]",
     summary: "Plan this repository's deploy: the targets by dependency layer, and with --since the ones a change touches. Local facts only — no login, no request.",
     example: "praxis devops deploy plan --env develop --since HEAD~1",
     group: "local",
@@ -100400,7 +100496,7 @@ var workflows = [
   },
   {
     words: ["devops", "plan"],
-    usage: "devops plan [--env <name>] [--since <commit>]",
+    usage: "devops plan [--env <name>] [--since <commit>] [--workflow <stage>]",
     summary: "Plan this repository's deploy: the targets by dependency layer, and with --since the ones a change touches. Local facts only — no login, no request.",
     example: "praxis devops plan --env develop --since HEAD~1",
     examples: [
@@ -100874,6 +100970,7 @@ function deployCapabilities(version) {
 
 // ../cli/src/core/workflow-options.ts
 var planOptions = [
+  { name: "workflow", type: "string", description: "Preview a configured stage without running it: check, development, integration or promotion." },
   { name: "env", type: "string", description: "Plan only the targets this environment deploys (default: every environment)." },
   { name: "since", type: "string", description: "Mark the targets a change since this commit touches: git diff <since>...HEAD." }
 ];
@@ -102696,7 +102793,7 @@ function reportBlockedTarget(events, target, message2) {
 }
 
 // ../cli/src/commands/devops.ts
-var import_yaml9 = __toESM(require_dist(), 1);
+var import_yaml10 = __toESM(require_dist(), 1);
 
 // ../cli/src/commands/devops-deploy-plan.ts
 init_src();
@@ -102802,6 +102899,23 @@ async function changedSince(since, ports) {
   return output.split("\x00").filter((path) => path !== "");
 }
 async function devopsDeployPlan(args, ports) {
+  if (args.workflow !== undefined) {
+    if (args.environment !== undefined || args.since !== undefined)
+      throw new UsageError("--workflow cannot be combined with --env or --since", "Preview a stage separately from a deployment.");
+    const file = await ports.readFile(resolve8(ports.cwd, "praxis.yaml"));
+    if (file === null)
+      throw new UsageError("Missing praxis.yaml", "Run at the project root.");
+    let plan2;
+    try {
+      plan2 = previewWorkflow(file, args.workflow);
+    } catch (error) {
+      throw new UsageError(error instanceof Error ? error.message : "Invalid workflow", "Check devops.workflow in praxis.yaml.");
+    }
+    ports.emit({ kind: "object", data: plan2 });
+    ports.human([`Preview only · ${plan2.stage} · ${plan2.jobs} jobs`, ...plan2.layers.flatMap((layer, index) => layer.map((job) => `${index + 1}. ${job.id}  ${job.steps.join(" → ")}`))].join(`
+`));
+    return;
+  }
   const environment2 = parseEnvironment(args.environment);
   const since = parseSince(args.since);
   const facts = await localFacts(ports);
@@ -103238,10 +103352,10 @@ function parseTargetManifest(text2) {
     const v = value !== null && typeof value === "object" ? value[key2] : undefined;
     return v === undefined ? [] : Array.isArray(v) && v.every((x) => typeof x === "string") ? v : undefined;
   };
-  const names = list("names"), warnings = list("warnings"), pending = list("pending");
-  if (names === undefined || warnings === undefined || pending === undefined)
+  const names2 = list("names"), warnings = list("warnings"), pending = list("pending");
+  if (names2 === undefined || warnings === undefined || pending === undefined)
     return "target.json needs string arrays names, warnings and pending";
-  return { names, warnings, pending };
+  return { names: names2, warnings, pending };
 }
 function parseNameList(text2) {
   return text2.split(`
@@ -103250,9 +103364,9 @@ function parseNameList(text2) {
 function nameListMatch(name, entries) {
   return entries.find((e) => e.endsWith("*") ? name.startsWith(e.slice(0, -1)) : name === e);
 }
-function forbiddenHits(names, entries) {
+function forbiddenHits(names2, entries) {
   const hits = [];
-  for (const [target, list] of names)
+  for (const [target, list] of names2)
     for (const name of list) {
       const entry = nameListMatch(name, entries);
       if (entry !== undefined)
@@ -104610,7 +104724,7 @@ async function devopsDeployTofu(flags, ports) {
   const projectYaml = await ports.readFile(join10(ports.cwd, "praxis.yaml"));
   let parsedYaml;
   try {
-    parsedYaml = projectYaml === null ? undefined : import_yaml9.parse(projectYaml);
+    parsedYaml = projectYaml === null ? undefined : import_yaml10.parse(projectYaml);
   } catch (error) {
     throw new UsageError(`praxis.yaml is not valid YAML: ${error.message}`);
   }
@@ -105368,7 +105482,7 @@ function bunTestRun(packagePath, code2, output) {
 
 // ../cli/src/commands/devops-test.ts
 init_src();
-var import_yaml10 = __toESM(require_dist(), 1);
+var import_yaml11 = __toESM(require_dist(), 1);
 async function devopsTest(flags, paths, ports, record) {
   const plan = planTest(flags, paths);
   if (plan.mode.kind === "affected" && flags.recordImpact)
@@ -105792,7 +105906,7 @@ async function projectYaml(cwd, ports) {
     throw error;
   }
   try {
-    return import_yaml10.parse(text3);
+    return import_yaml11.parse(text3);
   } catch (error) {
     throw new UsageError(`praxis.yaml is not valid YAML: ${error.message}`);
   }
@@ -105965,7 +106079,7 @@ async function localCheckout(cwd, spawn4) {
       throw new UsageError(`git ${args.join(" ")} failed`, "Run `praxis devops test --affected` inside a git checkout where git can read the change.");
     return result.output;
   };
-  const names = (output) => output.split("\x00").filter(Boolean);
+  const names2 = (output) => output.split("\x00").filter(Boolean);
   const root = (await required2(["rev-parse", "--show-toplevel"])).trim();
   const boundary = async (explicit) => {
     if (explicit !== undefined && explicit.trim() !== "")
@@ -105979,15 +106093,15 @@ async function localCheckout(cwd, spawn4) {
   };
   return {
     root,
-    roots: async () => [...new Set(names(await required2(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*package.json"])).map((file) => dirname11(file)).filter((dir) => dir !== "." && dir !== ""))].sort(),
+    roots: async () => [...new Set(names2(await required2(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*package.json"])).map((file) => dirname11(file)).filter((dir) => dir !== "." && dir !== ""))].sort(),
     head: async () => (await required2(["rev-parse", "HEAD"])).trim(),
     changed: async (since) => {
       const base = await boundary(since);
       const committed = await git4(["diff", "--name-only", "-z", `${base}...HEAD`, "--"]);
-      const files = new Set(names(committed.code === 0 ? committed.output : await required2(["diff", "--name-only", "-z", base, "HEAD", "--"])));
-      for (const file of names(await required2(["diff", "--name-only", "-z", "HEAD", "--"])))
+      const files = new Set(names2(committed.code === 0 ? committed.output : await required2(["diff", "--name-only", "-z", base, "HEAD", "--"])));
+      for (const file of names2(await required2(["diff", "--name-only", "-z", "HEAD", "--"])))
         files.add(file);
-      for (const file of names(await required2(["ls-files", "--others", "--exclude-standard", "-z", "--"])))
+      for (const file of names2(await required2(["ls-files", "--others", "--exclude-standard", "-z", "--"])))
         files.add(file);
       return { since: base, files: [...files].sort() };
     },
@@ -107802,15 +107916,15 @@ function iconNameOf(node2) {
   return "";
 }
 function hasUnsupportedImageUrl(node2) {
-  const invalid = (paint) => {
+  const invalid2 = (paint) => {
     if (Array.isArray(paint))
-      return paint.some(invalid);
+      return paint.some(invalid2);
     if (!paint || typeof paint !== "object")
       return false;
     const fill = paint;
     return fill.type === "image" && (typeof fill.url !== "string" || !/^file-[0-9A-Za-z]{24}$/.test(fill.url));
   };
-  return invalid(node2.fill) || invalid(node2.stroke);
+  return invalid2(node2.fill) || invalid2(node2.stroke);
 }
 var PATH_TOKEN = /([A-Za-z])|([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/g;
 function pathLineBounds(geometry) {
@@ -108083,22 +108197,22 @@ var COLUMN_GAP = 12;
 var ROW_PADDING = 10;
 var BODY_SIZE = 13;
 var HEADER_SIZE = 12;
-function invalid(property, reason) {
+function invalid2(property, reason) {
   throw new OpRejectedError({ code: "INVALID_VALUE", property, reason });
 }
 function optionKeys(value, allowed, name) {
   if (value === undefined || value === null)
     return {};
   if (typeof value !== "object" || Array.isArray(value))
-    return invalid(name, "expected an options object");
+    return invalid2(name, "expected an options object");
   for (const key2 of Object.keys(value))
     if (!allowed.includes(key2))
-      return invalid(key2, `${name} does not take ${key2}`);
+      return invalid2(key2, `${name} does not take ${key2}`);
   return value;
 }
 function requiredString(value, property) {
   if (typeof value !== "string" || value === "")
-    return invalid(property, "expected a non-empty string");
+    return invalid2(property, "expected a non-empty string");
   return value;
 }
 function optionalString(value, property) {
@@ -108111,7 +108225,7 @@ function containerWidth(value, property) {
     return "fill_container";
   if (typeof value === "number" && Number.isFinite(value) && value > 0)
     return value;
-  return invalid(property, 'expected a positive number or "fill_container"');
+  return invalid2(property, 'expected a positive number or "fill_container"');
 }
 var TABLE_KEYS = ["columns", "rows", "zebra", "width"];
 var COLUMN_KEYS = ["key", "title", "width", "align"];
@@ -108140,20 +108254,20 @@ function cellRow(name, cells) {
 function planTable(options, ctx) {
   const o = optionKeys(options, TABLE_KEYS, "Kit.Table");
   if (!Array.isArray(o.columns) || o.columns.length === 0)
-    invalid("columns", "expected a non-empty array of { key, title }");
+    invalid2("columns", "expected a non-empty array of { key, title }");
   const rows2 = o.rows;
   if (!Array.isArray(rows2))
-    invalid("rows", "expected an array of row objects");
+    invalid2("rows", "expected an array of row objects");
   if (rows2.length > KIT_LIMITS.tableRows)
-    invalid("rows", `${rows2.length} rows; a table renders at most ${KIT_LIMITS.tableRows} — split it, or build the frame by hand`);
+    invalid2("rows", `${rows2.length} rows; a table renders at most ${KIT_LIMITS.tableRows} — split it, or build the frame by hand`);
   const columns = o.columns.map((raw, i) => {
     const c = optionKeys(raw, COLUMN_KEYS, `columns[${i}]`);
     const width2 = c.width;
     if (width2 !== undefined && width2 !== null && width2 !== "fill" && !(typeof width2 === "number" && Number.isFinite(width2) && width2 > 0))
-      invalid(`columns[${i}].width`, 'expected a positive number or "fill"');
+      invalid2(`columns[${i}].width`, 'expected a positive number or "fill"');
     const align = c.align;
     if (align !== undefined && align !== null && align !== "left" && align !== "right")
-      invalid(`columns[${i}].align`, 'expected "left" or "right"');
+      invalid2(`columns[${i}].align`, 'expected "left" or "right"');
     return { key: requiredString(c.key, `columns[${i}].key`), title: requiredString(c.title, `columns[${i}].title`), width: width2, align };
   });
   const width = containerWidth(o.width, "width");
@@ -108219,7 +108333,7 @@ function textOf(value) {
 }
 function requiredText(value, property) {
   if (typeof value !== "string" && typeof value !== "number")
-    return invalid(property, "expected a string or number");
+    return invalid2(property, "expected a string or number");
   return String(value);
 }
 var CALLOUT_KEYS = ["tone", "title", "body"];
@@ -108233,7 +108347,7 @@ function planCallout(options, ctx) {
   const o = optionKeys(options, CALLOUT_KEYS, "Kit.Callout");
   const tone = o.tone;
   if (typeof tone !== "string" || !Object.hasOwn(CALLOUT_TONES, tone))
-    invalid("tone", `expected one of ${Object.keys(CALLOUT_TONES).join(", ")}`);
+    invalid2("tone", `expected one of ${Object.keys(CALLOUT_TONES).join(", ")}`);
   const body = requiredString(o.body, "body");
   const title = optionalString(o.title, "title");
   const pair = CALLOUT_TONES[tone];
@@ -108323,7 +108437,7 @@ function planSection(options, ctx) {
   const subtitle = optionalString(o.subtitle, "subtitle");
   const index = o.index === undefined || o.index === null ? undefined : textOf(o.index);
   if (index !== undefined && index === "")
-    invalid("index", "expected a non-empty string or number");
+    invalid2("index", "expected a non-empty string or number");
   const font = token(ctx, "v3-font");
   const heading = {
     type: "frame",
@@ -108344,7 +108458,7 @@ function planSection(options, ctx) {
 }
 function planKeyValue(rows2, ctx) {
   if (!Array.isArray(rows2) || rows2.length === 0)
-    invalid("rows", "expected a non-empty array of { key, value }");
+    invalid2("rows", "expected a non-empty array of { key, value }");
   const font = token(ctx, "v3-font");
   const parsed = rows2.map((raw, i) => {
     const r = optionKeys(raw, ["key", "value"], `rows[${i}]`);
@@ -108382,7 +108496,7 @@ var KIT_BUILDERS = {
 function planKitNode(kind, options, ctx) {
   const build2 = typeof kind === "string" && Object.hasOwn(KIT_BUILDERS, kind) ? KIT_BUILDERS[kind] : undefined;
   if (!build2)
-    return invalid("kind", `unknown builder ${JSON.stringify(kind)}; expected one of ${Object.keys(KIT_BUILDERS).join(", ")}`);
+    return invalid2("kind", `unknown builder ${JSON.stringify(kind)}; expected one of ${Object.keys(KIT_BUILDERS).join(", ")}`);
   return build2(options, ctx);
 }
 
@@ -108409,7 +108523,7 @@ function connectorMetaOf(props) {
   };
 }
 var MEASURE_KEYS = new Set(["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "width"]);
-function invalid2(property, reason) {
+function invalid3(property, reason) {
   throw new OpRejectedError({ code: "INVALID_VALUE", property, reason });
 }
 function pickOption(value, allowed, property, fallback) {
@@ -108417,30 +108531,30 @@ function pickOption(value, allowed, property, fallback) {
     return fallback;
   if (typeof value === "string" && allowed.includes(value))
     return value;
-  return invalid2(property, `expected one of ${allowed.join(", ")}`);
+  return invalid3(property, `expected one of ${allowed.join(", ")}`);
 }
 function numberOption(value, property, fallback, positive2 = false) {
   if (value === undefined || value === null)
     return fallback;
   if (typeof value !== "number" || !Number.isFinite(value) || positive2 && value <= 0)
-    return invalid2(property, positive2 ? "expected a positive number" : "expected a number");
+    return invalid3(property, positive2 ? "expected a positive number" : "expected a number");
   return value;
 }
 function optionKeys2(value, allowed, name) {
   if (value === undefined || value === null)
     return {};
   if (typeof value !== "object" || Array.isArray(value))
-    return invalid2(name, "expected an options object");
+    return invalid3(name, "expected an options object");
   for (const key2 of Object.keys(value))
     if (!allowed.has(key2))
-      return invalid2(key2, `${name} does not take ${key2}`);
+      return invalid3(key2, `${name} does not take ${key2}`);
   return value;
 }
 function dashOption(value) {
   if (value === undefined || value === null)
     return;
   if (!Array.isArray(value) || !value.every((d) => typeof d === "number" && Number.isFinite(d) && d > 0))
-    invalid2("dash", "expected an array of positive numbers");
+    invalid3("dash", "expected an array of positive numbers");
   return value;
 }
 var LIMITS = { ops: 5000, printBytes: 64 * 1024, screenshots: 4, vectorize: 2 };
@@ -109074,14 +109188,14 @@ class ExecuteApi {
   }
   MeasureText(content, options) {
     if (typeof content !== "string")
-      invalid2("content", "expected a string");
+      invalid3("content", "expected a string");
     if (!this.measureText)
-      invalid2("MeasureText", "this host has no font set, so text cannot be measured");
+      invalid3("MeasureText", "this host has no font set, so text cannot be measured");
     const o = optionKeys2(options, MEASURE_KEYS, "MeasureText");
     if (typeof o.fontFamily !== "string" || o.fontFamily === "")
-      invalid2("fontFamily", "expected a font family name");
+      invalid3("fontFamily", "expected a font family name");
     if (o.fontSize === undefined || o.fontSize === null)
-      invalid2("fontSize", "expected a positive number");
+      invalid3("fontSize", "expected a positive number");
     return this.measureText({
       content,
       fontFamily: o.fontFamily,
@@ -109097,9 +109211,9 @@ class ExecuteApi {
   }
   Connect(from, to, options) {
     if (typeof from !== "string" || typeof to !== "string")
-      invalid2("from", "expected a node id");
+      invalid3("from", "expected a node id");
     if (from === to)
-      invalid2("to", "a node cannot be connected to itself");
+      invalid3("to", "a node cannot be connected to itself");
     this.rowOf(from);
     this.rowOf(to);
     const o = optionKeys2(options, CONNECT_KEYS, "Connect");
@@ -109109,20 +109223,20 @@ class ExecuteApi {
     const arrow = pickOption(o.arrow, ARROWS, "arrow", "end");
     const labelPos = numberOption(o.labelPos, "labelPos", 0.5);
     if (labelPos < 0 || labelPos > 1)
-      invalid2("labelPos", "expected a number between 0 and 1");
+      invalid3("labelPos", "expected a number between 0 and 1");
     const strokeWidth = numberOption(o.strokeWidth, "strokeWidth", 1.5, true);
     const stroke = o.stroke === undefined || o.stroke === null ? "#64748B" : o.stroke;
     if (typeof stroke !== "string")
-      invalid2("stroke", "expected a colour string");
+      invalid3("stroke", "expected a colour string");
     const dash = dashOption(o.dash);
     const behind = o.behind === undefined || o.behind === null ? true : o.behind;
     if (typeof behind !== "boolean")
-      invalid2("behind", "expected a boolean");
+      invalid3("behind", "expected a boolean");
     const name = o.name === undefined || o.name === null ? "Connector" : o.name;
     if (typeof name !== "string")
-      invalid2("name", "expected a string");
+      invalid3("name", "expected a string");
     if (o.label !== undefined && o.label !== null && typeof o.label !== "string")
-      invalid2("label", "expected a string");
+      invalid3("label", "expected a string");
     const ends = { from: this.connectorEnd(from, "from"), to: this.connectorEnd(to, "to") };
     const geom = connectorGeometry(ends.from, ends.to, { route, fromMagnet, toMagnet, arrow, strokeWidth, labelPos, dash });
     const parent = o.parent === undefined || o.parent === null ? this.commonParent(from, to) : this.parentId(String(o.parent));
@@ -109293,14 +109407,14 @@ class ExecuteApi {
       return { x: 0, y: 0 };
     const box = this.absoluteOf(parent);
     if (!box)
-      invalid2("parent", `${parent} has no laid-out box`);
+      invalid3("parent", `${parent} has no laid-out box`);
     return { x: box.x, y: box.y };
   }
   connectorEnd(id, property) {
     const row3 = this.rowOf(id);
     const box = this.absoluteOf(id);
     if (!box || box.width === 0 && box.height === 0)
-      invalid2(property, `${id} has no laid-out box to attach to`);
+      invalid3(property, `${id} has no laid-out box to attach to`);
     return { box, shape: String(row3.props.type), cornerRadius: typeof row3.props.cornerRadius === "number" ? row3.props.cornerRadius : 0 };
   }
   commonParent(a, b) {
@@ -109363,10 +109477,10 @@ class ExecuteApi {
   }
   UseKit(name) {
     if (typeof name !== "string" || name === "")
-      invalid2("name", "expected a kit name");
+      invalid3("name", "expected a kit name");
     const entry = this.kits?.get(name);
     if (!entry)
-      invalid2("name", `unknown kit ${JSON.stringify(name)}; available: ${this.kits?.names().join(", ") || "none"}`);
+      invalid3("name", `unknown kit ${JSON.stringify(name)}; available: ${this.kits?.names().join(", ") || "none"}`);
     const plan = planKit(existingKitNodesIn(this.store, entry.kit.name), entry.kit);
     const { refs, ids } = planRefs(plan);
     for (const ref of refs)
@@ -109381,8 +109495,8 @@ class ExecuteApi {
       this.commit({ op: "delete", id });
       this.insertKitComponent(row3.parent, row3.ord, node2);
     }
-    const names = kitPlanNames(plan);
-    return { version: entry.kit.version, added: names.added, updated: names.updated, unchanged: plan.unchanged, variables: plan.variables };
+    const names2 = kitPlanNames(plan);
+    return { version: entry.kit.version, added: names2.added, updated: names2.updated, unchanged: plan.unchanged, variables: plan.variables };
   }
   createKitFrame(name) {
     const at2 = this.FindEmptySpace({ width: 0, height: 0, direction: "right", padding: KIT_FRAME_GAP });
@@ -109424,17 +109538,17 @@ class ExecuteApi {
   }
   Vectorize(frameId, fileId, opts) {
     if (typeof frameId !== "string" || frameId === "")
-      invalid2("frameId", "expected a frame id");
+      invalid3("frameId", "expected a frame id");
     if (typeof fileId !== "string" || fileId === "")
-      invalid2("fileId", "expected a file id");
+      invalid3("fileId", "expected a file id");
     const options = optionKeys2(opts, VECTORIZE_KEYS, "Vectorize");
     const mode = options.mode === undefined || options.mode === null ? undefined : pickOption(options.mode, VECTORIZE_MODES, "mode", "auto");
     const maxColors = options.maxColors === undefined || options.maxColors === null ? undefined : options.maxColors;
     if (maxColors !== undefined && (typeof maxColors !== "number" || !Number.isInteger(maxColors) || maxColors < 1))
-      invalid2("maxColors", "expected a positive integer");
+      invalid3("maxColors", "expected a positive integer");
     const allowComplex = options.allowComplex === undefined || options.allowComplex === null ? undefined : options.allowComplex;
     if (allowComplex !== undefined && typeof allowComplex !== "boolean")
-      invalid2("allowComplex", "expected a boolean");
+      invalid3("allowComplex", "expected a boolean");
     if (this.rec.pendingVectorize.length >= LIMITS.vectorize)
       throw new Error(`SCRIPT_LIMIT: at most ${LIMITS.vectorize} Vectorize calls in one execute — ask for one image per execute, or trace one combined image`);
     const requestId = this.newRequestId();
@@ -109867,7 +109981,7 @@ var Parser = function Parser2(options, input, startPos) {
   this.privateNameStack = [];
 };
 var prototypeAccessors = { inFunction: { configurable: true }, inGenerator: { configurable: true }, inAsync: { configurable: true }, canAwait: { configurable: true }, allowReturn: { configurable: true }, allowSuper: { configurable: true }, allowDirectSuper: { configurable: true }, treatFunctionsAsVar: { configurable: true }, allowNewDotTarget: { configurable: true }, allowUsing: { configurable: true }, inClassStaticBlock: { configurable: true } };
-Parser.prototype.parse = function parse3() {
+Parser.prototype.parse = function parse4() {
   var this$1$1 = this;
   var node2 = this.options.program || this.startNode();
   this.nextToken();
@@ -109951,7 +110065,7 @@ Parser.extend = function extend() {
   }
   return cls;
 };
-Parser.parse = function parse4(input, options) {
+Parser.parse = function parse5(input, options) {
   return new this(options, input).parse();
 };
 Parser.parseExpressionAt = function parseExpressionAt(input, pos, options) {
@@ -116220,18 +116334,18 @@ function objectView(data2, resource, id, ctx, paint) {
       if (!entries2.length)
         return "{}";
       return `
-` + fields(entries2, depth + 1);
+` + fields2(entries2, depth + 1);
     }
     return plain(scalar(v));
   }
-  function fields(entries2, depth) {
+  function fields2(entries2, depth) {
     const size = Math.max(0, ...entries2.map(([k]) => width(plain(k))));
     return entries2.map(([k, v]) => `${"  ".repeat(depth)}${plain(k)}:${" ".repeat(size - width(plain(k)) + 1)}${value(k, v, depth)}`).join(`
 `);
   }
   const all = Object.entries(record(data2));
   const entries = all.filter(([k, v]) => !(k === "object" || k === "id" && v === id));
-  const body = !all.length ? plain(scalar(data2)) : entries.length ? fields(entries, 0) : "";
+  const body = !all.length ? plain(scalar(data2)) : entries.length ? fields2(entries, 0) : "";
   return { text: paint.bold(`${plain(resource)}${id ? ` ${id}` : ""}`) + `
 ` + (body ? body + `
 ` : ""), folded };
@@ -116649,7 +116763,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.14+plugin.0.5.18";
+var version2 = "0.1.15+plugin.0.5.19";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -117253,6 +117367,7 @@ Examples:
     }
     if (name === "devops deploy plan" || name === "devops plan") {
       await devopsDeployPlan({
+        workflow: parsed.flags.workflow?.[0],
         environment: parsed.flags.env?.[0],
         since: parsed.flags.since?.[0]
       }, {
@@ -121177,13 +121292,13 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.14+plugin.0.5.18";
+var VERSION = "0.1.15+plugin.0.5.19";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
 var VALUE_FLAGS = new Set(["agent", "timeout", "session", "hook", "handles", "words", "content", "kind", "why", "reuse-when", "evidence", "supersedes", "about"]);
 var BOOLEAN_FLAGS = new Set(["rebind", "relogin", "json", "help", "version"]);
-function parse7(argv) {
+function parse8(argv) {
   const words = [];
   const flags = new Map;
   for (let i2 = 0;i2 < argv.length; i2++) {
@@ -121303,7 +121418,7 @@ async function dispatch(d, secrets) {
   const hasVersion = d.argv.includes("--version") || d.argv.includes("-v");
   if (!own && !hasVersion)
     return await shared2(d, secrets);
-  const { words, flags } = parse7(d.argv);
+  const { words, flags } = parse8(d.argv);
   if (flags.has("version")) {
     d.io.out(VERSION);
     return 0;
@@ -121617,7 +121732,7 @@ export {
   splitOwnFlags,
   run7 as run,
   realDeps,
-  parse7 as parse,
+  parse8 as parse,
   goalHooksEnabled,
   exitCodeOf,
   VERSION,
