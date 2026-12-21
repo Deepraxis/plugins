@@ -1,6 +1,6 @@
 {
   "name": "praxis-agent",
-  "version": "0.5.15",
+  "version": "0.5.16",
   "description": "Work as your Praxis agent from Codex: the agent's MCP tools, its memory, and letters that wake the session.",
   "author": {
     "name": "Praxis",

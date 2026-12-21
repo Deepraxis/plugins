@@ -11326,6 +11326,7 @@ var init_flag_registry_generated = __esm(() => {
     "agent-messages-projection-off": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7647, expires: "2026-12-29" },
     "async-media-import": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 6663, expires: "2027-01-31" },
     "auto-compact-line-tokens": { kind: "RELEASE", type: "NUMBER", default: 200000, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 7790, expires: "2026-12-23" },
+    "billing-partition-read": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8486, expires: "2026-12-21" },
     "billing-partition-shadow": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8486, expires: "2026-12-21" },
     "billing-rollup-customer-backfill": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
     "catalog-prices-from-billing": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 3496, expires: "2027-01-15" },
@@ -11392,7 +11393,8 @@ var init_flag_registry_generated = __esm(() => {
     "snapshot-restic-reclaim": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6201, expires: "2026-12-27" },
     "spot-image-build-port": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_da897ddb-c7d1-4870-8e01-230943a6921a", ticket: 4981, expires: "2026-12-30" },
     "strict-query-params": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ef778725-6efa-4c87-90c0-b1d89bc04c6a", ticket: 7484, expires: "2027-01-05" },
-    "usage-group-by-end-user": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" }
+    "usage-group-by-end-user": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
+    "volume-release-checkpoint": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-28" }
   };
 });
 
@@ -36545,9 +36547,11 @@ class Door {
     door.session = { id, initialize: {} };
     return { call: async (method, params) => method === "praxis/goal" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" } } };
   }
-  static observationPort(ports, url, id) {
+  pinDeadline;
+  static observationPort(ports, url, id, pinDeadline) {
     const door = new Door(ports, url, () => {});
     door.session = { id, initialize: {} };
+    door.pinDeadline = pinDeadline;
     return { call: async (method, params) => method === "praxis/observations" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" } } };
   }
   async post(body, sessionId, deadline) {
@@ -36591,8 +36595,12 @@ class Door {
       let reply;
       if (method === "praxis/goal" || method === "praxis/observations") {
         const source = params.event.source;
-        const budget = ["compact", "prompt"].includes(source) ? 1e4 : 3000;
-        const until = performance.now() + budget;
+        const start = performance.now();
+        const shared = method === "praxis/observations" && (source === "append" || source === "pin") ? this.pinDeadline : undefined;
+        const until = shared ?? start + (["compact", "prompt"].includes(source) ? 1e4 : 3000);
+        const budget = until - start;
+        if (!(budget > 0))
+          return { result: { outcome: "silent" } };
         const controller = new AbortController;
         let timer;
         const timeout = new Promise((resolve) => {
@@ -37881,6 +37889,7 @@ async function snapshot(root, file, scope, start) {
 }
 function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secrets) {
   const run = async (id) => {
+    const pinDeadline = binding.host === "claude" && event === "PreCompact" ? performance.now() + 7000 : undefined;
     const input = JSON.parse(raw);
     const scope = {
       host: binding.host,
@@ -37931,7 +37940,7 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
       await rename(temp, path);
     };
     const send = async (link2, stage, records, current, index2) => {
-      const door = Door.observationPort(ports, url, link2.live);
+      const door = Door.observationPort(ports, url, link2.live, pinDeadline);
       return journalSync({
         dir,
         key: link2.key,
@@ -116573,7 +116582,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.11+plugin.0.5.15";
+var version2 = "0.1.12+plugin.0.5.16";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121101,7 +121110,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.11+plugin.0.5.15";
+var VERSION = "0.1.12+plugin.0.5.16";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
