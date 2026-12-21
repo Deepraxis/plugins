@@ -1161,6 +1161,42 @@ var listAgentEvents = (options) => (options.client ?? client).get({
   }, { name: "X-API-Key", type: "apiKey" }],
   url: "/agent/v1/agents/{agent_id}/events/stream",
   ...options
+}), listAgentChannels = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/channels",
+  ...options
+}), createAgentChannel = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/channels",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), deleteAgentChannel = (options) => (options.client ?? client).delete({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
+  ...options
+}), getAgentChannel = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
+  ...options
 }), createAgentConsolidation = (options) => (options.client ?? client).post({
   security: [{
     key: "BearerAuth",
@@ -11991,6 +12027,12 @@ function createAgent(transport) {
   return {
     agents: {
       archive: bind(transport, agentsArchive),
+      channels: {
+        create: bind(transport, createAgentChannel),
+        delete: bind(transport, deleteAgentChannel),
+        list: bindPage(transport, listAgentChannels),
+        retrieve: bind(transport, getAgentChannel)
+      },
       consolidations: {
         create: bind(transport, createAgentConsolidation),
         retrieve: bind(transport, getAgentConsolidation)
@@ -55143,12 +55185,15 @@ async function syncLocked(p, request) {
     await p.save(state);
     const h = request.promptHook;
     const receipt = promptReceipt(host, session, h);
-    const stored = input.hooks[0];
-    const proof = stored instanceof StoredPrompt ? stored : promptReceipt(host, session, stored);
-    if (source === "append" && !input.resume && p.current() && !pin && review.index === state.window && p.now() < review.expiresAt && object(h) && typeof h.prompt === "string" && /^(继续|continue)$/i.test(h.prompt.trim()) && receipt && input.hooks.length === 1 && proof?.id === receipt.id && proof.digest === receipt.digest) {
+    const proofs = input.hooks.map((x) => x instanceof StoredPrompt ? x : promptReceipt(host, session, x));
+    const prior = review.deferredTurn;
+    const proof = proofs.find((x) => x?.id === receipt?.id);
+    if (source === "append" && !input.resume && p.current() && !pin && review.index === state.window && p.now() < review.expiresAt && object(h) && typeof h.prompt === "string" && /^(继续|continue)$/i.test(h.prompt.trim()) && receipt && proof?.digest === receipt.digest && (prior ? host === "codex" && prior !== receipt.id && proofs.length === 2 && proofs.some((x) => x?.id === prior) : proofs.length === 1)) {
       const delta = extractHostTurns({ ...input, cursor: state.cursor });
-      const event = delta.events[0];
-      const unchanged = delta.cursor.offset === input.records.length && (delta.status === "pending" && !event && (!delta.cursor.turn || delta.cursor.turn.phase === "observed" || delta.cursor.turn.id === receipt.id) || delta.status === "caught-up" && delta.events.length === 1 && event?.kind === "user" && event.turn === receipt.id && event.text.trim() === h.prompt.trim());
+      const [first] = delta.events;
+      const events = prior ? delta.events.slice(1) : delta.events;
+      const event = events[0];
+      const unchanged = (!prior || first?.kind === "user" && first.turn === prior && /^(继续|continue)$/i.test(first.text.trim()) && delta.cursor.turn?.id === receipt.id && !input.records.slice(state.cursor.offset).some((r) => object(r) && object(r.payload) && (r.type === "event_msg" && r.payload.type === "turn_aborted" || r.type === "response_item" && r.payload.type !== "message" || r.type === "compacted" && r.payload.window_number !== review.index))) && delta.cursor.offset === input.records.length && (delta.status === "pending" && !event && (!delta.cursor.turn || delta.cursor.turn.phase === "observed" || delta.cursor.turn.id === receipt.id) || delta.status === "caught-up" && events.length === 1 && event?.kind === "user" && event.turn === receipt.id && event.text.trim() === h.prompt.trim());
       if (unchanged) {
         const reply2 = await send({ source: "late", generation, index: review.index, cursor: state.cursor.position });
         if (reply2.outcome === "read" && reply2.version === review.version && reply2.index === review.index && reply2.expiresAt === review.expiresAt && p.current() && p.now() < review.expiresAt) {
@@ -55196,7 +55241,7 @@ async function syncLocked(p, request) {
     if (reply2.outcome !== "read" || reply2.index !== window || reply2.version !== pin.version || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt))
       return silent;
     const body = readBody(reply2.body, pin.version);
-    if (body && reply2.pendingReview === true && !deferred && reply2.expiresAt === pin.expiresAt && p.current() && p.now() < pin.expiresAt)
+    if (body && reply2.pendingReview === true && reply2.expiresAt === pin.expiresAt && p.current() && p.now() < pin.expiresAt)
       await p.save({ ...state, review: pin });
     return body && p.current() && p.now() < Math.min(pin.expiresAt, reply2.expiresAt) ? { status: "read", body } : silent;
   }
@@ -57581,6 +57626,115 @@ Agent Kit calls this from the page with a customer access token of this agent; y
         name: "agent_id",
         sdkName: "agent_id",
         description: "Agent id, as returned by agents.create or agents.list (for a session filter, the agent the session was created with). Not the agent name. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "agent.agents.channels",
+    method: "list",
+    summary: "List an agent's channel requests",
+    description: "Read your requests for this agent. Pass next_cursor as cursor to continue. Stop when next_cursor is absent.",
+    http: "GET",
+    path: "/agent/v1/agents/{agent_id}/channels",
+    streaming: "no",
+    pagination: true,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent id from agents.list in your organization. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      }
+    ],
+    query: [
+      {
+        name: "limit",
+        type: "integer",
+        required: false,
+        description: "Maximum requests per page, from 1 to 50. Defaults to 20."
+      },
+      {
+        name: "cursor",
+        type: "string",
+        required: false,
+        description: "Opaque next_cursor from the preceding page for this agent. Omit for the first page."
+      }
+    ]
+  },
+  {
+    resource: "agent.agents.channels",
+    method: "create",
+    summary: "Request a WeCom channel for an agent",
+    description: "Request a connection for an enabled general agent. Reuse the same Idempotency-Key on retry. Open connect_url privately in Console to authorize and verify. Wait for health to become ready before sending.",
+    http: "POST",
+    path: "/agent/v1/agents/{agent_id}/channels",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent id from agents.list in your organization. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "provider",
+          type: "string",
+          enum: [
+            "wecom"
+          ],
+          required: true,
+          description: "Messaging service to connect. Choose wecom for WeCom."
+        }
+      ]
+    }
+  },
+  {
+    resource: "agent.agents.channels",
+    method: "delete",
+    summary: "Cancel a pending channel request",
+    description: "Cancel your own pending request. This cannot disconnect an authorized channel.",
+    http: "DELETE",
+    path: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent id from agents.list in your organization. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      },
+      {
+        name: "channel_id",
+        sdkName: "channel_id",
+        description: "Request id from channel_id in the create or list response for this agent."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "agent.agents.channels",
+    method: "retrieve",
+    summary: "Retrieve a channel request",
+    description: "Check the status after authorization. Read health separately for readiness. Keep connect_url private.",
+    http: "GET",
+    path: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent id from agents.list in your organization. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      },
+      {
+        name: "channel_id",
+        sdkName: "channel_id",
+        description: "Request id from channel_id in the create or list response for this agent."
       }
     ],
     query: []
@@ -116107,7 +116261,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.1+plugin.0.5.21";
+var version2 = "0.2.1+plugin.0.5.22";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120654,7 +120808,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.1+plugin.0.5.21";
+var VERSION = "0.2.1+plugin.0.5.22";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
