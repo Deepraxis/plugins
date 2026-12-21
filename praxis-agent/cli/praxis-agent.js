@@ -116763,7 +116763,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.15+plugin.0.5.19";
+var version2 = "0.1.16+plugin.0.5.20";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120327,7 +120327,7 @@ Actions:
 - attach {target} — run this session's tools on another machine, such as a Change's cloud workspace: target is the change id (e.g. docs/my-change) or the workspace id (e.g. wsu_abc123). From then on bash, read, write, edit, glob, grep, background tasks and codemode all run there, in the workspace's repository, until you detach; your own Computer is left untouched. A workspace that is still starting or setting up is not waited for (only about 3 seconds): the answer at once says which step it is at and since when, and that a letter 「工作区 … 可挂载」 says when to attach. Create the change, do other work, and attach only after that letter.
 - detach — return to your own Computer.
 
-The two machines do not share files: commit with git on the workspace, detach, then push and open the pull request from the main session with \`praxis.devops.units.push\` and \`praxis.devops.changes.openPullRequest\` (the workspace's own login is read-only: \`praxis devops change push\` and \`change pr\` answer 403 there). Only one session can be attached to a workspace at a time, and attaching to another workspace releases the first. Over the Praxis MCP the session is the call's \`shell\`: attach with a \`shell\` handle and pass the same \`shell\` on every later call (a call without it runs on your own computer, and an attach without it is refused); parallel sub-agents each pass their own \`shell\`. To make a change and its workspace in the first place, and for the whole path from there to a merged pull request, load the develop-in-workspace skill before attaching.`,
+The two machines do not share files: commit with git on the workspace, detach, then push and open the pull request from the main session with \`praxis.devops.units.push\` and \`praxis.devops.changes.openPullRequest\` (the workspace's own login is read-only: \`praxis devops change push\` and \`change pr\` answer 403 there). Only one session can be attached to a workspace at a time, and attaching to another workspace releases the first. Over the Praxis MCP the session is the call's \`shell\`: attach with a \`shell\` handle and pass the same \`shell\` on every later call (a call without it runs on your own computer, and an attach without it is refused); parallel sub-agents each pass their own \`shell\`. To make a change and its workspace in the first place, and for the whole path from there to a merged pull request, load the develop-with-devops skill before attaching.`,
       inputSchema: {
         type: "object",
         properties: {
@@ -121292,7 +121292,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.15+plugin.0.5.19";
+var VERSION = "0.1.16+plugin.0.5.20";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
@@ -121573,6 +121573,8 @@ If the login has ended, call the login tool.`,
       const codex2 = d.env.PRAXIS_CODEX_HOOK === "1";
       const claude2 = d.env.PRAXIS_CLAUDE_HOOK === "1";
       const goalHooks = goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE);
+      if (claude2 && !codex2 && !goalHooks && (memoryOptions.hook === "UserPromptSubmit" || memoryOptions.hook === "PreCompact"))
+        return 0;
       const organization = goalHooks && codex2 !== claude2 ? readIndex(layout)[id]?.organization_id : undefined;
       const hostBinding = organization ? codex2 ? { host: "codex", organization, sessions: join34(d.env.CODEX_HOME || join34(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
       code2 = await runMemoryShell({
