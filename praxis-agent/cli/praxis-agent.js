@@ -53660,6 +53660,7 @@ function matches(text, e) {
 function seen(rows, host, e) {
   if (!Number.isSafeInteger(e.offset) || e.offset < 0)
     return false;
+  let crossing = false, success = false;
   for (let i = e.offset;i < Math.min(rows.length, e.offset + 64); i++) {
     const r = rows[i], p = r?.payload;
     if (host === "codex") {
@@ -53668,9 +53669,28 @@ function seen(rows, host, e) {
       if (r?.type === "response_item" && p?.type === "message" && p.role === "developer" && Array.isArray(p.content) && p.content.some((c) => c?.type === "input_text" && matches(c.text, e)))
         return true;
     } else {
-      if (r?.type === "assistant" || r?.subtype === "compact_boundary")
+      if (r?.type === "assistant")
         break;
+      if (r?.subtype === "compact_boundary") {
+        if (crossing || r.type !== "system" || i > e.offset + 1 || i !== e.offset && rows[e.offset]?.type !== "api-request-route" || rows[i + 1]?.type !== "user" || rows[i + 1]?.isCompactSummary !== true)
+          break;
+        crossing = true;
+        continue;
+      }
       const a = r?.attachment;
+      if (crossing) {
+        if (r?.type !== "attachment")
+          continue;
+        if (a?.type === "hook_success" && a.hookEvent === "SessionStart") {
+          if (a.hookName !== "SessionStart:compact" || a.exitCode !== 0)
+            break;
+          success = true;
+          continue;
+        }
+        if (!success || a?.type !== "hook_additional_context" || a.hookEvent !== "SessionStart")
+          continue;
+        return Array.isArray(a.content) && a.content.some((t) => matches(t, e));
+      }
       if (r?.type === "attachment" && ["hook_success", "hook_additional_context"].includes(a?.type) && Array.isArray(a.content) && a.content.some((t) => matches(t, e)))
         return true;
     }
@@ -116952,7 +116972,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.1+plugin.0.5.24";
+var version2 = "0.2.1+plugin.0.5.25";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121575,7 +121595,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.1+plugin.0.5.24";
+var VERSION = "0.2.1+plugin.0.5.25";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
