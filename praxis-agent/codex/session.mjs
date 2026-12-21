@@ -158,7 +158,7 @@ async function start() {
 
 async function prompt() {
   const input = await readInput();
-  if (input.prompt === "praxis-agent reflect" && input.hook_event_name === "UserPromptSubmit") {
+  if ((input.prompt === "praxis-agent reflect" || (typeof input.prompt === "string" && /^(继续|continue)$/i.test(input.prompt.trim()))) && input.hook_event_name === "UserPromptSubmit") {
     if (!existsSync(bundledCli) || !input.turn_id || input.agent_id != null ||
         input.agent_type != null || input.parent_session_id != null) return;
     const cli = spawn(process.execPath, [bundledCli, "memory", "--hook", "UserPromptSubmit"], {
