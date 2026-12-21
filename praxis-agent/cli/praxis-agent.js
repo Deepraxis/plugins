@@ -1349,6 +1349,14 @@ var listAgentEvents = (options) => (options.client ?? client).get({
   }, { name: "X-API-Key", type: "apiKey" }],
   url: "/agent/v1/agents/{agent_id}/appearance",
   ...options
+}), agentsWorkstationRetrieve = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/workstation",
+  ...options
 }), agentsPhoneRetrieve = (options) => (options.client ?? client).get({
   security: [{
     key: "BearerAuth",
@@ -12077,6 +12085,7 @@ function createAgent(transport) {
       retrieveAppearance: bind(transport, getAgentAppearance),
       retrieveEmbedPolicy: bind(transport, getAgentEmbedPolicy),
       retrieveMemory: bind(transport, getAgentMemory),
+      retrieveWorkstation: bind(transport, agentsWorkstationRetrieve),
       unarchive: {
         create: bind(transport, unarchiveAgent)
       },
@@ -28583,7 +28592,7 @@ function workspaceCredentialOfToken(token) {
   const change = l.change_id;
   return { unit: unit2, ...typeof change === "string" && change !== "" ? { change } : {} };
 }
-var hint2 = (id) => `A change id is its branch, \`<type>/<slug>\` (\`feat\`/\`fix\`/\`perf\`/… from packages/praxis/devops-protocol). List the project's changes with \`praxis api devops project change list --project <dvp_…>\`; create one with \`praxis api devops project change create\`. ${id} stays a local name only — a change is never named here.`, SLICE_SUFFIX;
+var hint2 = (id) => `A change id is its branch, \`<type>/<slug> or <type>/<category>/<slug>\` (\`feat\`/\`fix\`/\`perf\`/… from packages/praxis/devops-protocol). List the project's changes with \`praxis api devops project change list --project <dvp_…>\`; create one with \`praxis api devops project change create\`. ${id} stays a local name only — a change is never named here.`, SLICE_SUFFIX;
 var init_change = __esm(() => {
   init_src();
   init_types();
@@ -29666,6 +29675,168 @@ var init_deploy_selected = __esm(() => {
   init_development_source();
   run6 = promisify3(execFile4);
 });
+
+// ../cli/src/devops/adapters/isolated-config-manifest.ts
+var reviewedConfigs;
+var init_isolated_config_manifest = __esm(() => {
+  reviewedConfigs = {
+    "integration/apps/account": { sha256: "6887817b3304e5731f5aaeebcf5dec7598c1a2714e76d1c257a792d68440885a" },
+    "integration/apps/admin": { sha256: "2163633e575436c678f9583040ea84542f67cc65803438dd48efb1b8515ff0fa" },
+    "integration/apps/api": { sha256: "ef2b1b1aae6c5f129d3fb6c70f2bb2911982bd829f604f9277478113db2056ee" },
+    "integration/apps/blog": { sha256: "0cf10156a3e8203fa33164ea7d299785f322ace0add0a450f0afdf6b7ab7604c" },
+    "integration/apps/cdn": { sha256: "53356cd08c965f1e192ea6e93e86271a976783f6f9654180b67bf6c469ed7c73" },
+    "integration/apps/console-agents": { sha256: "2dd61ee90cf90acbda4dcfecda890ad2cd78aec92be3b2c910433b0e615093f2" },
+    "integration/apps/console-automation": { sha256: "887e008fc583761423d2138ebcb4cb8929245ad36fb251fcac5300d27f7d9f8c" },
+    "integration/apps/console-canvas": { sha256: "fda39d13f49b8fb728b0626be5dfda2c821508d95b84f9dc3459cc59cff3203b" },
+    "integration/apps/console-cognition": { sha256: "ca46ce6d344627a88997b435468947d9aa022d158d96cf9c49aa6a52ade155a6" },
+    "integration/apps/console-core": { sha256: "0dc3f7e7095e720010f5c1aea37b813cc76b8f629b11965ae59eb1f9cff0e0f8" },
+    "integration/apps/console-cut": { sha256: "b5bb74731d77dcd613a6698f15ba12600a10891e0666b23cc3726406d820c289" },
+    "integration/apps/console-data": { sha256: "fdefb59efdee0c874854a80a98fbeb33417d4db6552e7b2d05bda6bc4b25fcf2" },
+    "integration/apps/console-models": { sha256: "46b2a0aec1ebbc297e2c8ab3d9c778ec7ca1bf27b21390e4e4f55b3eae528038" },
+    "integration/apps/console-preview": { sha256: "4b5135c8b49addf8ceb8c1a433bb8faf5a160d95c9b6d457bac68059592d3442" },
+    "integration/apps/console-router": { sha256: "0cd7e940eb871c846dd9542cd34808136766f4d5b4d908881d4d124ff685fbb9" },
+    "integration/apps/console-tickets": { sha256: "e2a4af94793e15f0a6c6ebde3715d87b01b682ca29f81fe9f64fb0e94e7d3891" },
+    "integration/apps/console-workbench": { sha256: "7e5ddd0faa2bb48f9ae9bb785e68910b633412a0ace0ecb51f32697a6f8b6494" },
+    "integration/apps/docs": { sha256: "6ab2fb83b1458621de1a0ac7d4b05eea69118925c115248ba5a34f206c1cc98e" },
+    "integration/apps/gateway": { sha256: "e55c7666b1b8e75d6420a8d1c0b543a0346e26a69265acde9ca593e5fe7cb707" },
+    "integration/apps/pay": { sha256: "315e627ccd8efeae02a5961301691d6f9f797aa23e2eb4c8dab779190ff2109b" },
+    "integration/apps/praxis-advisor": { sha256: "dfa1a16420c13edb4ba0b12190f909af4c3b76ced450048a2bb8e0b6606bf67e" },
+    "integration/apps/praxis-work": { sha256: "df0536c320879bacf007b70f37024685fc4dd71e2bc643dbb2fb2de712149ba7" },
+    "integration/apps/realtime": { sha256: "ebbbd017c1bd1220466009cd3c8d83db4ea1ab4ada14afa40fd0d75505b40d9e" },
+    "integration/apps/usercontent": { sha256: "f4fe43389a6e7ea42cc97f26ab611109306991fcaae81e8001805325b0432963" },
+    "integration/apps/www": { sha256: "b9a5785391381e8dff95b9bea9ddc3cf74099f94bf385187a5f04f28a8ea7669" },
+    "integration/services/agent-channel": { sha256: "d1ea8a983b486c16510e41ddbe5cbd4523f2600514d11b1396fec7a087987694" },
+    "integration/services/agent": { sha256: "a9be9b32dd92cf722444021faea40293b43780ee197eea2f4423f00dc964f95a" },
+    "integration/services/application-outbound": { sha256: "de5811138916544af9898ae60b712055cd53141f901dd352d26cb6ae8e3a82ac" },
+    "integration/services/application-usage": { sha256: "78712264691861ffa4b71e7b341e7ee091f4c770c18d7b0cda86f122c751d2a0" },
+    "integration/services/application": { sha256: "75826ded61b154a9f01f2f178d29dafd2b69386ef3378e7ec8b66589fc7a7633" },
+    "integration/services/automation": { sha256: "83d5abe39df9b85a15d45762cf9661ff27b550cc28e8496a696e19ab491ff74d" },
+    "integration/services/billing": { sha256: "5fae9ff2d2093fac6ae4c3043fcdd9212185822cc694e1acf2e9de5e2afbb23c" },
+    "integration/services/browser": { sha256: "8dcb09c1de084511aa8d211ce8e938bb75a53ef4bf77861c3855ce1d18a916f9" },
+    "integration/services/canvas-render": { sha256: "cb2de43fa3cedcf0ced1289c91c18ae1afb396d4cc22a5a99694117e3214772c" },
+    "integration/services/canvas-vectorize": { sha256: "e50f5ad100114df34f4b8e0d88132e373ca5fc6caec8136f2bcfcc671f1fa087" },
+    "integration/services/canvas": { sha256: "ab9698c405d32e3eb184c1cf8f4a8857ea21d506d29cdf345d885c03581c4773" },
+    "integration/services/compute": { sha256: "3e30f87a8163604dbc95e57ba9a7f5e0b54ae3d9d14aaa5e58808f120eb66c9c" },
+    "integration/services/config": { sha256: "42a6e06cdae09f7a3be2659785835a36458feece6cf163a4be4c3768344b1da6" },
+    "integration/services/content": { sha256: "24917d32fde168a2b5bc195721d9cf8041b51cea6d3fb616973612a239d66085" },
+    "integration/services/crm": { sha256: "ea87a2c94c79c1150f89e765a35865ec9820fa086c145ee78c534daeb13d2bc3" },
+    "integration/services/customer": { sha256: "45ffbe778ebf79fb5c70f7980c8ad33cb36ec7a6f26c9b0d72287a3e7d3b7fe9" },
+    "integration/services/cut": { sha256: "0840b1e523728d2eb4280ac658e62da8517c249a0ed2d1b7bd72f947084fc8d3" },
+    "integration/services/database": { sha256: "08755c151406198301bbe3f43ca7cba753aa201ef724d04333d735f0a7eaf658" },
+    "integration/services/devops": { sha256: "6ab8853f33fef016797438d768c1e42df06ba51564c12a7415a4422a70f6a4e2" },
+    "integration/services/eventbus": { sha256: "fd9a5e2c7e9a9914179eae801acf24dd9ad7e02d3c5ea32d92223b61b6ca89db" },
+    "integration/services/feedback": { sha256: "9a6ffc71c0ad1a0ce18a984b431ab490e6ab63394e316aad5d54626c525439b0" },
+    "integration/services/file-us": { sha256: "8880afccc206b81effe57e83c68dc7b4d56cede67b5f94ef70ceb6b653be17cb" },
+    "integration/services/file": { sha256: "7305a4d22eed6118415baaff67b0f2d9b561988c22c2a7fa7965ebb95cca86a0" },
+    "integration/services/function": { sha256: "d00ab161720c9f592f9e4494cb545e327e2b1b1c3392987a73e6b2845126c943" },
+    "integration/services/identity": { sha256: "10b233c6576085e4b0a32f69629c83207556021a397fcec400ba77eb9024a0cf" },
+    "integration/services/knowledge": { sha256: "2baf2af5cc1f978a53414b5ca43888edc8720d1a6793be44409543adf150cd94" },
+    "integration/services/lakehouse": { sha256: "3587c305ea1f3ee301312376dd3a339f5f2704fd89dec36463ce0deb825c7d28" },
+    "integration/services/media-streams": { sha256: "37ac6e3a1734e07dc91af95910f81dd3357a486348c135a369059f63d5927a07" },
+    "integration/services/media": { sha256: "2b17d2961ab9a3d355a68e30bef8095ddf5f8bfebff2e577299d1309576c305b" },
+    "integration/services/meta": { sha256: "df8dd6fbcd9add138a5fbee3c9596ad832d0ccbcd5fc6735d362a44ff748ed18" },
+    "integration/services/notification": { sha256: "25de7499d2c990538a778f63954197fe36a4ad54a54e2bf5c3a07ffaae99e83c" },
+    "integration/services/ontology": { sha256: "e5ca3e4bae5ac1282d818a6a6258f66ad68a8c3bcbbbe0662ee5139b51738f70" },
+    "integration/services/ops": { sha256: "f3c92e8b8dcec59fb7bef6ffabfa6f70ee48cfeafd5b8bfa306a44ee81a047c6" },
+    "integration/services/registry": { sha256: "f961d3f5c08685cff674d0056aaf213b4aaa7a3c3e5381df9d2bd9be70a440d5" },
+    "integration/services/router-text": { sha256: "fde5de0c04a48d55e03fd2a858f8dd84956525063aad6fb9122affd30b19efba" },
+    "integration/services/router": { sha256: "93b202f36cb555fa2dc1ae63a0364d33b6947387bbe784030019933c71982262" },
+    "integration/services/sandbox-network": { sha256: "ebfc64866ead396c4f8fef9d19a1cd47004b8ec7b255fcf6db55ae03d2a3538b" },
+    "integration/services/sandbox-sync": { sha256: "b341b0541bc98bd9ed6e7532fda8f56f6a0fcfba0d42d3f6be0d4b076b73503d" },
+    "integration/services/sandbox-volume": { sha256: "babdeca00ccbc43797ff6a41f3b60164eeeaa75d5204d4bc146b96985fd5d609" },
+    "integration/services/sandbox": { sha256: "c0711025022c6d24fb2082c034be6322bbec0fa0201cabd07a360854528fdcd6" },
+    "integration/services/search": { sha256: "4f7b98ecca1fedd2b25d5f2d8f32687a2dc29c6b5d78a48aa3245d5bd139b0db" },
+    "integration/services/share": { sha256: "407a25de0726919fac1c7ef5b6478c8681c3a47271b1f508f91790c917bb6d9f" },
+    "integration/services/studio-render": { sha256: "50e6a3c556dc82e529b7e20279e292c195cdfa3a09745fe68c2b5d18954387b4" },
+    "integration/services/studio": { sha256: "ecb5dbc5831d5920525bf71a344778c31184465161570e46bb2593af18ea6b75" },
+    "integration/services/testbed": { sha256: "900fdc25962a0acab1b7a76b2892da8da6dce5554e73e49f9238b66997c71365" },
+    "integration/services/ticket": { sha256: "a8ad3dc3f30523c74e638bf63cbf34fbf4b9b866b03aaefa837414992989b04e" },
+    "integration/services/vault": { sha256: "1182599846bc978262690df7061f6243a78d1a4af91b694bdd29295e53b49e6c" },
+    "integration/services/watchdog": { sha256: "c13dc40a467729444222573c113f9abfab91bd12bc72bdcc0370d3f873875b30" },
+    "integration/services/workforce": { sha256: "51aaafc6466b5ad58404f4c1e1d56fe852e61bf280e00e42f5d107d39b180447" }
+  };
+});
+
+// ../cli/src/devops/adapters/isolated-config.ts
+import { createHash as createHash10 } from "node:crypto";
+function canonical(v) {
+  if (Array.isArray(v))
+    return "[" + v.map(canonical).join(",") + "]";
+  if (record2(v))
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+  if (v === null || typeof v === "string" || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v))
+    return JSON.stringify(v);
+  throw new Error("expected JSON");
+}
+function isolatedConfigDigest(target, environment2, wrangler) {
+  if (!/^(apps|services)\/[a-z0-9][a-z0-9-]*$/.test(target) || !/^[a-z][a-z0-9-]*$/.test(environment2) || ["develop", "production"].includes(environment2) || !record2(wrangler.env) || !Object.hasOwn(wrangler.env, environment2))
+    return null;
+  const block = wrangler.env[environment2];
+  if (!record2(block) || typeof wrangler.name !== "string" || !wrangler.name.endsWith("-develop") || block.name !== wrangler.name.replace(/-develop$/, "-" + environment2) || block.workers_dev !== false || block.preview_urls !== false || !record2(block.vars) || block.vars.DEPLOY_ENV !== environment2)
+    return null;
+  for (const [key2, value] of Object.entries(wrangler.env)) {
+    if (key2 !== environment2 && record2(value) && value.name === block.name)
+      return null;
+  }
+  const inherited = Object.fromEntries(Object.entries(wrangler).filter(([key2]) => !localOnly.has(key2)));
+  try {
+    return createHash10("sha256").update(canonical({ target, environment: environment2, inherited, block })).digest("hex");
+  } catch {
+    return null;
+  }
+}
+function isolatedConfigAllowed(target, environment2, wrangler) {
+  const approval = reviewedConfigs[environment2 + "/" + target]?.sha256;
+  return typeof approval === "string" && approval === isolatedConfigDigest(target, environment2, wrangler);
+}
+var record2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v), localOnly;
+var init_isolated_config = __esm(() => {
+  init_isolated_config_manifest();
+  localOnly = new Set([
+    "$schema",
+    "env",
+    "vars",
+    "secrets",
+    "define",
+    "durable_objects",
+    "workflows",
+    "kv_namespaces",
+    "cloudchamber",
+    "containers",
+    "send_email",
+    "queues",
+    "connect",
+    "r2_buckets",
+    "d1_databases",
+    "vectorize",
+    "ai_search_namespaces",
+    "ai_search",
+    "agent_memory",
+    "hyperdrive",
+    "services",
+    "analytics_engine_datasets",
+    "dispatch_namespaces",
+    "mtls_certificates",
+    "streaming_tail_consumers",
+    "unsafe",
+    "browser",
+    "analytics",
+    "ai",
+    "images",
+    "stream",
+    "media",
+    "pipelines",
+    "secrets_store_secrets",
+    "artifacts",
+    "unsafe_hello_world",
+    "flagship",
+    "worker_loaders",
+    "ratelimits",
+    "vpc_services",
+    "vpc_networks",
+    "version_metadata"
+  ]);
+});
 // ../../packages/praxis/resilience/src/timeout.ts
 var init_timeout = () => {};
 
@@ -29752,16 +29923,16 @@ function classifyWithin(include, error) {
   return { kind: best.signature.class, signature: best.signature, retryAfterMs: best.retryAfterMs };
 }
 function evidenceOf(error) {
-  const record2 = typeof error === "object" && error !== null ? error : null;
+  const record3 = typeof error === "object" && error !== null ? error : null;
   const response = isResponse(error) ? error : null;
-  const text3 = [errorMessage(error), ...bodyMessages(record2)].join(" ").trim();
+  const text3 = [errorMessage(error), ...bodyMessages(record3)].join(" ").trim();
   return {
     text: text3,
-    cfCode: bodyCode(record2) ?? codeInText(text3) ?? numberField(record2, "cfCode") ?? numberField(record2, "code"),
-    httpStatus: numberField(record2, "status") ?? numberField(record2, "statusCode") ?? response?.status,
-    retryable: record2?.retryable === true,
-    overloaded: record2?.overloaded === true,
-    retryAfterMs: parseRetryAfter(headerOf(record2, response, "retry-after"))
+    cfCode: bodyCode(record3) ?? codeInText(text3) ?? numberField(record3, "cfCode") ?? numberField(record3, "code"),
+    httpStatus: numberField(record3, "status") ?? numberField(record3, "statusCode") ?? response?.status,
+    retryable: record3?.retryable === true,
+    overloaded: record3?.overloaded === true,
+    retryAfterMs: parseRetryAfter(headerOf(record3, response, "retry-after"))
   };
 }
 function matches(signature, evidence) {
@@ -29798,13 +29969,13 @@ function errorMessage(error) {
   if (typeof error === "string")
     return error;
   if (typeof error === "object" && error !== null) {
-    const record2 = error;
-    return [record2.name, record2.code, record2.message].filter((value) => typeof value === "string").join(" ");
+    const record3 = error;
+    return [record3.name, record3.code, record3.message].filter((value) => typeof value === "string").join(" ");
   }
   return "";
 }
-function bodyMessages(record2) {
-  const errors2 = record2?.errors;
+function bodyMessages(record3) {
+  const errors2 = record3?.errors;
   if (!Array.isArray(errors2))
     return [];
   return errors2.flatMap((entry) => {
@@ -29812,8 +29983,8 @@ function bodyMessages(record2) {
     return typeof message2 === "string" ? [message2] : [];
   });
 }
-function bodyCode(record2) {
-  const errors2 = record2?.errors;
+function bodyCode(record3) {
+  const errors2 = record3?.errors;
   if (!Array.isArray(errors2))
     return;
   for (const entry of errors2) {
@@ -29832,15 +30003,15 @@ function codeInText(text3) {
   const trailing = TRAILING_CODE_IN_TEXT.exec(text3);
   return trailing === null ? undefined : Number(trailing[1]);
 }
-function numberField(record2, key2) {
-  const value = record2?.[key2];
+function numberField(record3, key2) {
+  const value = record3?.[key2];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 function isResponse(error) {
   return typeof Response !== "undefined" && error instanceof Response;
 }
-function headerOf(record2, response, name) {
-  const headers = response?.headers ?? (typeof record2?.headers?.get === "function" ? record2.headers : undefined);
+function headerOf(record3, response, name) {
+  const headers = response?.headers ?? (typeof record3?.headers?.get === "function" ? record3.headers : undefined);
   return headers?.get(name) ?? null;
 }
 function parseRetryAfter(value) {
@@ -30295,7 +30466,7 @@ var init_transient = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/cdn.ts
-import { createHash as createHash10 } from "node:crypto";
+import { createHash as createHash11 } from "node:crypto";
 function cdnTarget(env) {
   if (env === "integration")
     throw new Error("integration has no CDN publication channel");
@@ -30420,10 +30591,10 @@ async function ensureCdnArtifacts(artifacts, env, ports, options = {}) {
     const bytes = await ports.get(`${source.origin}/${artifact.key}`);
     if (!bytes)
       throw new Error(`CDN artifact ${artifact.key} is on neither CDN: upload it to ${source.bucket} first`);
-    const sha256 = createHash10("sha256").update(bytes).digest("hex");
+    const sha256 = createHash11("sha256").update(bytes).digest("hex");
     if (sha256 !== artifact.sha256)
       throw new Error(`CDN artifact ${artifact.key} on develop has sha256 ${sha256}`);
-    const md5 = createHash10("md5").update(bytes).digest("hex");
+    const md5 = createHash11("md5").update(bytes).digest("hex");
     await ports.put({ key: artifact.key, contentType: artifact.contentType, md5, size: bytes.length, bytes }, target.bucket);
     const after = await headWithRetry(ports.head, `${target.origin}/${artifact.key}`, options.sleep);
     if (after.status !== 200 || !etagMatches(after.etag, md5))
@@ -30497,6 +30668,76 @@ var init_cdn = __esm(() => {
   };
   publicJson = /^_next\/static\/media\/[A-Za-z0-9._-]+\.[A-Za-z0-9_-]{8}\.json$/;
   artifactKey = /^v1\/[a-z0-9-]+\/([0-9a-f]{64})\.[a-z0-9]+$/;
+});
+
+// ../cli/src/devops/adapters/isolated-channels.ts
+async function isolatedChannels(ctx, ports, phase) {
+  const { root, dir, target, environment: environment2 } = ctx;
+  const label = environment2 + " " + target;
+  const files = {};
+  for (const file of declarations) {
+    if (await ports.read(dir + "/registrations/" + file) !== null)
+      throw new Error(label + ": unexpected shared registration");
+    const text3 = await ports.read(root + "/" + target + "/" + file);
+    if (text3 === null)
+      continue;
+    if (!record3(JSON.parse(text3)))
+      throw new Error(label + ": invalid declaration " + file);
+    if (file === "cdn-artifacts.json")
+      readCdnArtifacts(text3);
+    files[file] = text3;
+  }
+  const names2 = Object.keys(files);
+  const zone = usesConsoleCdn(ports.zones, target);
+  const config = await ports.read(root + "/deployment-channels.json");
+  const policy = field(field(config === null ? null : JSON.parse(config), environment2), target);
+  const report = dir + "/isolated-channels.json";
+  if (!names2.length && !zone && policy === undefined) {
+    if (await ports.read(report) !== null)
+      throw new Error(label + ": stale channel report");
+    return [];
+  }
+  if (!record3(policy) || Object.keys(policy).some((key2) => !["archiveOnly", "localAssets", "unusedArtifacts"].includes(key2)) || !Array.isArray(policy.archiveOnly) || policy.archiveOnly.length !== names2.length || names2.some((file) => !policy.archiveOnly.includes(file))) {
+    throw new Error(label + ": missing or mismatched archiveOnly policy in deployment-channels.json");
+  }
+  const notes = names2.map((name) => name + " archived only, not published");
+  const artifacts = names2.includes("cdn-artifacts.json");
+  if (zone !== !!policy.localAssets || artifacts !== !!policy.unusedArtifacts)
+    throw new Error(label + ": missing or stale CDN policy");
+  if (zone || artifacts) {
+    const wrangler = parseJsonc2(await ports.read(root + "/" + target + "/wrangler.jsonc") ?? "{}");
+    const selected = field(field(wrangler, "env"), environment2);
+    const main3 = field(selected, "main");
+    if (typeof main3 !== "string" || !main3)
+      throw new Error(label + ": explicit isolated entry point required");
+    if (zone) {
+      const rule = policy.localAssets;
+      if (!record3(rule) || rule.main !== main3 || typeof rule.directory !== "string" || !rule.directory || field(field(selected, "assets"), "directory") !== rule.directory)
+        throw new Error(label + ": CDN assets required");
+      notes.push("local Worker assets only, CDN not published");
+    }
+    if (artifacts) {
+      const rule = policy.unusedArtifacts;
+      if (!record3(rule) || rule.main !== main3 || !Array.isArray(rule.keys) || JSON.stringify(rule.keys) !== JSON.stringify(readCdnArtifacts(files["cdn-artifacts.json"]).map((item) => item.key))) {
+        throw new Error(label + ": CDN artifacts required");
+      }
+    }
+  }
+  const snapshot2 = JSON.stringify({ environment: environment2, target, policy, files, notes }) + `
+`;
+  if (phase === "generate")
+    await ports.write(report, snapshot2);
+  else if (await ports.read(report) !== snapshot2)
+    throw new Error(label + ": stale or missing channel report");
+  for (const note of notes)
+    ports.out(label + ": " + note);
+  return notes;
+}
+var declarations, record3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), field = (obj, key2) => record3(obj) && Object.hasOwn(obj, key2) ? obj[key2] : undefined;
+var init_isolated_channels = __esm(() => {
+  init_src2();
+  init_cdn();
+  declarations = ["events.schema.json", "ontology.types.json", "config.schema.json", "lake.schema.json", "cdn-artifacts.json"];
 });
 
 // ../cli/src/devops/adapters/wrangler.ts
@@ -30603,7 +30844,7 @@ function scheduleGaps(gaps) {
 var objects = (value) => Array.isArray(value) ? value.filter((v) => v !== null && typeof v === "object") : [], str = (value) => typeof value === "string" && value !== "" ? [value] : [];
 
 // ../cli/src/devops/adapters/frontend.ts
-import { createHash as createHash11 } from "node:crypto";
+import { createHash as createHash12 } from "node:crypto";
 import { posix as posix6 } from "node:path";
 function reExportedViteConfig(source) {
   const match = /export\s*\{\s*default\s*\}\s*from\s*["']([^"']+)["']/.exec(source);
@@ -30648,7 +30889,7 @@ function buildEnvOf(input) {
         env[key2] = value;
   }
   if (input.commit !== "") {
-    const identity2 = (salt) => createHash11("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
+    const identity2 = (salt) => createHash12("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
     env.PRAXIS_DEVOPS_BUILD_ID = input.commit;
     env.__VINEXT_SHARED_RSC_COMPATIBILITY_ID = identity2("rsc-compatibility");
     env.__VINEXT_SHARED_RSC_BUILD_IDENTITY = identity2("rsc-build");
@@ -30682,7 +30923,7 @@ function extraModulesOf(files, mainModule) {
 function assetDigest(files) {
   const manifest = [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((file) => `${file.name}\x00${file.sha256}
 `).join("");
-  return createHash11("sha256").update(manifest).digest("hex");
+  return createHash12("sha256").update(manifest).digest("hex");
 }
 var VITE_CONFIG_FILES, REDIRECT_FILE = ".wrangler/deploy/config.json";
 var init_frontend = __esm(() => {
@@ -30846,7 +31087,7 @@ var init_cloudflare = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/images.ts
-import { createHash as createHash12 } from "node:crypto";
+import { createHash as createHash13 } from "node:crypto";
 import { dirname as dirname15, resolve as resolve18 } from "node:path";
 function containerSpecs(config) {
   const specs = [];
@@ -30933,7 +31174,7 @@ async function contextFiles(ports, contextDir, dockerignore, dockerfile) {
   return { paths: paths.filter((path2) => !isEnvdBinary(path2)), envdPath: paths.find(isEnvdBinary) ?? null };
 }
 function imageDigest(input) {
-  const hash2 = createHash12("sha256");
+  const hash2 = createHash13("sha256");
   const add = (path2, content) => {
     hash2.update(JSON.stringify([path2, content.length]) + `
 `).update(content);
@@ -31822,8 +32063,8 @@ function generateTargetTf(input) {
   };
   return { ok: true, tf, workerAddress: WORKER_ADDRESS, scriptName, gaps };
 }
-function nativeDeclaration(config) {
-  const reasons = [];
+function nativeDeclaration(config, isolated = false) {
+  const reasons = isolated ? ["isolated environment"] : [];
   for (const entry of recs2(config.containers))
     reasons.push(`container ${str3(entry.class_name) ?? "?"} (${str3(entry.image) ?? "?"})`);
   for (const entry of recs2(config.worker_loaders))
@@ -32035,18 +32276,18 @@ function parseDockerBuilder(raw) {
   } catch {
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot is not JSON" };
   }
-  const record2 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  for (const field of ["host", "ca", "cert", "key"])
-    if (typeof record2[field] !== "string" || record2[field].trim() === "")
-      return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: `DOCKER_BUILDER_INVALID: the \`docker-builder\` slot has no \`${field}\`` };
-  const host = record2.host.trim();
+  const record4 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  for (const field2 of ["host", "ca", "cert", "key"])
+    if (typeof record4[field2] !== "string" || record4[field2].trim() === "")
+      return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: `DOCKER_BUILDER_INVALID: the \`docker-builder\` slot has no \`${field2}\`` };
+  const host = record4.host.trim();
   if (!/^tcp:\/\/[^\s/]+:\d+$/.test(host))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` host must look like tcp://<address>:<port>" };
-  const power = [record2.instance, record2.region];
+  const power = [record4.instance, record4.region];
   if (power.some((value) => value !== undefined) && !power.every((value) => typeof value === "string" && value.trim() !== ""))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot needs `instance` and `region` together, as non-empty strings" };
-  const machine = typeof record2.instance === "string" ? { instance: record2.instance.trim(), region: record2.region.trim() } : {};
-  return { ok: true, config: { host, ca: record2.ca, cert: record2.cert, key: record2.key, ...machine } };
+  const machine = typeof record4.instance === "string" ? { instance: record4.instance.trim(), region: record4.region.trim() } : {};
+  return { ok: true, config: { host, ca: record4.ca, cert: record4.cert, key: record4.key, ...machine } };
 }
 function dockerClientEnv(host, certDir, extra = {}) {
   return { DOCKER_HOST: host, DOCKER_TLS_VERIFY: "1", DOCKER_CERT_PATH: certDir, ...extra };
@@ -32501,7 +32742,7 @@ var init_cf_registry = __esm(() => {
 
 // ../cli/src/devops/adapters/real-ports.ts
 import { spawn as spawn5 } from "node:child_process";
-import { createHash as createHash13 } from "node:crypto";
+import { createHash as createHash14 } from "node:crypto";
 import { createReadStream as createReadStream2, existsSync as existsSync5 } from "node:fs";
 import { copyFile, mkdir as mkdir9, mkdtemp as mkdtemp2, readdir as readdir4, readFile as readFile12, realpath as realpath5, rm as rm5, writeFile as writeFile11 } from "node:fs/promises";
 import { rmSync as rmSync3 } from "node:fs";
@@ -32582,7 +32823,7 @@ function nodePorts() {
     },
     sha256: async (path2) => {
       try {
-        return createHash13("sha256").update(await readFile12(path2)).digest("hex");
+        return createHash14("sha256").update(await readFile12(path2)).digest("hex");
       } catch {
         return null;
       }
@@ -32604,7 +32845,7 @@ function nodePorts() {
     remove: (path2) => rm5(path2, { recursive: true, force: true }),
     listFiles,
     hashFile: async (path2) => {
-      const md5 = createHash13("md5"), sha = createHash13("sha256");
+      const md5 = createHash14("md5"), sha = createHash14("sha256");
       let size = 0;
       for await (const chunk of createReadStream2(path2)) {
         md5.update(chunk);
@@ -50341,8 +50582,8 @@ function currentSchema(table2) {
     throw new Error("Catalog returned no current schema");
   return schema;
 }
-function checkColumn(field, column) {
-  if (!sameIcebergType(field.type, column.physicalType) || field.required !== column.required) {
+function checkColumn(field2, column) {
+  if (!sameIcebergType(field2.type, column.physicalType) || field2.required !== column.required) {
     throw new Error(`silver column ${column.name} differs from contract; refusing type/required change`);
   }
 }
@@ -50374,7 +50615,7 @@ async function applySilver(port, catalog, operations2, lines) {
       const table2 = await port.catalogRequest(catalog, tablePath(name), "GET");
       const metadata = table2.metadata;
       const schema = currentSchema(table2);
-      const existing = schema.fields.find((field) => field.name === column.name);
+      const existing = schema.fields.find((field2) => field2.name === column.name);
       if (existing) {
         checkColumn(existing, column);
         return;
@@ -50417,9 +50658,9 @@ async function applySilver(port, catalog, operations2, lines) {
     }
     const fields2 = currentSchema(existing).fields;
     for (const column of table2.properties) {
-      const field = fields2.find((item) => item.name === column.name);
-      if (field)
-        checkColumn(field, column);
+      const field2 = fields2.find((item) => item.name === column.name);
+      if (field2)
+        checkColumn(field2, column);
       else
         await addColumn(table2.name, column);
     }
@@ -50480,8 +50721,8 @@ ${JSON.stringify({ services: [expected] })}`);
       if (plan.carried.length)
         lines.push(`Carried forward ${plan.carried.length} registered ${plan.carried.length === 1 ? "entry" : "entries"} the checked-out contract omits: ${plan.carried.join(", ")}`);
     const inventory = { streams: await port.list("streams"), sinks: await port.list("sinks"), pipelines: await port.list("pipelines") };
-    for (const [kind, field] of [["streams", "stream"], ["sinks", "sink"], ["pipelines", "pipeline"]]) {
-      const needed = decision.services.filter((plan) => !inventory[kind].some((item) => item.name === plan[field])).length;
+    for (const [kind, field2] of [["streams", "stream"], ["sinks", "sink"], ["pipelines", "pipeline"]]) {
+      const needed = decision.services.filter((plan) => !inventory[kind].some((item) => item.name === plan[field2])).length;
       if (inventory[kind].length + needed > 20)
         throw new Error(`${kind}: ${inventory[kind].length} existing + ${needed} required exceeds 20; 申请 Pipelines 提额`);
     }
@@ -50869,7 +51110,15 @@ async function deployNative(ports, args, cwd, target) {
 }
 async function runPhase(phase, ctx, ports) {
   const { root, target, environment: environment2, dir } = ctx;
-  if (environment2 === "integration" && phase !== "generate") {
+  const source = environment2 === "integration" ? await wranglerOf(ports, root, target) : null;
+  const isolated = source !== null && isolatedConfigAllowed(target, environment2, source);
+  if (!isolated && Object.hasOwn(reviewedConfigs, environment2 + "/" + target)) {
+    throw new Refused(`${target}: ${environment2} no longer matches its reviewed configuration`);
+  }
+  const isolatedPending = isolated ? await isolatedChannels(ctx, ports, phase) : [];
+  if (environment2 === "integration" && !isolated && phase !== "generate") {
+    if (!source || !projectEnvironment(source, environment2, target))
+      throw new Refused(`${target}: integration configuration changed`);
     const gaps = await readGaps(ports, dir);
     const frontend = JSON.parse(await ports.read(`${dir}/frontend.json`) ?? "null");
     if (!integrationGapsAllowed(gaps) || await ports.read(`${dir}/native.json`) !== null || frontend?.clientDir !== null || frontend.cdnAssets !== false || !Array.isArray(frontend.artifacts) || frontend.artifacts.length !== 0) {
@@ -50898,12 +51147,10 @@ async function runPhase(phase, ctx, ports) {
     }
     return owned;
   };
-  const writeD1Manifest = async (gaps) => {
+  const d1Manifest = async (gaps) => {
     const owned = await ownedD1(gaps);
-    if (owned.length === 0) {
-      await ports.remove(`${dir}/${D1_MIGRATIONS_FILE}`);
-      return;
-    }
+    if (owned.length === 0)
+      return null;
     const entries = [];
     for (const gap of owned) {
       const base = `${root}/${target}/${gap.migrationsDir}`;
@@ -50913,8 +51160,15 @@ async function runPhase(phase, ctx, ports) {
       }
       entries.push({ databaseName: gap.databaseName, binding: gap.binding, migrationsDir: gap.migrationsDir, files });
     }
-    await ports.write(`${dir}/${D1_MIGRATIONS_FILE}`, `${JSON.stringify(entries, null, 2)}
-`);
+    return `${JSON.stringify(entries, null, 2)}
+`;
+  };
+  const writeD1Manifest = async (gaps) => {
+    const content = await d1Manifest(gaps);
+    if (content === null)
+      await ports.remove(`${dir}/${D1_MIGRATIONS_FILE}`);
+    else
+      await ports.write(`${dir}/${D1_MIGRATIONS_FILE}`, content);
   };
   const writeRegistrations = async () => {
     const present2 = [];
@@ -51001,7 +51255,8 @@ async function runPhase(phase, ctx, ports) {
   };
   const buildFrontend = async (wrangler, recordInputs = false) => {
     const targetDir2 = `${root}/${target}`;
-    const script = buildScriptOf(await ports.read(`${targetDir2}/package.json`));
+    const packageJson = await ports.read(`${targetDir2}/package.json`);
+    const script = isolated && typeof JSON.parse(packageJson ?? "{}")?.scripts?.["build:assets"] === "string" ? "build:assets" : buildScriptOf(packageJson);
     let viteSource = null;
     let viteDir = targetDir2;
     for (const file of VITE_CONFIG_FILES)
@@ -51024,6 +51279,8 @@ async function runPhase(phase, ctx, ports) {
     const assetsDir = assetsDirectoryOf(effectiveConfig(wrangler, environment2));
     const assetsAbsolute = assetsDir === null ? null : resolve20(targetDir2, assetsDir);
     const generatedAssets = assetsAbsolute !== null && assetsAbsolute.startsWith(`${targetDir2}/`) && (await ports.execCapture("git", ["check-ignore", "-q", `${assetsAbsolute}/`], targetDir2)).code === 0;
+    if (isolated && !generatedAssets)
+      return null;
     if (script !== null && (declaresWorkerBuild || generatedAssets || viteSource !== null && isGeneratedViteConfig(viteSource))) {
       for (const path2 of viteOutputsOf(targetDir2))
         await ports.remove(path2);
@@ -51044,6 +51301,8 @@ async function runPhase(phase, ctx, ports) {
       const assetsDirectory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
       clientDir = typeof assetsDirectory === "string" ? resolve20(root, target, assetsDirectory) : null;
     }
+    if (isolated)
+      return { clientDir, cdnAssets: false, artifacts: [] };
     const cdnAssets = usesConsoleCdn(ports.zones, target);
     if (cdnAssets && clientDir === null)
       throw new Refused(`${target}: a Console CDN zone has no assets directory in its Wrangler configuration`);
@@ -51083,23 +51342,44 @@ async function runPhase(phase, ctx, ports) {
         ports.out(`WARNING build inputs not recorded (no repository file among the metafile's inputs); ${target} is diffed by its packages`);
         return;
       }
-      await ports.write(`${dir}/${BUILD_INPUTS_FILE}`, `${JSON.stringify({ target, files }, null, 2)}
+      const inputs = isolated ? [...new Set([...files, "deployment-channels.json"])].sort() : files;
+      await ports.write(`${dir}/${BUILD_INPUTS_FILE}`, `${JSON.stringify({ target, files: inputs }, null, 2)}
 `);
     } finally {
       await ports.remove(metafile);
       await ports.remove(fragments);
     }
   };
+  if (isolated && source) {
+    if (await ports.read(`${root}/${target}/${REDIRECT_FILE}`) !== null)
+      throw new Refused(`${target}: isolated Wrangler redirect`);
+    const selected = effectiveConfig(source, environment2);
+    const containers = containerSpecs(selected);
+    if (!containers.ok || containers.specs.length)
+      throw new Refused(`${target}: isolated images require a separate plan`);
+    if (phase !== "generate") {
+      const expected = nativeDeclaration(selected, true);
+      const frontend = await frontendOf(source, null);
+      const saved = JSON.parse(await ports.read(`${dir}/frontend.json`) ?? "null");
+      const assets = await assetManifest(frontend.clientDir);
+      if (await ports.read(`${dir}/${D1_MIGRATIONS_FILE}`) !== await d1Manifest(scheduleGaps(expected.gaps).d1) || await ports.read(`${dir}/isolated-assets.json`) !== JSON.stringify(assets === null ? null : assetDigest(assets)) || await ports.read(`${dir}/native.json`) !== JSON.stringify({ reasons: expected.reasons, images: [] }, null, 2) + `
+` || await ports.read(`${dir}/${NATIVE_DEPLOY_CONFIG}`) !== JSON.stringify(selected, null, 2) + `
+` || await ports.read(`${dir}/gaps.json`) !== JSON.stringify(expected.gaps, null, 2) + `
+` || saved?.clientDir !== frontend.clientDir || saved.cdnAssets !== false || JSON.stringify(saved.artifacts) !== "[]") {
+        throw new Refused(`${target}: stale isolated deployment plan`);
+      }
+    }
+  }
   switch (phase) {
     case "generate": {
-      const wrangler = await wranglerOf(ports, root, target);
+      const wrangler = source ?? await wranglerOf(ports, root, target);
       if (wrangler === null)
         throw new Refused(`${target}: wrangler.jsonc is missing or not valid JSONC`);
       const scriptName = scriptNameOf(wrangler, environment2);
       if (scriptName === undefined)
         throw new Refused(`${target}: the wrangler config names no Worker for ${environment2}`);
       const targetDir2 = `${root}/${target}`;
-      if (environment2 === "integration") {
+      if (environment2 === "integration" && !isolated) {
         if (!projectEnvironment(wrangler, environment2, target) || wrangler.build !== undefined || wrangler.assets !== undefined || usesConsoleCdn(ports.zones, target)) {
           throw new Refused(`${target}: integration requires a stateless env.integration Worker named *-integration`);
         }
@@ -51108,9 +51388,9 @@ async function runPhase(phase, ctx, ports) {
             throw new Refused(`${target}: integration does not support ${file}`);
         }
       }
-      const registrations = await writeRegistrations();
+      const registrations = isolated ? [] : await writeRegistrations();
       const registrationPending = registrations.length === 0 ? [] : [`registrations after approval: ${registrations.join(", ")}`];
-      const nativeEarly = nativeDeclaration(effectiveConfig(wrangler, environment2));
+      const nativeEarly = nativeDeclaration(effectiveConfig(wrangler, environment2), isolated);
       if (nativeEarly !== null) {
         const listedOnly2 = d1Phase(environment2, ctx.mode) === "listed-only";
         await ports.write(`${dir}/gaps.json`, `${JSON.stringify(nativeEarly.gaps, null, 2)}
@@ -51123,12 +51403,14 @@ async function runPhase(phase, ctx, ports) {
         {
           const redirectPath2 = `${targetDir2}/${REDIRECT_FILE}`;
           const redirectText2 = await ports.read(redirectPath2);
+          if (isolated && redirectText2 !== null)
+            throw new Refused(`${target}: isolated builds cannot redirect Wrangler`);
           const configPath2 = redirectText2 === null ? null : redirectedConfigPath(redirectText2, redirectPath2);
           const configText2 = configPath2 === null ? null : await ports.read(configPath2);
           const redirected2 = configPath2 === null || configText2 === null ? null : redirectedFacts(parseJsonc2(configText2) ?? {}, configPath2);
           const bundleConfig = redirected2 === null ? await writeDeployConfig(wrangler, images) : null;
           try {
-            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, bundleConfig === null ? undefined : relative10(targetDir2, bundleConfig), `${dir}/${BUILD_METAFILE}`), targetDir2);
+            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, isolated ? "wrangler.jsonc" : bundleConfig === null ? undefined : relative10(targetDir2, bundleConfig), `${dir}/${BUILD_METAFILE}`), targetDir2);
           } finally {
             if (bundleConfig !== null)
               await ports.remove(bundleConfig);
@@ -51138,7 +51420,7 @@ async function runPhase(phase, ctx, ports) {
         }
         const manifest2 = {
           names: namesOf(wrangler, environment2),
-          warnings: [],
+          warnings: isolatedPending,
           pending: [
             ...listedOnly2 ? owned.map((gap) => `d1 migrations ${gap.databaseName} (${gap.binding}) from ${gap.migrationsDir}`) : [],
             ...images.length === 0 ? [] : [`container images: ${images.map((image) => `${image.className}=${image.tag}`).join(", ")}`],
@@ -51150,7 +51432,11 @@ async function runPhase(phase, ctx, ports) {
 `);
         await ports.write(`${dir}/terraform.tfvars.json`, `${JSON.stringify({ account_id: await ports.cloudflare.accountId() }, null, 2)}
 `);
-        const assets = built2 === null ? null : await assetManifest(nativeFrontend.clientDir);
+        const assets = built2 === null && !isolated ? null : await assetManifest(nativeFrontend.clientDir);
+        if (isolated)
+          await ports.write(`${dir}/isolated-assets.json`, JSON.stringify(assets === null ? null : assetDigest(assets)));
+        if (isolated && assets?.length === 0)
+          throw new Refused(`${target}: empty isolated assets`);
         const build2 = built2 === null || assets === null || assets.length === 0 ? null : { commit: ctx.commit, script: built2, files: assets.length, digest: assetDigest(assets) };
         await ports.write(`${dir}/frontend.json`, `${JSON.stringify({ ...nativeFrontend, build: build2 }, null, 2)}
 `);
@@ -51240,14 +51526,17 @@ async function runPhase(phase, ctx, ports) {
         await migrate2();
       return;
     case "before-apply": {
-      if (d1Phase(environment2, ctx.mode) === "before-apply")
+      if (isolated && ctx.mode === "plan-only")
+        throw new Refused(`${target}: cannot apply a plan-only run`);
+      if (d1Phase(environment2, ctx.mode) === "before-apply" || isolated && ctx.mode === "plan-and-apply")
         await migrate2();
-      await publishRegistrations();
+      if (!isolated)
+        await publishRegistrations();
       const frontendText = await ports.read(`${dir}/frontend.json`);
       const frontend = frontendText === null ? null : JSON.parse(frontendText);
       const native = await ports.read(`${dir}/native.json`) !== null;
       let nativeWrangler = null;
-      if (native) {
+      if (native && !isolated) {
         ports.out(`native deploy: ${target}`);
         nativeWrangler = await wranglerOf(ports, root, target);
         if (nativeWrangler === null)
@@ -51276,7 +51565,7 @@ async function runPhase(phase, ctx, ports) {
       if (native) {
         const config2 = await nativeDeployConfig();
         try {
-          await deployNative(ports, wranglerDeployArgs(environment2, config2 === null ? undefined : relative10(`${root}/${target}`, config2)), `${root}/${target}`, target);
+          await deployNative(ports, wranglerDeployArgs(environment2, isolated ? "wrangler.jsonc" : config2 === null ? undefined : relative10(`${root}/${target}`, config2)), `${root}/${target}`, target);
         } finally {
           if (config2 !== null)
             await ports.remove(config2);
@@ -51384,6 +51673,9 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
 }
 var PHASES, REGISTRATION_FILES, REGISTRATIONS_DIR = "registrations", Refused, GENERATED_CONFIG = "wrangler.praxis-deploy.jsonc", D1_MIGRATIONS_FILE = "d1-migrations.json", NATIVE_DEPLOY_CONFIG = "native-deploy-config.json", DEPLOY_RETRY, DEPLOY_RATE_LIMITED_BUDGET_MS = 360000, DEPLOY_OPERATION = "wrangler-deploy", DEPLOY_READBACK_WAITS_MS, VERSION_READBACK_SIGNATURE = "cf-api-100146-version-not-found", READBACK_VERSION_IN_TEXT, UPLOADED_SCRIPT_IN_TEXT, DeployFailure;
 var init_cloudflare_adapter = __esm(() => {
+  init_isolated_config_manifest();
+  init_isolated_config();
+  init_isolated_channels();
   init_cdn();
   init_frontend();
   init_src2();
@@ -51465,8 +51757,8 @@ function npmPublishPlan(input) {
 }
 function publishManifest(manifest, version2, catalogs = {}) {
   const dependencies = {};
-  for (const field of PUBLISHED_DEPENDENCY_FIELDS) {
-    const declared = manifest[field];
+  for (const field2 of PUBLISHED_DEPENDENCY_FIELDS) {
+    const declared = manifest[field2];
     if (declared === null || typeof declared !== "object" || Array.isArray(declared))
       continue;
     const entries = {};
@@ -51489,16 +51781,16 @@ function publishManifest(manifest, version2, catalogs = {}) {
       }
       entries[name] = resolved;
     }
-    dependencies[field] = entries;
+    dependencies[field2] = entries;
   }
   const { devDependencies, scripts, deepracticex, private: privatePackage, ...rest } = manifest;
   const { publishConfig: sourceConfig, ...top } = rest;
   const config2 = typeof sourceConfig === "object" && sourceConfig !== null ? { ...sourceConfig } : {};
   const overrides = {};
-  for (const field of PUBLISH_CONFIG_OVERRIDES) {
-    if (field in config2) {
-      overrides[field] = config2[field];
-      delete config2[field];
+  for (const field2 of PUBLISH_CONFIG_OVERRIDES) {
+    if (field2 in config2) {
+      overrides[field2] = config2[field2];
+      delete config2[field2];
     }
   }
   return {
@@ -51510,13 +51802,13 @@ function publishManifest(manifest, version2, catalogs = {}) {
   };
 }
 function unresolvedDependency(manifest) {
-  for (const field of PUBLISHED_DEPENDENCY_FIELDS) {
-    const declared = manifest[field];
+  for (const field2 of PUBLISHED_DEPENDENCY_FIELDS) {
+    const declared = manifest[field2];
     if (declared === null || typeof declared !== "object" || Array.isArray(declared))
       continue;
     for (const [name, value] of Object.entries(declared)) {
       if (typeof value === "string" && WORKSPACE_PROTOCOLS.some((protocol) => value.startsWith(protocol)))
-        return { field, name, spec: value };
+        return { field: field2, name, spec: value };
     }
   }
   return null;
@@ -51818,9 +52110,9 @@ var init_npm_adapter = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-toolchain.ts
-import { createHash as createHash14 } from "node:crypto";
+import { createHash as createHash15 } from "node:crypto";
 function toolchainHash(pins) {
-  const canonical = JSON.stringify([
+  const canonical2 = JSON.stringify([
     pins.jdk.version,
     pins.jdk.url,
     pins.jdk.sha256,
@@ -51832,7 +52124,7 @@ function toolchainHash(pins) {
     pins.buildToolsVersion,
     pins.platform
   ]);
-  return createHash14("sha256").update(canonical).digest("hex").slice(0, 12);
+  return createHash15("sha256").update(canonical2).digest("hex").slice(0, 12);
 }
 function toolchainLayout(home, pins) {
   const dir = `${home.replace(/\/+$/, "")}/.cache/praxis-android/${toolchainHash(pins)}`;
@@ -51976,10 +52268,10 @@ var init_android_toolchain = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-apk.ts
-import { createHash as createHash15 } from "node:crypto";
+import { createHash as createHash16 } from "node:crypto";
 function sourceIdOf(entries) {
   const sorted3 = [...entries].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  const hash2 = createHash15("sha256");
+  const hash2 = createHash16("sha256");
   for (const entry of sorted3)
     hash2.update(`${entry.path}\x00${entry.sha256}
 `);
@@ -52061,7 +52353,7 @@ __export(exports_android_apk_adapter, {
   BUILD_SCRIPT: () => BUILD_SCRIPT,
   AndroidApkRefused: () => AndroidApkRefused
 });
-import { createHash as createHash16 } from "node:crypto";
+import { createHash as createHash17 } from "node:crypto";
 import { once } from "node:events";
 import { createWriteStream } from "node:fs";
 import { mkdir as mkdir11, mkdtemp as mkdtemp4, readdir as readdir5, readFile as readFile14, rename as rename7, rm as rm7, stat as stat6, writeFile as writeFile13 } from "node:fs/promises";
@@ -52284,7 +52576,7 @@ function realToolchainPorts() {
       const response = await fetch(url, { redirect: "follow" });
       if (!response.ok || response.body === null)
         throw new AndroidApkRefused(`download of ${url} answered HTTP ${response.status}`);
-      const hash2 = createHash16("sha256");
+      const hash2 = createHash17("sha256");
       const file = createWriteStream(dest);
       for await (const chunk of response.body) {
         hash2.update(chunk);
@@ -52356,7 +52648,7 @@ async function runAndroidApkAdapter(phase, env = process.env, cwd = process.cwd(
     return 1;
   }
 }
-var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash16("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash16("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
+var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash17("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash17("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
 var init_android_apk_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -52427,7 +52719,7 @@ __export(exports_browser_extension_adapter, {
   BUILT_ZIP: () => BUILT_ZIP,
   BUILD_COMMAND: () => BUILD_COMMAND
 });
-import { createHash as createHash17 } from "node:crypto";
+import { createHash as createHash18 } from "node:crypto";
 import { mkdir as mkdir12, readdir as readdir6, readFile as readFile15, writeFile as writeFile14 } from "node:fs/promises";
 import { dirname as dirname20, resolve as resolve23 } from "node:path";
 import { spawn as spawn7 } from "node:child_process";
@@ -52638,7 +52930,7 @@ async function runBrowserExtensionAdapter(phase, env = process.env, cwd = proces
     return 1;
   }
 }
-var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash17("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash17("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
+var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash18("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash18("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
 var init_browser_extension_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -52833,7 +53125,7 @@ var init_opentofu_adapter = __esm(() => {
 });
 
 // ../../packages/sdk/kit/scripts/cdn-publish.ts
-import { createHash as createHash18 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 import { setTimeout as sleep4 } from "node:timers/promises";
 function kitCdnTargetOf(environment2) {
   if (environment2 !== "develop" && environment2 !== "production")
@@ -52853,7 +53145,7 @@ function contentType(file) {
   return { js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", map: "application/json; charset=utf-8", css: "text/css; charset=utf-8", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", webp: "image/webp", woff2: "font/woff2" }[file.split(".").pop() ?? ""] ?? "application/octet-stream";
 }
 function sri(bytes) {
-  return `sha384-${createHash18("sha384").update(bytes).digest("base64")}`;
+  return `sha384-${createHash19("sha384").update(bytes).digest("base64")}`;
 }
 function immutableAction(existing, incoming, onDifferentContent = "refuse") {
   if (existing === null)
@@ -55448,11 +55740,12 @@ async function journalSync(o) {
       const existing = raw === null ? null : JSON.parse(raw);
       if (raw !== null && (!existing || existing.host !== host || existing.session !== session || !["opening", "active", "revoked"].includes(existing.phase) || !existing.cursor))
         return silent2;
-      const anchor = existing?.anchor ?? live;
+      const fresh = source === "open" && existing?.phase === "opening" && existing.anchor !== live;
+      const anchor = fresh ? live : existing?.anchor ?? live;
       const current = () => o.current() && read(tomb) === null && read(path) === raw && pending().join("/") === names.join("/");
       const result = await syncHost({
         exclusive: (fn) => fn(),
-        load: async () => existing,
+        load: async () => fresh ? null : existing,
         save: async (next) => {
           if (read(path) !== raw)
             throw Error("Journal changed");
@@ -55541,6 +55834,13 @@ async function snapshot(root, file, scope, start) {
       const d = records[0]?.payload;
       if (records[0]?.type !== "session_meta" || d?.id !== scope.session || d.session_id !== scope.session || !(["cli", "exec"].includes(d.source) || d.source === "vscode" && d.originator === "codex-tui" && d.thread_source === "user") || records.slice(1).some((r) => r.type === "session_meta"))
         return;
+      if (d.source === "exec") {
+        for (const r of records.slice(2)) {
+          const attr = r?.payload?.turn_attribution;
+          if (r?.type === "event_msg" && r.payload?.type === "task_started" && attr?.turn_trigger === "exec")
+            attr.turn_trigger = "user";
+        }
+      }
       for (const [i, row3] of records.entries()) {
         if (row3.type !== "compacted" || typeof row3.payload.message !== "string")
           continue;
@@ -57086,7 +57386,7 @@ import { mkdir as mkdir15, readFile as readFile18, readdir as readdir9, writeFil
 import { dirname as dirname23, join as join33, resolve as resolve26 } from "node:path";
 import { homedir as homedir5, hostname as hostname2 } from "node:os";
 import { pathToFileURL } from "node:url";
-import { createHash as createHash19 } from "node:crypto";
+import { createHash as createHash20 } from "node:crypto";
 import { spawn as spawn8 } from "node:child_process";
 import { createInterface } from "node:readline";
 
@@ -57337,6 +57637,12 @@ across all toolsets allowed.`
           ],
           required: false,
           description: "Optional tool preset. minimal enables read, glob and grep; data-editor also enables write and edit; full uses the default toolset with always_allow. Explicit tools override matching preset entries. codemode requires bash and is absent from data-editor."
+        },
+        {
+          name: "workstation",
+          type: "object",
+          required: false,
+          description: "Choose the compute tiers this agent may use at creation. Omit for the default order of sandbox-2c4g then lightbox. Leave out environment_id (including null), device, computer_id and computers when using this field. Read the selection with agents.retrieveWorkstation."
         },
         {
           name: "output_styles",
@@ -57633,8 +57939,8 @@ Agent Kit calls this from the page with a customer access token of this agent; y
   {
     resource: "agent.agents.channels",
     method: "list",
-    summary: "List an agent's channel requests",
-    description: "Read your requests for this agent. Pass next_cursor as cursor to continue. Stop when next_cursor is absent.",
+    summary: "List installed bots",
+    description: "List connections for this agent. Pass next_cursor as cursor while has_more is true.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/channels",
     streaming: "no",
@@ -57651,7 +57957,7 @@ Agent Kit calls this from the page with a customer access token of this agent; y
         name: "limit",
         type: "integer",
         required: false,
-        description: "Maximum requests per page, from 1 to 50. Defaults to 20."
+        description: "Maximum bots per page, from 1 to 50. Defaults to 20."
       },
       {
         name: "cursor",
@@ -57664,8 +57970,8 @@ Agent Kit calls this from the page with a customer access token of this agent; y
   {
     resource: "agent.agents.channels",
     method: "create",
-    summary: "Request a WeCom channel for an agent",
-    description: "Request a connection for an enabled general agent. Reuse the same Idempotency-Key on retry. Open connect_url privately in Console to authorize and verify. Wait for health to become ready before sending.",
+    summary: "Get a reusable bot installation link",
+    description: "Display connect_url as a link or render it as a QR code. Anyone holding it can install a bot for this general agent after authorization in WeCom. Reuse the link across organizations. Each bot counts toward the agent's 12 connections. Direct chats and groups use no additional slots.",
     http: "POST",
     path: "/agent/v1/agents/{agent_id}/channels",
     streaming: "no",
@@ -57679,7 +57985,7 @@ Agent Kit calls this from the page with a customer access token of this agent; y
     ],
     query: [],
     body: {
-      required: true,
+      required: false,
       fields: [
         {
           name: "provider",
@@ -57687,8 +57993,8 @@ Agent Kit calls this from the page with a customer access token of this agent; y
           enum: [
             "wecom"
           ],
-          required: true,
-          description: "Messaging service to connect. Choose wecom for WeCom."
+          required: false,
+          description: "Messaging platform. The default wecom selects WeCom."
         }
       ]
     }
@@ -57696,8 +58002,8 @@ Agent Kit calls this from the page with a customer access token of this agent; y
   {
     resource: "agent.agents.channels",
     method: "delete",
-    summary: "Cancel a pending channel request",
-    description: "Cancel your own pending request. This cannot disconnect an authorized channel.",
+    summary: "Disconnect an installed bot",
+    description: "Stop delivery for this bot and release its connection slot. The installation link and other bots remain active.",
     http: "DELETE",
     path: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
     streaming: "no",
@@ -57711,7 +58017,7 @@ Agent Kit calls this from the page with a customer access token of this agent; y
       {
         name: "channel_id",
         sdkName: "channel_id",
-        description: "Request id from channel_id in the create or list response for this agent."
+        description: "Use channel_id from the installed bots list."
       }
     ],
     query: []
@@ -57719,8 +58025,8 @@ Agent Kit calls this from the page with a customer access token of this agent; y
   {
     resource: "agent.agents.channels",
     method: "retrieve",
-    summary: "Retrieve a channel request",
-    description: "Check the status after authorization. Read health separately for readiness. Keep connect_url private.",
+    summary: "Retrieve an installed bot",
+    description: "Read connection health for the channel_id from agents.channels.list.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/channels/{channel_id}",
     streaming: "no",
@@ -57734,7 +58040,7 @@ Agent Kit calls this from the page with a customer access token of this agent; y
       {
         name: "channel_id",
         sdkName: "channel_id",
-        description: "Request id from channel_id in the create or list response for this agent."
+        description: "Use channel_id from the installed bots list."
       }
     ],
     query: []
@@ -58449,6 +58755,24 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
         sdkName: "version",
         type: "integer",
         description: "Existing version number from agents.versions.list to use for new sessions and tokens."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "agent.agents",
+    method: "retrieveWorkstation",
+    summary: "Get agent workstation",
+    description: "Read the compute tiers granted to an agent and its current selection without starting a device. The selection persists while compute is idle. It does not report whether a device is running. Requires management access to the agent.",
+    http: "GET",
+    path: "/agent/v1/agents/{agent_id}/workstation",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent ID returned by agent creation or listing. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
       }
     ],
     query: []
@@ -72580,7 +72904,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "retrieve",
     summary: "Retrieve a change",
-    description: "Read one change in full: its derived stage, its pull requests (one per slice, oldest first), its flag, its workspace, and one cell per environment showing the version it rode and how far its flag has been rolled out there. The id is the branch name and contains a slash, so it must be percent-encoded in the path: feat/run-page-v2 is sent as feat%2Frun-page-v2. The stage is derived, not stored — with several pull requests it shows the slice that is furthest behind, so a change already in production that opens a new slice goes back to reviewing. When suspectedIn is set, the latest verification in that environment failed and this change is listed among the suspects until a later verification succeeds.",
+    description: "Read one change in full: its derived stage, its pull requests (one per slice, oldest first), its flag, its workspace, and one cell per environment showing the version it rode and how far its flag has been rolled out there. Pass the complete branch name to the SDK or CLI. In raw HTTP encode every slash once, so feat/console/login-page becomes feat%2Fconsole%2Flogin-page. The stage is derived, not stored — with several pull requests it shows the slice that is furthest behind, so a change already in production that opens a new slice goes back to reviewing. When suspectedIn is set, the latest verification in that environment failed and this change is listed among the suspects until a later verification succeeds.",
     http: "GET",
     path: "/devops/v1/changes/{id}",
     streaming: "no",
@@ -72589,7 +72913,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [
@@ -72605,7 +72929,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "update",
     summary: "Update tickets or finish a view",
-    description: 'To finish a view, first write a new comment on its original ticket as yourself. Include the exact marker [view/<slug>], evidence and conclusion or next steps. Send its id as conclusionCommentId with the original tickets. This ends the workspace without closing the ticket and is safe to replay. For development changes, set the tickets of a change that already exists: the list sent replaces the list the change has (an empty list clears it only where tickets are optional), so to add a ticket send the old ones with the new one. Each entry is a ticket number (812), a digit string ("812") or "#812", parsed exactly as when the change is created and stored as "#812". A value that cannot be read as a ticket is refused with INVALID_ARGUMENT naming it, and nothing changes. The id is the branch name and its slash is percent-encoded in the path (feat%2Frun-page-v2).',
+    description: 'To finish a view, first write a new comment on its original ticket as yourself. Include the full change id in square brackets, for example [view/console/login-page] or [view/login-page], evidence and conclusion or next steps. Send its id as conclusionCommentId with the original tickets. This ends the workspace without closing the ticket and is safe to replay. For development changes, set the tickets of a change that already exists: the list sent replaces the list the change has (an empty list clears it only where tickets are optional), so to add a ticket send the old ones with the new one. Each entry is a ticket number (812), a digit string ("812") or "#812", parsed exactly as when the change is created and stored as "#812". A value that cannot be read as a ticket is refused with INVALID_ARGUMENT naming it, and nothing changes. The id is the branch name and every slash is percent-encoded in the path (feat%2Frun-page-v2).',
     http: "PATCH",
     path: "/devops/v1/changes/{id}",
     streaming: "no",
@@ -72614,7 +72938,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [],
@@ -72647,7 +72971,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "abandon",
     summary: "Abandon a change",
-    description: "Stop a change for good: it no longer moves forward and its stage becomes abandoned. reason is required and is kept with the change. Pull requests it has not merged are closed with it: each one is closed on GitHub with a note naming the change and this reason, so an abandoned change never leaves an open pull request behind for someone else to clean up — a change with no open pull request makes no GitHub call at all. That close happens BEFORE the change is marked, so an abandon that cannot close them is refused with GITHUB_UNAVAILABLE and nothing has changed; send it again. Pull requests that were already merged are not undone — the system cleans them up, or a new change reverts them — so abandoning is a statement about the change, not a rollback of code. The id is the branch name and its slash must be percent-encoded in the path (feat%2Frun-page-v2). Repeating the call on a change that is already abandoned answers the change as it stands instead of refusing it: the first abandon is the fact, and a caller that lost the answer gets it back.",
+    description: "Stop a change for good: it no longer moves forward and its stage becomes abandoned. reason is required and is kept with the change. Pull requests it has not merged are closed with it: each one is closed on GitHub with a note naming the change and this reason, so an abandoned change never leaves an open pull request behind for someone else to clean up — a change with no open pull request makes no GitHub call at all. That close happens BEFORE the change is marked, so an abandon that cannot close them is refused with GITHUB_UNAVAILABLE and nothing has changed; send it again. Pull requests that were already merged are not undone — the system cleans them up, or a new change reverts them — so abandoning is a statement about the change, not a rollback of code. The id is the branch name and every slash must be percent-encoded in the path (feat%2Frun-page-v2). Repeating the call on a change that is already abandoned answers the change as it stands instead of refusing it: the first abandon is the fact, and a caller that lost the answer gets it back.",
     http: "POST",
     path: "/devops/v1/changes/{id}:abandon",
     streaming: "no",
@@ -72656,7 +72980,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [],
@@ -72682,7 +73006,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "gitCredential",
     summary: "Get a change workspace's read-only git credential",
-    description: "A read-only git credential for the repository a change's project is bound to: a GitHub App installation token limited to that one repository with contents read, which GitHub expires within an hour. It exists for git's credential helper inside the change's cloud workspace (`praxis devops change git-credential`, installed by DevOps when it clones the repository), so `git fetch`, history and lazily fetched file contents work there; the helper hands the token to that one git request and keeps nothing. Writing is never possible with it: commits reach the branch only through the unit push. You do not need to call this yourself. Anyone who can read the change can read its repository already through the code reads, so this grants no new access. An abandoned change is refused with INVALID_ARGUMENT and a project without a repository with SOURCE_NOT_CONFIGURED. The id is the branch name and its slash must be percent-encoded in the path (fix%2Fexpired-links).",
+    description: "A read-only git credential for the repository a change's project is bound to: a GitHub App installation token limited to that one repository with contents read, which GitHub expires within an hour. It exists for git's credential helper inside the change's cloud workspace (`praxis devops change git-credential`, installed by DevOps when it clones the repository), so `git fetch`, history and lazily fetched file contents work there; the helper hands the token to that one git request and keeps nothing. Writing is never possible with it: commits reach the branch only through the unit push. You do not need to call this yourself. Anyone who can read the change can read its repository already through the code reads, so this grants no new access. An abandoned change is refused with INVALID_ARGUMENT and a project without a repository with SOURCE_NOT_CONFIGURED. The id is the branch name and every slash must be percent-encoded in the path (fix%2Fexpired-links).",
     http: "POST",
     path: "/devops/v1/changes/{id}:gitCredential",
     streaming: "no",
@@ -72691,7 +73015,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [],
@@ -72711,7 +73035,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "markLastSlice",
     summary: "Mark the last slice",
-    description: "Say whether the pull request being merged is the last slice of the change. A change defaults to yes; until it is marked as the last slice it cannot reach rolling out or done, because rolling out a container that may still grow would roll out the wrong thing. Send lastSlice=false before merging a pull request when more slices will follow, and true again on the final one. The id is the branch name and its slash must be percent-encoded in the path (feat%2Frun-page-v2).",
+    description: "Say whether the pull request being merged is the last slice of the change. A change defaults to yes; until it is marked as the last slice it cannot reach rolling out or done, because rolling out a container that may still grow would roll out the wrong thing. Send lastSlice=false before merging a pull request when more slices will follow, and true again on the final one. The id is the branch name and every slash must be percent-encoded in the path (feat%2Frun-page-v2).",
     http: "POST",
     path: "/devops/v1/changes/{id}:markLastSlice",
     streaming: "no",
@@ -72720,7 +73044,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [],
@@ -72746,7 +73070,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes",
     method: "openPullRequest",
     summary: "Open a change's pull request",
-    description: "Open the pull request for a change: its branch into the project's default branch, opened by DevOps's own GitHub App. A cloud workspace holds no GitHub credential, so this is how work pushed with the unit push becomes a pull request; Call it from the main session as the agent or user, after `units.push`; `praxis devops change pr` calls it too, but inside a workspace that command answers 403 because the workspace login is read-only. Push first: a branch with no commits beyond the default branch is refused with PULL_REQUEST_REFUSED and GitHub's words. A branch that already has an open pull request answers that one with created=false, so calling again is safe; when the call passes a title or a body, those fields are written onto that pull request (GitHub PATCH /pulls/{number}) and the answer says updated=true, while a field not passed is left as it is — which is how a wrong or missing description is corrected, and how the merge gate's exposure-declared check is re-evaluated from the new body. Only an open pull request can be rewritten: once it is merged or closed its head branch is usually deleted with it, so a call that names a title or a body is refused with PULL_REQUEST_NOT_OPEN, naming that pull request and the branch, instead of trying to open a second one. Draft is a STATE, not only an opening option: draft: true opens the pull request as a draft, and on a pull request that is already open a call that names draft moves it — draft: false marks a draft ready for review, draft: true puts a ready one back into draft — and the answer says updated=true only when the state (or a title or body) really moved. A deployment or git host that cannot move the state refuses with PULL_REQUEST_DRAFT_UNSUPPORTED, and a host that answers without moving it refuses with PULL_REQUEST_DRAFT_REFUSED; neither answers updated=true over a pull request that is still a draft, which is what made an open draft impossible to promote (#7929). A call that says nothing about draft leaves an open pull request's state alone. To keep a pull request from merging while a person reads it, do not open a draft: put `merge: manual` in its praxis block, which the merge dispatcher honours. The pull request then appears on the change and runs its merge gate as usual. For a later slice opened with `slices.create`, pass head set to that slice's branch (<id>--<n>): the pull request is opened from it instead of the change's own branch, and a branch that belongs to another change is refused with INVALID_ARGUMENT. When two projects of your organization each hold a change with the same id, name the one you mean with project in the body, for example praxis.devops.changes.openPullRequest({ path: { id: 'fix/expired-links' }, body: { project: 'dvp_…', title: 'fix(file): expired upload links answer 410' } }); without project that call answers CHANGE_AMBIGUOUS, which lists the projects, and opens nothing. The same project field is accepted by retrieve (as a query parameter), abandon, markLastSlice, update and gitCredential. The id is the branch name; give it as it comes back (fix/expired-links) — the SDK and the CLI encode the slash themselves, and only a hand-written HTTP request sends fix%2Fexpired-links.",
+    description: "Open the pull request for a change: its branch into the project's default branch, opened by DevOps's own GitHub App. A cloud workspace holds no GitHub credential, so this is how work pushed with the unit push becomes a pull request; Call it from the main session as the agent or user, after `units.push`; `praxis devops change pr` calls it too, but inside a workspace that command answers 403 because the workspace login is read-only. Push first: a branch with no commits beyond the default branch is refused with PULL_REQUEST_REFUSED and GitHub's words. A branch that already has an open pull request answers that one with created=false, so calling again is safe; when the call passes a title or a body, those fields are written onto that pull request (GitHub PATCH /pulls/{number}) and the answer says updated=true, while a field not passed is left as it is — which is how a wrong or missing description is corrected, and how the merge gate's exposure-declared check is re-evaluated from the new body. Only an open pull request can be rewritten: once it is merged or closed its head branch is usually deleted with it, so a call that names a title or a body is refused with PULL_REQUEST_NOT_OPEN, naming that pull request and the branch, instead of trying to open a second one. Draft is a STATE, not only an opening option: draft: true opens the pull request as a draft, and on a pull request that is already open a call that names draft moves it — draft: false marks a draft ready for review, draft: true puts a ready one back into draft — and the answer says updated=true only when the state (or a title or body) really moved. A deployment or git host that cannot move the state refuses with PULL_REQUEST_DRAFT_UNSUPPORTED, and a host that answers without moving it refuses with PULL_REQUEST_DRAFT_REFUSED; neither answers updated=true over a pull request that is still a draft, which is what made an open draft impossible to promote (#7929). A call that says nothing about draft leaves an open pull request's state alone. To keep a pull request from merging while a person reads it, do not open a draft: put `merge: manual` in its praxis block, which the merge dispatcher honours. The pull request then appears on the change and runs its merge gate as usual. For a later slice opened with `slices.create`, pass head set to that slice's branch (<id>--<n>): the pull request is opened from it instead of the change's own branch, and a branch that belongs to another change is refused with INVALID_ARGUMENT. When two projects of your organization each hold a change with the same id, name the one you mean with project in the body, for example praxis.devops.changes.openPullRequest({ path: { id: 'fix/expired-links' }, body: { project: 'dvp_…', title: 'fix(file): expired upload links answer 410' } }); without project that call answers CHANGE_AMBIGUOUS, which lists the projects, and opens nothing. The same project field is accepted by retrieve (as a query parameter), abandon, markLastSlice, update and gitCredential. The id is the branch name; give it as it comes back (fix/expired-links) — the SDK and the CLI encode all slashes themselves, and only a hand-written HTTP request sends fix%2Fexpired-links.",
     http: "POST",
     path: "/devops/v1/changes/{id}:openPullRequest",
     streaming: "no",
@@ -72755,7 +73079,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "id",
         sdkName: "id",
-        description: "The change's id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`: the SDK and the CLI encode the slash themselves, and an id that is already percent-encoded is encoded a second time and answers CHANGE_NOT_FOUND. Only a caller writing the HTTP request by hand sends feat%2Frun-page-v2."
+        description: "The branch name returned as the change id. Pass the raw id to the SDK or CLI, for example feat/console/login-page. In raw HTTP, encode all slashes once and send feat%2Fconsole%2Flogin-page as one path segment."
       }
     ],
     query: [],
@@ -72944,7 +73268,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.environments",
     method: "update",
     summary: "Update an environment",
-    description: "Change an environment's name, position, approval requirement, observation time, blocking behaviour or domain suffix. Send the new values inside environment and name the fields to write in updateMask (name, order, requireApproval, observeMinutes, blocksLater, domainSuffix, integration); a field not named is left alone. requireApproval true makes every later promotion into this environment stop in awaiting_approval until promotions.approve lets it proceed; promotions already running are not stopped. order moves the environment within the promotion sequence and renumbers its neighbours, and a value that would break the 1..n sequence is refused with ENVIRONMENT_ORDER_INVALID. Read the environment list first to know what you are leaving unchanged.",
+    description: "Change an environment's name, position, approval requirement, observation time, blocking behaviour, stage or domain suffix. Send the new values inside environment and name the fields to write in updateMask (name, order, requireApproval, observeMinutes, blocksLater, domainSuffix, stage, integration); a field not named is left alone. requireApproval true makes every later promotion into this environment stop in awaiting_approval until promotions.approve lets it proceed; promotions already running are not stopped. order moves the environment within the promotion sequence and renumbers its neighbours, and a value that would break the 1..n sequence is refused with ENVIRONMENT_ORDER_INVALID. Read the environment list first to know what you are leaving unchanged.",
     http: "PATCH",
     path: "/devops/v1/environments/{id}",
     streaming: "no",
@@ -73888,7 +74212,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.projects.changes",
     method: "create",
     summary: "Create a change",
-    description: "Open a development change or a view for investigation. Where ticket policy applies, pass 1 to 20 existing tickets before creating a branch. A view always requires one original ticket, has no flag or urgency, and cannot open a pull request. Record the result using changes.update. A change has no separate id — its id is its branch name, <type>/<slug> (for example feat/run-page-v2), and the branch is cut from main as part of this call. type says what the work is and slug names it; both together are the id, so the same pair sent again answers the change the first call made instead of creating a second. A change with a flag also creates a release flag whose key is the slug, off in every environment, so opening one changes no runtime behaviour; withFlag defaults to true for feat and false for every other type, and you may override it either way. Requesting a change opens it at once — there is no approval step — and the caller becomes its owner. A slug already used by another type in the project is refused with CHANGE_SLUG_TAKEN because both would need the same branch name. The stage in the answer is derived from facts such as pull requests and promotions; it is never something you set. The project id in the path comes from `praxis api devops project list`. After the call, put your checkout on the change's branch with `praxis devops change checkout <type>/<slug>`, using the id the answer returns. tickets takes several references by repeating the option once per reference (`--tickets \"#812\" --tickets \"#813\"`); the option does not split a comma-joined value, so `\"#812,#813\"` is read as one reference.",
+    description: "Open a development change or a view for investigation. DevOps creates a branch from the default branch and returns its name as the change id. Omit category for <type>/<slug>. To select a workspace profile, pass a category configured in workspace.categories in praxis.yaml on the default branch. For example, type feat, category console and slug login-page produce feat/console/login-page. The project maps console to a profile in workspace.profiles. The profile replaces workspace.size, subject to the administrator minimum, and inherits workspace.scheduling when it omits scheduling. Repeating the same id returns the existing change. The leaf slug must be unique across the project and remains the release flag key. A flag starts off in every environment. withFlag defaults to true for feat and false otherwise. Where ticket policy applies, pass 1 to 20 existing tickets. A view always requires one original ticket, has no flag or urgency and cannot open a pull request. Record its result using changes.update. Use `praxis api devops project list` to find the project id. Repeat the tickets option for each reference (`--tickets \"#812\" --tickets \"#813\"`). Run `praxis devops change checkout <id>` with the returned id.",
     http: "POST",
     path: "/devops/v1/projects/{project}/changes",
     streaming: "no",
@@ -73921,13 +74245,19 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
             "view"
           ],
           required: true,
-          description: "What the work is, in commitlint vocabulary; together with slug it forms the change id <type>/<slug>."
+          description: "The kind of work in commitlint vocabulary. This is the first segment of the branch name."
+        },
+        {
+          name: "category",
+          type: "string",
+          required: false,
+          description: "Optional workspace category from workspace.categories in the project default branch praxis.yaml. It selects a workspace.profiles entry and becomes the middle segment of the id. Start with a lower-case letter and use lower-case letters, digits or single hyphens between groups. Omit to keep the two-segment id."
         },
         {
           name: "slug",
           type: "string",
           required: true,
-          description: "Lower-case letters, digits and hyphens, 2 to 60 characters; it becomes the branch name after the type and the key of the change's flag."
+          description: "The final branch segment and flag key. Use 2 to 60 lower-case letters, digits and hyphens. Each slug belongs to one change in the project."
         },
         {
           name: "title",
@@ -73983,7 +74313,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.changes.slices",
     method: "create",
     summary: "Open a new slice",
-    description: "Open one more slice of a change: another pull request on the same change, developed beside the ones already open. Use it when a second piece of the change can be built in parallel; for the change's first pull request there is nothing to open — work on the branch `praxis devops change checkout` gave you. The call cuts the next slice branch, named <id>--<n> where n is one more than the highest slice number the change's pull requests and its workspace already hold (so two calls give two different slices), and gives it its own git worktree in the change's workspace. If the change has no live workspace one is opened. Everything after that is automatic: the branch name, the worktree, removing the worktree once its pull request merges, and restacking a slice cut from another onto the default branch when that slice merges. A restack that conflicts is aborted and reported with the conflicting files; resolve those by hand on the slice branch, nothing is resolved for you. Without from the slice is cut from the default branch; with from set to another branch of the same change it is cut from that slice (the right choice when it builds on it). An abandoned change is refused with INVALID_ARGUMENT. The change id is the branch name <type>/<slug>; give it as it comes back — the SDK and the CLI encode the slash themselves. The workspace may still be starting when the call returns: directory is the path the worktree will have once it is available, and exists at once when the workspace is already running. From a terminal: `praxis devops changes slice <change>`.",
+    description: "Open one more slice of a change: another pull request on the same change, developed beside the ones already open. Use it when a second piece of the change can be built in parallel; for the change's first pull request there is nothing to open — work on the branch `praxis devops change checkout` gave you. The call cuts the next slice branch, named <id>--<n> where n is one more than the highest slice number the change's pull requests and its workspace already hold (so two calls give two different slices), and gives it its own git worktree in the change's workspace. If the change has no live workspace one is opened. Everything after that is automatic: the branch name, the worktree, removing the worktree once its pull request merges, and restacking a slice cut from another onto the default branch when that slice merges. A restack that conflicts is aborted and reported with the conflicting files; resolve those by hand on the slice branch, nothing is resolved for you. Without from the slice is cut from the default branch; with from set to another branch of the same change it is cut from that slice (the right choice when it builds on it). An abandoned change is refused with INVALID_ARGUMENT. The change id is the full branch name, including any category. Give it as it comes back — the SDK and the CLI encode all slashes themselves. The workspace may still be starting when the call returns: directory is the path the worktree will have once it is available, and exists at once when the workspace is already running. From a terminal: `praxis devops changes slice <change>`.",
     http: "POST",
     path: "/devops/v1/projects/{project}/changes/{change}/slices",
     streaming: "no",
@@ -73997,7 +74327,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
       {
         name: "change",
         sdkName: "change",
-        description: "The change whose slice you are opening: its id, which is its branch name <type>/<slug> from a change list or create answer. Give it as it comes back — `feat/run-page-v2`; the SDK and the CLI encode the slash themselves."
+        description: "The change id from create or list. Pass the entire branch name to the SDK or CLI, including any category. In raw HTTP, encode every slash as %2F."
       }
     ],
     query: [],
@@ -74137,7 +74467,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.projects.environments",
     method: "create",
     summary: "Create an environment",
-    description: `Append one environment to the project's promotion sequence, for example a UAT between develop and production. Positions are 1..N with no gaps, so order must be the slot right after the highest existing one, and the name must be unused in the project. The stage (integration or release) decides the default observation time and whether a failure blocks later environments; send observeMinutes or blocksLater to override them. The new environment has no targets deployed yet: promote a release into it to fill it. The project identifier comes from projects.list. Example body: {"name":"uat","tier":"testing","order":3}.`,
+    description: "Append an environment with a unique name at the next consecutive position. Use the project identifier from projects.list. Only the development tier accepts the explicit development stage. It receives deployments from Code Space, cannot receive promotions and never gates another environment. Integration and release environments accept promotions.",
     http: "POST",
     path: "/devops/v1/projects/{project}/environments",
     streaming: "no",
@@ -74188,11 +74518,12 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
           name: "stage",
           type: "string",
           enum: [
+            "development",
             "integration",
             "release"
           ],
           required: false,
-          description: "Which stage's rules the environment follows."
+          description: "Only the development tier accepts the explicit development stage. It receives deployments from Code Space, cannot receive promotions and never gates another environment. When omitted, production defaults to release and all other tiers default to integration."
         },
         {
           name: "observeMinutes",
@@ -103595,6 +103926,8 @@ async function runTofuDeploy(args, plan, ports) {
   }
   const reports = new Map;
   const planSummary = args.mode === "apply-plans" ? await fs.read(`${planDir}/summary.json`) : null;
+  const approved = new Map;
+  const isolatedApply = args.mode === "apply-plans" && args.environment === "integration";
   if (args.mode === "apply-plans") {
     let saved = null;
     try {
@@ -103604,9 +103937,18 @@ async function runTofuDeploy(args, plan, ports) {
       if (saved?.environment !== args.environment || saved.commit !== args.commit) {
         throw new UsageError("integration requires an approved plan matching the environment and commit");
       }
+      if (saved.mode !== "plan-only" || saved.finished !== "planned" || saved.project !== ports.state.project || saved.environmentId !== ports.state.environmentId || saved.promotion !== ports.state.promotion || !Array.isArray(saved.targets) || saved.targets.length === 0) {
+        throw new UsageError("integration requires a finished plan from this project, environment ID and promotion");
+      }
+      for (const report of saved.targets) {
+        if (!report || typeof report.target !== "string" || !report.target || approved.has(report.target) || report.status !== "planned" && report.status !== "skipped" || typeof report.artifactDigest !== "string" || !/^[0-9a-f]{64}$/.test(report.artifactDigest)) {
+          throw new UsageError("integration requires a unique planned or identical target with a valid artifact digest");
+        }
+        approved.set(report.target, report);
+      }
     }
   }
-  const targets = args.targets ?? (args.mode === "apply-plans" ? plannedTargetsOf(planSummary) : undefined);
+  const targets = args.targets ?? (isolatedApply ? [...approved.keys()] : args.mode === "apply-plans" ? plannedTargetsOf(planSummary) : undefined);
   const identicalAtPlan = identicalAtPlanOf(planSummary);
   const forced = new Set(args.forceRedeploy ?? []);
   const early = await ports.checkpoints.read();
@@ -103617,6 +103959,16 @@ async function runTofuDeploy(args, plan, ports) {
         livePaths.add(entry.path);
   }
   const selection = selectTargets(early?.ok === true ? narrowedPlan(plan, livePaths) : plan, args.environment, targets, adapterDestinations(ports.project), ports.project.exclude ?? [], asyncTargets(ports.project), args.dependencies ?? "include", { lineTargets: ports.project.lineTargets ?? [], weakEdges: ports.project.weakEdges ?? [] });
+  if (isolatedApply) {
+    for (const { path } of selection.targets) {
+      const report = approved.get(path);
+      if (!report)
+        throw new UsageError(`integration target ${path} is outside the approved plan`);
+      if (report.status === "skipped" && (await fs.exists(planFileOf(planDir, path)) || !early.ok || !early.checkpoints.some((entry) => entry.path === path && !entry.lastAttemptFailed && entry.artifactDigest === report.artifactDigest))) {
+        throw new UsageError(`integration target ${path} no longer matches the skipped plan; replan`);
+      }
+    }
+  }
   const events = applying && args.eventsFile !== undefined ? ports.openEvents(args.eventsFile, startedAt) : undefined;
   const layers = deployWaves(selection.layers, args.order, heavyTargets(ports.project));
   const byPath = new Map(selection.targets.map((t) => [t.path, t]));
@@ -103646,6 +103998,11 @@ async function runTofuDeploy(args, plan, ports) {
       environment: args.environment,
       mode: args.mode,
       layers,
+      ...args.environment === "integration" ? {
+        project: ports.state.project,
+        environmentId: ports.state.environmentId,
+        ...ports.state.promotion === undefined ? {} : { promotion: ports.state.promotion }
+      } : {},
       targets: selection.targets.map((t) => reports.get(t.path) ?? { target: t.path, status: "blocked", message: message3 ?? "not started", pending: [], warnings: [] }),
       finished: events?.finishedState ?? finished2
     };
@@ -103882,6 +104239,16 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
   await pool(selection.targets.filter((t) => !heavyGenerate.has(t.path)), ports.concurrency, generate);
   for (const t of selection.targets.filter((t2) => heavyGenerate.has(t2.path)))
     await generate(t);
+  if (isolatedApply) {
+    for (const { path } of selection.targets) {
+      if (settled.has(path))
+        continue;
+      const digest2 = digests.get(path);
+      if (!digest2 || approved.get(path)?.artifactDigest !== digest2) {
+        return await refuseAll(`integration artifact differs from the approved plan for ${path}; replan`);
+      }
+    }
+  }
   const hits = forbiddenHits(new Map([...manifests].map(([path, m]) => [path, m.names])), forbidden);
   if (hits.length > 0) {
     return await refuseAll(`forbidden names refused (${ports.project.forbiddenNames}): ${hits.map((h) => `${h.target} uses ${h.name} (${h.entry})`).join("; ")}`);
@@ -116261,7 +116628,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.1+plugin.0.5.22";
+var version2 = "0.2.1+plugin.0.5.23";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -116338,7 +116705,7 @@ var defaults = {
   columns: process.stdout.columns ?? 100,
   readFile: (path2) => readFile18(path2, "utf8"),
   readBytes: (path2) => readFile18(path2),
-  sha256: async (bytes) => createHash19("sha256").update(bytes).digest("hex"),
+  sha256: async (bytes) => createHash20("sha256").update(bytes).digest("hex"),
   async readStdin() {
     const chunks = [];
     for await (const chunk of process.stdin)
@@ -117745,6 +118112,9 @@ Every agent has its own authorization. praxis-agent never uses a person's login 
 Usage: praxis-agent <command> [options]
 
 Commands:
+  product list [--json] | product <slug> studio [report-directory] [previous-directory]
+        List registered local products or open their Studio.
+        Run praxis-agent product --help for package queries, journeys and evidence.
   login [<identity number | agent_…>] [--agent <identity number | agent_…>] [--rebind] [--relogin]
         A person approves once in the browser; this machine keeps the agent's own session.
         An agent this machine is already logged in as is bound to the workspace without the browser, unless the
@@ -117778,6 +118148,76 @@ PRAXIS_API_KEY*, PRAXIS_API_TOKEN* and PRAXIS_CWD are never read, and a person's
 Environment: PRAXIS_ENV=develop|production (default production), PRAXIS_API_URL, PRAXIS_ACCOUNT_URL, PRAXIS_GATEWAY_URL.
 Files: ~/.praxis-agent only (credentials, state, workspaces.json, index.json).
 `;
+
+// src/product.ts
+init_usage_error();
+import { readFile as readFile19, realpath as realpath6 } from "node:fs/promises";
+import { isAbsolute as isAbsolute10, resolve as resolve28, sep as sep3 } from "node:path";
+var invalid4 = (message2) => new UsageError(message2, "Run praxis-agent product --help.");
+var usage = `praxis-agent product list [--json]
+praxis-agent product <slug> studio [report-directory] [previous-directory]
+
+praxis-agent product <slug> show | check [--json]
+praxis-agent product <slug> feature|view|journey list | show <id> [--json]
+praxis-agent product <slug> journey run <id> | report <dir> | accept <dir>
+praxis-agent product <slug> evidence list|audit <dir> | attach <dir> <step> <asset-id>
+praxis-agent product <slug> evidence plan <dir> <step> [file] --reviewed | receipt <dir> <file>
+
+Run from a trusted project. Studio starts its package's local studio script.`;
+var record4 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+async function inside4(root, path2) {
+  const resolved = await realpath6(resolve28(root, path2)).catch(() => null);
+  if (isAbsolute10(path2) || !resolved?.startsWith(root + sep3))
+    throw invalid4(`Invalid or missing project path: ${path2}`);
+  return resolved;
+}
+async function product(words, flags, d) {
+  const [, slug2, action, report] = words;
+  if (flags.has("help") || !slug2) {
+    d.io.out(usage);
+    return flags.has("help") ? 0 : 2;
+  }
+  const list2 = slug2 === "list" && words.length === 2;
+  const inspect = ["show", "check", "feature", "view", "journey", "report", "accept", "evidence"].includes(action ?? "");
+  if (!list2 && !inspect && (action !== "studio" || words.length > 5) || [...flags.keys()].some((key2) => key2 !== "agent" && !(key2 === "json" && (list2 || inspect)) && !(key2 === "reviewed" && action === "evidence" && report === "plan")))
+    throw invalid4(usage);
+  const project = await findProjectFile(d.cwd, (path2) => readFile19(path2, "utf8"));
+  if (!project || !record4(project.project) || !record4(project.project.product))
+    throw invalid4("No product registry in the nearest praxis.yaml.");
+  const root = await realpath6(project.dir);
+  const registry = project.project.product;
+  const entries = [];
+  for (const [id, path2] of Object.entries(registry)) {
+    if (!/^[a-z][a-z0-9-]*$/.test(id) || id === "list" || typeof path2 !== "string" || !path2)
+      throw invalid4(`Invalid product registration: ${id}`);
+    if (!list2 && id !== slug2)
+      continue;
+    const dir = await inside4(root, path2);
+    const manifest = await inside4(dir, "package.json");
+    const scripts = JSON.parse(await readFile19(manifest, "utf8")).scripts;
+    const studio = typeof scripts?.studio === "string" && !!scripts.studio.trim();
+    if (!list2) {
+      if (inspect) {
+        const entry = await inside4(dir, "product/cli.mjs");
+        const args = [entry, ...words.slice(2)];
+        if (flags.has("json"))
+          args.push("--json");
+        if (flags.has("reviewed"))
+          args.push("--reviewed");
+        return spawnEngine(process.execPath, args, { cwd: d.cwd, env: withoutCredentialVariables(d.env) });
+      }
+      if (!studio)
+        throw invalid4(`Product ${id} has no studio script.`);
+      return spawnEngine("bun", ["run", "studio", ...words.slice(3).map((path3) => resolve28(d.cwd, path3))], { cwd: dir, env: withoutCredentialVariables(d.env) });
+    }
+    entries.push({ id, path: path2, studio });
+  }
+  if (!list2)
+    throw new UsageError(`Unknown product: ${slug2}`, "Run praxis-agent product list.");
+  d.io.out(flags.has("json") ? JSON.stringify(entries) : entries.map((e) => [e.id, e.path, e.studio ? "studio" : "-"].join("\t")).join(`
+`));
+  return 0;
+}
 
 // src/layout.ts
 import { join as join34 } from "node:path";
@@ -118083,8 +118523,8 @@ function loginTool(ports) {
   const start = (options) => {
     const lines = [];
     let opened = () => {};
-    const code2 = new Promise((resolve28) => {
-      opened = resolve28;
+    const code2 = new Promise((resolve29) => {
+      opened = resolve29;
     });
     const end = ports.run(options, (line) => lines.push(line), () => opened()).then(() => ({ ok: true }), (error) => ({ ok: false, reason: [error instanceof Error ? error.message : String(error), error?.hint].filter(Boolean).join(`
 `) }));
@@ -120808,7 +121248,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.1+plugin.0.5.22";
+var VERSION = "0.2.1+plugin.0.5.23";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
@@ -120832,7 +121272,7 @@ function parse8(argv) {
       continue;
     }
     const [name, inline] = arg.slice(2).split(/=(.*)/s, 2);
-    if (BOOLEAN_FLAGS.has(name)) {
+    if (BOOLEAN_FLAGS.has(name) || name === "reviewed" && words[0] === "product") {
       flags.set(name, "true");
       continue;
     }
@@ -120845,7 +121285,7 @@ function parse8(argv) {
   }
   return { words, flags };
 }
-var OWN_COMMANDS = new Set(["login", "logout", "status", "mcp", "events", "memory", "recall", "consolidate", "auth"]);
+var OWN_COMMANDS = new Set(["login", "logout", "status", "mcp", "events", "memory", "recall", "consolidate", "auth", "product"]);
 function splitOwnFlags(argv) {
   const rest = [];
   let agent;
@@ -120940,6 +121380,8 @@ async function dispatch(d, secrets) {
     return 0;
   }
   const command = words[0];
+  if (command === "product")
+    return product(words, flags, d);
   if (flags.has("help") || command === undefined || command === "help") {
     d.io.out(HELP.trimEnd());
     return command === undefined && !flags.has("help") ? 2 : 0;
@@ -121208,7 +121650,7 @@ function realDeps(argv) {
     home: process.env.HOME || homedir6(),
     fetch: wrapped,
     now: () => Date.now(),
-    wait: (ms) => new Promise((resolve28) => setTimeout(resolve28, ms)),
+    wait: (ms) => new Promise((resolve29) => setTimeout(resolve29, ms)),
     openBrowser: async (url) => {
       if (!tty && argv[0] !== "mcp")
         return;
@@ -121226,17 +121668,17 @@ function realDeps(argv) {
 `);
       },
       tty,
-      ask: (question) => new Promise((resolve28) => {
+      ask: (question) => new Promise((resolve29) => {
         const rl = createInterface2({ input: process.stdin, output: process.stderr, terminal: true });
         let answered3 = false;
         rl.question(question, (answer) => {
           answered3 = true;
           rl.close();
-          resolve28(answer);
+          resolve29(answer);
         });
         rl.once("close", () => {
           if (!answered3)
-            resolve28(null);
+            resolve29(null);
         });
       })
     },
