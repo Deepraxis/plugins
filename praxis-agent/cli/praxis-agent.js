@@ -37439,25 +37439,40 @@ async function syncLocked(p, request) {
   const { generation, pin } = previous;
   let state = previous;
   const hasNewTurn = () => input.records.slice(state.cursor.offset).some((r) => object(r) && r.type === "event_msg" && object(r.payload) && r.payload.type === "task_started");
-  if (source === "compact") {
-    if (!pin || !positive(index) || pin.index > index)
-      return silent;
-    state = { ...state, pin: undefined };
-    await p.save(state);
-    if (pin.index !== index || !p.current() || !(p.now() < pin.expiresAt))
+  const deferred = source === "append" && pin?.deferredTurn !== undefined;
+  if (source === "compact" || deferred) {
+    const window = deferred ? pin?.index : index;
+    if (!pin || !positive(window) || pin.index > window)
       return silent;
     const delta = extractHostTurns({ ...input, cursor: state.cursor });
-    if (delta.status !== "caught-up" || delta.events.length || input.hooks.length)
+    const tail = input.records.slice(state.cursor.offset);
+    const starts = tail.filter((r) => object(r) && r.type === "event_msg" && object(r.payload) && r.payload.type === "task_started");
+    const boundary = tail.findIndex((r) => object(r) && r.type === "compacted" && object(r.payload) && r.payload.window_number === window);
+    const pendingTurn = host === "codex" && delta.status === "pending" && !delta.events.length && delta.cursor.offset === input.records.length && delta.cursor.turn?.phase === "user" && starts.length === 1 && boundary >= 0 && tail.indexOf(starts[0]) > boundary && tail.filter((r) => object(r) && r.type === "compacted").length === 1 ? delta.cursor.turn.id : undefined;
+    if (source === "compact" && pendingTurn && !pin.deferredTurn && !input.hooks.length && pin.index === window && p.current() && p.now() < pin.expiresAt) {
+      await p.save({ ...state, pin: { ...pin, deferredTurn: pendingTurn } });
       return silent;
-    if (hasNewTurn())
+    }
+    state = { ...state, pin: undefined };
+    await p.save(state);
+    if (pin.index !== window || !p.current() || !(p.now() < pin.expiresAt))
+      return silent;
+    if (deferred) {
+      const h = request.promptHook;
+      const receipt = promptReceipt(host, session, h);
+      const stored = input.hooks[0];
+      const proof = stored instanceof StoredPrompt ? stored : promptReceipt(host, session, stored);
+      if (!pendingTurn || pendingTurn !== pin.deferredTurn || !object(h) || typeof h.prompt !== "string" || !/^(继续|continue)$/i.test(h.prompt.trim()) || input.hooks.length !== 1 || receipt?.id !== pendingTurn || proof?.id !== pendingTurn || proof.digest !== receipt.digest)
+        return silent;
+    } else if (pin.deferredTurn || delta.status !== "caught-up" || delta.events.length || input.hooks.length || hasNewTurn())
       return silent;
     const reply2 = await send({
-      source,
+      source: "compact",
       generation,
-      index,
+      index: window,
       cursor: state.cursor.position
     });
-    if (reply2.outcome !== "read" || reply2.index !== index || reply2.version !== pin.version || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt))
+    if (reply2.outcome !== "read" || reply2.index !== window || reply2.version !== pin.version || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt))
       return silent;
     const body = readBody(reply2.body, pin.version);
     return body && p.current() && p.now() < Math.min(pin.expiresAt, reply2.expiresAt) ? { status: "read", body } : silent;
@@ -37686,6 +37701,7 @@ async function journalSync(o) {
         }
       }, {
         source: source === "open" && existing?.phase === "active" ? "append" : source,
+        promptHook: hook,
         anchor,
         live,
         index,
@@ -38325,9 +38341,14 @@ async function runMemoryShell(p, which, flags) {
     const live = hostBinding && p.observationRoot ? livePorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw, flags.hook, p.observationRoot, p.secrets) : undefined;
     const compact = live ?? (hostBinding && compactPorts(mcpPorts, url, p.stateDir, p.agent, hostBinding, raw));
     if (live && flags.hook === "UserPromptSubmit") {
-      await live.promptFrame();
-      if (hostBinding?.host === "codex")
+      const frame2 = await live.promptFrame();
+      if (hostBinding?.host === "codex") {
+        const out2 = hookOutput("UserPromptSubmit", frame2);
+        if (out2 !== null)
+          io.stdout(out2 + `
+`);
         return 0;
+      }
     }
     if (flags.hook === "PreCompact") {
       await compact?.before();
@@ -116486,7 +116507,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.9+plugin.0.5.13";
+var version2 = "0.1.10+plugin.0.5.14";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121014,7 +121035,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.9+plugin.0.5.13";
+var VERSION = "0.1.10+plugin.0.5.14";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
