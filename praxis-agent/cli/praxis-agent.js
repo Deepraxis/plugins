@@ -11326,6 +11326,7 @@ var init_flag_registry_generated = __esm(() => {
     "agent-messages-projection-off": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7647, expires: "2026-12-29" },
     "async-media-import": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 6663, expires: "2027-01-31" },
     "auto-compact-line-tokens": { kind: "RELEASE", type: "NUMBER", default: 200000, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 7790, expires: "2026-12-23" },
+    "billing-partition-shadow": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8486, expires: "2026-12-21" },
     "billing-rollup-customer-backfill": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
     "catalog-prices-from-billing": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 3496, expires: "2027-01-15" },
     "channel-session-host-8133": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 8143, expires: "2026-12-24" },
@@ -37154,6 +37155,38 @@ function closedGap(input, at, id, hooks) {
   }
   return null;
 }
+function compactControl(records, i, session) {
+  const end = records[i];
+  if (!row2(end) || !uuid(end.promptId))
+    return 0;
+  for (let b = i - 1;b >= 0 && b >= i - 4; b--) {
+    const boundary = records[b];
+    if (!row2(boundary) || boundary.type !== "system")
+      continue;
+    if (boundary.subtype !== "compact_boundary" || boundary.sessionId !== session || boundary.isSidechain || boundary.agentId != null || !uuid(boundary.uuid) || !row2(boundary.compactMetadata) || !["manual", "auto"].includes(String(boundary.compactMetadata.trigger)))
+      return 0;
+    let parent = boundary.uuid;
+    for (let j = b + 1;j <= i; j++) {
+      const r = records[j];
+      if (!row2(r) || r.type !== "user" || r.sessionId !== session || r.isSidechain || r.agentId != null || r.promptId !== end.promptId || r.parentUuid !== parent || !uuid(r.uuid) || r.origin != null || r.turnOrigin != null || r.promptSource != null || r.turnPromptId != null || !row2(r.message) || r.message.role !== "user" || typeof r.message.content !== "string")
+        return 0;
+      const n = j - b, c = r.message.content;
+      if (r.rowSource !== (n === 2 ? "harness" : "local"))
+        return 0;
+      if (n === 1 && (r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true))
+        return 0;
+      if (n === 2 && (r.isMeta !== true || !c.startsWith("<local-command-caveat>") || !c.endsWith("</local-command-caveat>")))
+        return 0;
+      if (n === 3 && !c.startsWith("<command-name>/compact</command-name>"))
+        return 0;
+      if (n === 4 && (!c.startsWith("<local-command-stdout>") || !c.endsWith("</local-command-stdout>")))
+        return 0;
+      parent = r.uuid;
+    }
+    return i - b;
+  }
+  return 0;
+}
 function extractHostTurns(input) {
   const { host, session, records, secrets } = input;
   const scope = hash([host, session]);
@@ -37244,6 +37277,22 @@ function extractHostTurns(input) {
       return invalid();
     if (host === "claude" && r.sessionId != null && r.sessionId !== session)
       return invalid();
+    if (host === "claude" && r.type === "user" && uuid(r.promptId)) {
+      const control = compactControl(records, i, session);
+      if (control) {
+        if (hooks.has(r.promptId) || control === 1 && seen.has(r.promptId))
+          return invalid();
+        seen.add(r.promptId);
+        cursor.turn = null;
+        cursor.prefix = hash([cursor.prefix, r]);
+        cursor.offset = i + 1;
+        continue;
+      }
+      if (r.isCompactSummary || r.isVisibleInTranscriptOnly || r.isMeta)
+        return invalid();
+    }
+    let observation = r;
+    let channel = false;
     let turn = cursor.turn;
     let user = false;
     let visible2 = false;
@@ -37288,6 +37337,23 @@ function extractHostTurns(input) {
       if (user) {
         if (!uuid(r.promptId) || seen.has(r.promptId))
           return invalid();
+        if (row2(r.origin) && r.origin.kind === "plugin") {
+          const prefix2 = `The praxis-agent plugin sent a message:
+`;
+          const suffix = `
+
+This is how Claude Code surfaces a prompt a plugin submits between turns — it starts this turn in the user's place. Address the message above.`;
+          if (r.origin.name !== "praxis-agent" || r.promptSource !== "system" || r.turnOrigin !== "system" || r.turnPromptId !== r.promptId || typeof c !== "string" || !c.startsWith(prefix2) || !c.endsWith(suffix))
+            return invalid();
+          observation = {
+            ...r,
+            message: {
+              ...r.message,
+              content: c.slice(prefix2.length, -suffix.length)
+            }
+          };
+          channel = true;
+        }
         turn = { id: r.promptId, phase: "user" };
         seen.add(turn.id);
       } else if (r.promptId != null && r.promptId !== turn?.id)
@@ -37304,8 +37370,8 @@ function extractHostTurns(input) {
         return invalid();
       const position = cursor.position + 1;
       const id = hash([scope, i, r]);
-      const origin = user ? turn.phase === "queue" ? "queue" : "human" : "runtime";
-      let event = hostObservation({ host, id, turn: turn.id, position, origin, secrets }, r);
+      const origin = channel ? "channel" : user ? turn.phase === "queue" ? "queue" : "human" : "runtime";
+      let event = hostObservation({ host, id, turn: turn.id, position, origin, secrets }, observation);
       if (!event)
         return invalid();
       if (user) {
@@ -38347,8 +38413,8 @@ async function runMemoryShell(p, which, flags) {
         if (out2 !== null)
           io.stdout(out2 + `
 `);
-        return 0;
       }
+      return 0;
     }
     if (flags.hook === "PreCompact") {
       await compact?.before();
@@ -116507,7 +116573,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.10+plugin.0.5.14";
+var version2 = "0.1.11+plugin.0.5.15";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121035,7 +121101,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.10+plugin.0.5.14";
+var VERSION = "0.1.11+plugin.0.5.15";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
