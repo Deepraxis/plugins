@@ -37109,7 +37109,7 @@ function extractHostTurns(input) {
     prefix = hash([prefix, r]);
     if (!row2(r))
       return invalid();
-    if (host === "codex" && before.position === 0 && !before.turn) {
+    if (host === "codex" && before.position === 0 && (!before.turn || input.resume && before.turn.phase === "user")) {
       const p = r.payload;
       if (!row2(p) || r.session_id !== undefined && r.session_id !== session || p.session_id != null && p.session_id !== session || r.agent_id != null || p.agent_id != null)
         trailing = null;
@@ -37138,7 +37138,7 @@ function extractHostTurns(input) {
   }
   if (prefix !== before.prefix)
     return invalid();
-  if (trailing) {
+  if (trailing && (!before.turn || before.turn.id === trailing.id)) {
     cursor.turn = trailing;
     if (input.resume && trailing.phase === "user" && !hooks.has(trailing.id)) {
       for (let i = start;i < records.length; i++) {
@@ -37203,7 +37203,9 @@ function extractHostTurns(input) {
         if (p.turn_id != null && p.turn_id !== turn?.id)
           return invalid();
         user = p.type === "message" && p.role === "user";
-        visible2 = user || p.type === "message" && p.role === "assistant" || p.type === "function_call_output" || p.type === "custom_tool_call_output";
+        const assistant = p.type === "message" && p.role === "assistant";
+        const blankReply = assistant && turn?.phase === "observed" && Array.isArray(p.content) && p.content.every((item) => row2(item) && item.type === "output_text" && typeof item.text === "string" && !item.text.trim());
+        visible2 = user || assistant && !blankReply || p.type === "function_call_output" || p.type === "custom_tool_call_output";
       }
     } else if (r.type === "assistant" || r.type === "user") {
       if (r.sessionId !== session || r.isSidechain || r.agentId != null || !row2(r.message))
@@ -42738,6 +42740,33 @@ var retrieveVolumeOperation = (options) => (options.client ?? client).get({
     type: "http"
   }, { name: "X-API-Key", type: "apiKey" }],
   url: "/sandbox/v1/operations/{operation_id}",
+  ...options
+});
+var listNetworks = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/sandbox/v1/networks",
+  ...options
+});
+var retrieveNetwork = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/sandbox/v1/networks/{network_id}",
+  ...options
+});
+var retrieveNetworkReachability = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/sandbox/v1/networks/{network_id}/reachability",
   ...options
 });
 var listOrganizationDepartments = (options) => (options?.client ?? client).get({
@@ -53296,6 +53325,11 @@ function createSandbox2(transport) {
     },
     lightboxes: {
       runCode: bind(transport, runLightboxCode)
+    },
+    networks: {
+      list: bindPage(transport, listNetworks),
+      retrieve: bind(transport, retrieveNetwork),
+      retrieveReachability: bind(transport, retrieveNetworkReachability)
     },
     operations: {
       retrieve: bind(transport, retrieveVolumeOperation)
@@ -89629,6 +89663,80 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
     }
   },
   {
+    resource: "sandbox.networks",
+    method: "list",
+    summary: "List networks",
+    description: "Find networks in your organization. Set device_id to restrict the result to networks attached to one device. Each page contains at most 50 networks. Example: GET /sandbox/v1/networks?device_id=workstation.",
+    http: "GET",
+    path: "/sandbox/v1/networks",
+    streaming: "no",
+    pagination: true,
+    pathParams: [],
+    query: [
+      {
+        name: "cursor",
+        type: "string",
+        required: false,
+        description: "The previous page's next_cursor. Omit for the first page."
+      },
+      {
+        name: "device_id",
+        type: "string",
+        required: false,
+        description: "The device id in this organization."
+      }
+    ]
+  },
+  {
+    resource: "sandbox.networks",
+    method: "retrieve",
+    summary: "Retrieve a network",
+    description: "Read a network's identity and current revision even if no devices are attached. Example: GET /sandbox/v1/networks/office.",
+    http: "GET",
+    path: "/sandbox/v1/networks/{network_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "network_id",
+        sdkName: "network_id",
+        description: "The network id returned by listNetworks."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "sandbox.networks",
+    method: "retrieveReachability",
+    summary: "Read device reachability to an endpoint",
+    description: "Read the latest observation without sending a probe. Treat unknown or expired results as insufficient evidence to use an optional endpoint. A reachable result does not grant access. Example: GET /sandbox/v1/networks/office/reachability?device_id=workstation&endpoint_id=git-cache.",
+    http: "GET",
+    path: "/sandbox/v1/networks/{network_id}/reachability",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "network_id",
+        sdkName: "network_id",
+        description: "The network id returned by listNetworks."
+      }
+    ],
+    query: [
+      {
+        name: "device_id",
+        type: "string",
+        required: true,
+        description: "The device id in this organization."
+      },
+      {
+        name: "endpoint_id",
+        type: "string",
+        required: true,
+        description: "A registered endpoint id on the network. Arbitrary addresses are not accepted."
+      }
+    ]
+  },
+  {
     resource: "sandbox.operations",
     method: "retrieve",
     summary: "Read one Volume operation",
@@ -116285,7 +116393,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.5+plugin.0.5.9";
+var version2 = "0.1.6+plugin.0.5.10";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120813,7 +120921,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.5+plugin.0.5.9";
+var VERSION = "0.1.6+plugin.0.5.10";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
