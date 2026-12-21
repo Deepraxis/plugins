@@ -37098,6 +37098,51 @@ function environmentRefresh(p, turn) {
   const item = p.content[0];
   return row2(item) && item.type === "input_text" && typeof item.text === "string" && item.text.startsWith("<environment_context>") && item.text.endsWith("</environment_context>");
 }
+function continues(records, index, id) {
+  for (const r of records.slice(index + 1)) {
+    if (!row2(r) || !row2(r.payload))
+      return false;
+    if (r.type === "world_state" || r.type === "token_usage_record")
+      continue;
+    return r.type === "turn_context" && r.payload.turn_id === id && r.payload.root_turn_id === id;
+  }
+  return false;
+}
+function closedGap(input, at, id, hooks) {
+  if (input.host !== "codex" || !input.resume)
+    return null;
+  let end = null;
+  for (let j = at + 1;j < input.records.length; j++) {
+    const r = input.records[j];
+    if (!row2(r) || !row2(r.payload))
+      return null;
+    const p = r.payload;
+    if (r.agent_id != null || p.agent_id != null || r.session_id != null && r.session_id !== input.session || p.session_id != null && p.session_id !== input.session || r.type === "compacted" || r.type === "session_meta")
+      return null;
+    if (end !== null) {
+      if (r.type !== "event_msg")
+        return null;
+      if (p.type === "thread_settings_applied")
+        continue;
+      const next = p.type === "task_started" ? codexStart(r, p) : null;
+      return next?.phase === "user" && next.id !== id && hooks.has(next.id) ? end : null;
+    }
+    if (p.turn_id != null && p.turn_id !== id)
+      return null;
+    if (r.type === "response_item" && p.role === "user")
+      return null;
+    if (r.type !== "event_msg")
+      continue;
+    if (p.type === "task_started")
+      return null;
+    if (p.type === "task_complete" || p.type === "turn_aborted") {
+      if (p.turn_id !== id)
+        return null;
+      end = j;
+    }
+  }
+  return null;
+}
 function extractHostTurns(input) {
   const { host, session, records, secrets } = input;
   const scope = hash([host, session]);
@@ -37214,7 +37259,8 @@ function extractHostTurns(input) {
       else if (r.type === "compacted" || r.type === "event_msg" && ["task_complete", "turn_aborted"].includes(String(p.type))) {
         if (turn && turn.phase !== "observed")
           return invalid();
-        turn = null;
+        if (r.type !== "compacted" || !turn || !continues(records, i, turn.id))
+          turn = null;
       } else if (r.type === "response_item") {
         if (p.turn_id != null && p.turn_id !== turn?.id)
           return invalid();
@@ -37253,8 +37299,17 @@ function extractHostTurns(input) {
         return invalid();
       if (user) {
         if (turn.phase === "user") {
-          if (!hooks.has(turn.id))
-            return finish("pending");
+          if (!hooks.has(turn.id)) {
+            const end = closedGap(input, i, turn.id, hooks);
+            if (end === null)
+              return finish("pending");
+            for (;i <= end; i++)
+              cursor.prefix = hash([cursor.prefix, records[i]]);
+            cursor.offset = i;
+            cursor.turn = null;
+            i--;
+            continue;
+          }
           if (hooks.get(turn.id) !== hash([host, session, turn.id, event.text]))
             return invalid();
           if (host === "codex")
@@ -116409,7 +116464,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.1.7+plugin.0.5.11";
+var version2 = "0.1.8+plugin.0.5.12";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120937,7 +120992,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.1.7+plugin.0.5.11";
+var VERSION = "0.1.8+plugin.0.5.12";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
