@@ -1,9 +1,8 @@
 import { letterPrompt } from '../notice.mjs'
 import type { Register } from 'claude-code'
 
-// Wakes the session when a letter or a memory reaches the agent. A Claude Code channel does the same only for a
-// session signed in to Anthropic; a mod works for every model. `praxis-agent events wait` does the waiting (dedupe per
-// session, reconnects): it exits 0 with a notice for one wake, and each exit becomes a turn here.
+// Ordinary notices stay in the inbox and appear in the UI. Only the CLI's
+// structured timer or explicit rollback can request a turn, never sender text.
 const RETRY_MIN_MS = 5_000
 const RETRY_MAX_MS = 300_000
 // Not logged in on this machine: the person has to authorize once, so ask again soon and never slow down.
@@ -38,6 +37,7 @@ export const register: Register = on => {
           // directories are two agents, and the plugin never guesses one.
           const waiter = $.process.spawn({
             argv: [`${$.plugin.root}/bin/praxis-agent`, 'events', 'wait', '--session', await $.session.id()],
+            env: { PRAXIS_AGENT_CLAUDE_WAIT: 'frame' },
           })
           for await (const { stream, text } of waiter) {
             if (stream === 'stdout') out += text
@@ -48,13 +48,22 @@ export const register: Register = on => {
           err = String(error)
         }
 
-        const notice = letterPrompt(out)
+        let message = out
+        let wake = false
+        try {
+          const frame = JSON.parse(out)
+          if (frame?.praxisWake === 1) {
+            message = typeof frame.message === 'string' ? frame.message : ''
+            wake = frame.kind === 'timer' || frame.legacyTurn === true
+          }
+        } catch { /* Older CLI releases return display text. */ }
+        const notice = letterPrompt(message)
         if (code === 0 && notice !== '' && !notice.startsWith(ALREADY_WAITING)) {
           retryMs = RETRY_MIN_MS
           $.ui.status(undefined)
           try {
-            // Resolves as the turn starts, so letters that arrive meanwhile wait for the next round.
-            await $.prompt.submit({ text: notice })
+            if (wake) await $.prompt.submit({ text: notice })
+            else await $.ui.toast(notice)
           } catch (error) {
             $.ui.toast(`A Praxis letter did not reach the session: ${String(error)}`)
           }
