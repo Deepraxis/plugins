@@ -56111,8 +56111,14 @@ async function snapshot(root, file2, scope, start) {
   const name = basename2(file2);
   if (scope.host === "codex" ? !name.startsWith("rollout-") || !name.endsWith("-" + scope.session + ".jsonl") : name !== scope.session + ".jsonl")
     return;
-  if (await realpath2(root) !== resolve2(root))
-    return;
+  try {
+    if (await realpath2(root) !== resolve2(root))
+      return;
+  } catch (e) {
+    if (start && e.code === "ENOENT")
+      return { records: [], offset: 0, current: () => true };
+    throw e;
+  }
   try {
     if (await realpath2(file2) !== resolve2(file2))
       return;
@@ -116972,7 +116978,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.1+plugin.0.5.25";
+var version2 = "0.2.1+plugin.0.5.26";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -121595,7 +121601,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.1+plugin.0.5.25";
+var VERSION = "0.2.1+plugin.0.5.26";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
