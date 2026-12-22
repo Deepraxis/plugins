@@ -2,7 +2,7 @@ import { letterPrompt } from '../notice.mjs'
 import type { Register } from 'claude-code'
 
 // Ordinary notices stay in the inbox and appear in the UI. Only the CLI's
-// structured timer or explicit rollback can request a turn, never sender text.
+// structured timer can request a turn, never sender text.
 const RETRY_MIN_MS = 5_000
 const RETRY_MAX_MS = 300_000
 // Not logged in on this machine: the person has to authorize once, so ask again soon and never slow down.
@@ -54,7 +54,7 @@ export const register: Register = on => {
           const frame = JSON.parse(out)
           if (frame?.praxisWake === 1) {
             message = typeof frame.message === 'string' ? frame.message : ''
-            wake = frame.kind === 'timer' || frame.legacyTurn === true
+            wake = frame.kind === 'timer'
           }
         } catch { /* Older CLI releases return display text. */ }
         const notice = letterPrompt(message)
