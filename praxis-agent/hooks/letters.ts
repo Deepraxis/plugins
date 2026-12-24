@@ -1,10 +1,12 @@
-import { letterPrompt } from '../notice.mjs'
+import { letterPrompt, wakePrompt } from '../notice.mjs'
 import type { Register } from 'claude-code'
 
-// Ordinary notices stay in the inbox and appear in the UI. Only the CLI's
-// structured timer can request a turn, never sender text.
+// Every letter reaches the model: nobody watches the desktop, so a toast delivers nothing (#8393). `wait: false`
+// enters the running turn at its next step, or starts a turn when the session is idle. It interrupts nothing and
+// leaves the person's draft alone.
 const RETRY_MIN_MS = 5_000
 const RETRY_MAX_MS = 300_000
+const SUBMIT_TRIES = 5
 // Not logged in on this machine: the person has to authorize once, so ask again soon and never slow down.
 const NOT_LOGGED_IN = 2
 // Also exit 0, and not a wake: another waiter already holds this session.
@@ -22,6 +24,17 @@ export function retryNow(): void {
 }
 
 export const register: Register = on => {
+  // Only the main conversation counts: a subagent's turn runs beside it.
+  let busy = false
+  on('turn.start', ($, e, next) => {
+    if (e.agentId === undefined) busy = true
+    return next(e)
+  })
+  on('turn.complete', ($, e, next) => {
+    if (e.agentId === undefined) busy = false
+    return next(e)
+  })
+
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     if (!e.isInteractive) return started
@@ -49,23 +62,31 @@ export const register: Register = on => {
         }
 
         let message = out
-        let wake = false
         try {
           const frame = JSON.parse(out)
           if (frame?.praxisWake === 1) {
             message = typeof frame.message === 'string' ? frame.message : ''
-            wake = frame.kind === 'timer'
           }
         } catch { /* Older CLI releases return display text. */ }
         const notice = letterPrompt(message)
         if (code === 0 && notice !== '' && !notice.startsWith(ALREADY_WAITING)) {
           retryMs = RETRY_MIN_MS
           $.ui.status(undefined)
-          try {
-            if (wake) await $.prompt.submit({ text: notice })
-            else await $.ui.toast(notice)
-          } catch (error) {
-            $.ui.toast(`A Praxis letter did not reach the session: ${String(error)}`)
+          // The CLI counts the letter as announced, so one that does not enter is tried again here, not dropped.
+          for (let tries = 1; ; tries++) {
+            let refused: string
+            try {
+              const entered = await $.prompt.submit({ text: wakePrompt(notice, busy), wait: false })
+              if (entered.drop === undefined) break
+              refused = entered.drop
+            } catch (error) {
+              refused = String(error)
+            }
+            if (tries === SUBMIT_TRIES) {
+              $.ui.toast(`A Praxis letter did not reach the session: ${refused}`)
+              break
+            }
+            await $.clock.sleep(RETRY_MIN_MS)
           }
           continue
         }

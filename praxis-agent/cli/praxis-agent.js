@@ -744,27 +744,27 @@ class Interceptors {
   clear() {
     this.fns = [];
   }
-  eject(id) {
-    const index = this.getInterceptorIndex(id);
+  eject(id2) {
+    const index = this.getInterceptorIndex(id2);
     if (this.fns[index]) {
       this.fns[index] = null;
     }
   }
-  exists(id) {
-    const index = this.getInterceptorIndex(id);
+  exists(id2) {
+    const index = this.getInterceptorIndex(id2);
     return Boolean(this.fns[index]);
   }
-  getInterceptorIndex(id) {
-    if (typeof id === "number") {
-      return this.fns[id] ? id : -1;
+  getInterceptorIndex(id2) {
+    if (typeof id2 === "number") {
+      return this.fns[id2] ? id2 : -1;
     }
-    return this.fns.indexOf(id);
+    return this.fns.indexOf(id2);
   }
-  update(id, fn) {
-    const index = this.getInterceptorIndex(id);
+  update(id2, fn) {
+    const index = this.getInterceptorIndex(id2);
     if (this.fns[index]) {
       this.fns[index] = fn;
-      return id;
+      return id2;
     }
     return false;
   }
@@ -1357,6 +1357,30 @@ var listAgentEvents = (options) => (options.client ?? client).get({
   }, { name: "X-API-Key", type: "apiKey" }],
   url: "/agent/v1/agents/{agent_id}/workstation",
   ...options
+}), agentsWorkstationRestart = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/workstation:restart",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), agentsWorkstationResize = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/agent/v1/agents/{agent_id}/workstation:resize",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
 }), agentsPhoneRetrieve = (options) => (options.client ?? client).get({
   security: [{
     key: "BearerAuth",
@@ -2276,6 +2300,86 @@ var listAgentEvents = (options) => (options.client ?? client).get({
     "Content-Type": "application/json",
     ...options.headers
   }
+}), listByokProviders = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers",
+  ...options
+}), createByokProvider = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), retrieveByokProvider = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers/{provider_id}",
+  ...options
+}), updateByokProvider = (options) => (options.client ?? client).patch({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers/{provider_id}",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), listByokProviderModels = (options) => (options.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers/{provider_id}/models",
+  ...options
+}), createByokProviderModel = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/providers/{provider_id}/models",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), listByokModels = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/models",
+  ...options
+}), createByokModel = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/model/v1/byok/models",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
 }), disableModelAccess = (options) => (options.client ?? client).delete({
   security: [{
     key: "BearerAuth",
@@ -2912,6 +3016,14 @@ var listAgentEvents = (options) => (options.client ?? client).get({
     "Content-Type": "application/json",
     ...options.headers
   }
+}), checkpointAndReleaseSandbox = (options) => (options.client ?? client).post({
+  security: [{
+    key: "BearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }, { name: "X-API-Key", type: "apiKey" }],
+  url: "/sandbox/v1/sandboxes/{sandbox_id}:checkpointAndRelease",
+  ...options
 }), suspendSandbox = (options) => (options.client ?? client).post({
   security: [{
     key: "BearerAuth",
@@ -3337,123 +3449,6 @@ var listAgentEvents = (options) => (options.client ?? client).get({
     type: "http"
   }, { name: "X-API-Key", type: "apiKey" }],
   url: "/sandbox/v1/codespaces/{codespace_id}:run_code",
-  ...options,
-  headers: {
-    "Content-Type": "application/json",
-    ...options.headers
-  }
-}), createE2bExec = (options) => (options.client ?? client).post({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/exec",
-  ...options,
-  headers: {
-    "Content-Type": "application/json",
-    ...options.headers
-  }
-}), listE2bProcesses = (options) => (options.client ?? client).get({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/processes",
-  ...options
-}), deleteE2bProcess = (options) => (options.client ?? client).delete({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/processes/{command_id}",
-  ...options
-}), retrieveE2bProcess = (options) => (options.client ?? client).get({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/processes/{command_id}",
-  ...options
-}), deleteE2bFile = (options) => (options.client ?? client).delete({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files",
-  ...options
-}), listE2bFiles = (options) => (options.client ?? client).get({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files",
-  ...options
-}), createE2bFile = (options) => (options.client ?? client).post({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files",
-  ...options,
-  headers: {
-    "Content-Type": "application/json",
-    ...options.headers
-  }
-}), retrieveE2bFileMetadata = (options) => (options.client ?? client).get({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files/metadata",
-  ...options
-}), readE2bFileContent = (options) => (options.client ?? client).get({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files/content",
-  ...options
-}), writeE2bFileContent = (options) => (options.client ?? client).put({
-  bodySerializer: null,
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files/content",
-  ...options,
-  headers: {
-    "Content-Type": "application/octet-stream",
-    ...options.headers
-  }
-}), moveE2bFile = (options) => (options.client ?? client).post({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}/files:move",
-  ...options,
-  headers: {
-    "Content-Type": "application/json",
-    ...options.headers
-  }
-}), runE2bCode = (options) => (options.client ?? client).post({
-  security: [{
-    key: "BearerAuth",
-    scheme: "bearer",
-    type: "http"
-  }, { name: "X-API-Key", type: "apiKey" }],
-  url: "/sandbox/v1/e2b/{e2b_id}:run_code",
   ...options,
   headers: {
     "Content-Type": "application/json",
@@ -10524,6 +10519,218 @@ var listAgentEvents = (options) => (options.client ?? client).get({
     "Content-Type": "application/json",
     ...options.headers
   }
+}), secretListCollections = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections",
+  ...options
+}), secretCreateCollection = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretCheckCollections = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections:check",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretDeleteCollection = (options) => (options.client ?? client).delete({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}",
+  ...options
+}), secretGetCollection = (options) => (options.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}",
+  ...options
+}), secretUpdateCollection = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretArchiveCollection = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/archive",
+  ...options
+}), secretListEvents = (options) => (options.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/events",
+  ...options
+}), secretListSecrets = (options) => (options.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets",
+  ...options
+}), secretCreateSecret = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretImportSecrets = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets:import",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretDeleteSecret = (options) => (options.client ?? client).delete({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+  ...options
+}), secretGetSecret = (options) => (options.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+  ...options
+}), secretUpdateSecret = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretArchiveSecret = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}/archive",
+  ...options
+}), secretValidateSecret = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}:validate",
+  ...options
+}), secretRefreshSecret = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/collections/{collection_id}/secrets/{secret_id}:refresh",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretListTemplates = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/templates",
+  ...options
+}), secretCreateAuthorization = (options) => (options.client ?? client).post({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/authorizations",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
+}), secretGetAuthorization = (options) => (options.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/authorizations/{authorization_id}",
+  ...options
+}), secretGetReturnUrls = (options) => (options?.client ?? client).get({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/settings/return_urls",
+  ...options
+}), secretSetReturnUrls = (options) => (options.client ?? client).put({
+  security: [{
+    key: "secret-bearerAuth",
+    scheme: "bearer",
+    type: "http"
+  }],
+  url: "/secret/v1/settings/return_urls",
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    ...options.headers
+  }
 }), shareListPermissions = (options) => (options?.client ?? client).get({
   security: [{
     key: "share-bearerAuth",
@@ -12094,6 +12301,10 @@ function createAgent(transport) {
       versions: {
         apply: bind(transport, applyAgentVersion),
         list: bind(transport, agentsVersionsList)
+      },
+      workstation: {
+        resize: bind(transport, agentsWorkstationResize),
+        restart: bind(transport, agentsWorkstationRestart)
       }
     },
     deploymentRuns: {
@@ -13358,6 +13569,22 @@ function createModel(transport) {
         create: bind(transport, (options) => createAudioTranscription({ ...options, bodySerializer: multipartBodySerializer, headers: { "Content-Type": null, ...options.headers } }))
       }
     },
+    byok: {
+      models: {
+        create: bind(transport, createByokModel),
+        list: bind(transport, listByokModels)
+      },
+      providers: {
+        create: bind(transport, createByokProvider),
+        list: bind(transport, listByokProviders),
+        models: {
+          create: bind(transport, createByokProviderModel),
+          list: bind(transport, listByokProviderModels)
+        },
+        retrieve: bind(transport, retrieveByokProvider),
+        update: bind(transport, updateByokProvider)
+      }
+    },
     chat: {
       completions: {
         create: bindMixed(transport, createChatCompletion)
@@ -13732,26 +13959,6 @@ function createSandbox2(transport) {
         retrieve: bind(transport, retrieveLightbox)
       }
     },
-    e2b: {
-      exec: {
-        create: bind(transport, createE2bExec)
-      },
-      files: {
-        create: bind(transport, createE2bFile),
-        delete: bind(transport, deleteE2bFile),
-        list: bindPage(transport, listE2bFiles),
-        move: bind(transport, moveE2bFile),
-        retrieveContent: bind(transport, readE2bFileContent),
-        retrieveMetadata: bind(transport, retrieveE2bFileMetadata),
-        updateContent: bind(transport, writeE2bFileContent)
-      },
-      processes: {
-        delete: bind(transport, deleteE2bProcess),
-        list: bind(transport, listE2bProcesses),
-        retrieve: bind(transport, retrieveE2bProcess)
-      },
-      runCode: bind(transport, runE2bCode)
-    },
     lightboxes: {
       runCode: bind(transport, runLightboxCode)
     },
@@ -13764,6 +13971,7 @@ function createSandbox2(transport) {
       retrieve: bind(transport, retrieveVolumeOperation)
     },
     sandboxes: {
+      checkpointAndRelease: bind(transport, checkpointAndReleaseSandbox),
       create: bind(transport, createSandbox),
       delete: bind(transport, deleteSandbox),
       exec: {
@@ -13841,6 +14049,46 @@ function createSearch(transport) {
     },
     search: {
       create: bind(transport, searchSearch)
+    }
+  };
+}
+function createSecret(transport) {
+  return {
+    authorizations: {
+      create: bind(transport, secretCreateAuthorization),
+      retrieve: bind(transport, secretGetAuthorization)
+    },
+    collections: {
+      archive: bind(transport, secretArchiveCollection),
+      check: bind(transport, secretCheckCollections),
+      create: bind(transport, secretCreateCollection),
+      delete: bind(transport, secretDeleteCollection),
+      events: {
+        list: bindPage(transport, secretListEvents)
+      },
+      list: bindPage(transport, secretListCollections),
+      retrieve: bind(transport, secretGetCollection),
+      secrets: {
+        archive: bind(transport, secretArchiveSecret),
+        create: bind(transport, secretCreateSecret),
+        delete: bind(transport, secretDeleteSecret),
+        import: bind(transport, secretImportSecrets),
+        list: bindPage(transport, secretListSecrets),
+        refresh: bind(transport, secretRefreshSecret),
+        retrieve: bind(transport, secretGetSecret),
+        update: bind(transport, secretUpdateSecret),
+        validate: bind(transport, secretValidateSecret)
+      },
+      update: bind(transport, secretUpdateCollection)
+    },
+    settings: {
+      returnUrls: {
+        list: bind(transport, secretGetReturnUrls),
+        update: bind(transport, secretSetReturnUrls)
+      }
+    },
+    templates: {
+      list: bind(transport, secretListTemplates)
     }
   };
 }
@@ -14403,6 +14651,7 @@ var init_resources_generated = __esm(() => {
     registry: createRegistry,
     sandbox: createSandbox2,
     search: createSearch,
+    secret: createSecret,
     share: createShare,
     studio: createStudio,
     ticket: createTicket,
@@ -14415,7 +14664,7 @@ var init_resources_generated = __esm(() => {
 async function* parseSSE(body, options = {}) {
   const reader = body.getReader();
   const decoder = new TextDecoder;
-  let pending = "", data = [], event = "", id = options.lastEventId;
+  let pending = "", data = [], event = "", id2 = options.lastEventId;
   function line(value) {
     if (value === "") {
       const kind = event;
@@ -14429,7 +14678,7 @@ async function* parseSSE(body, options = {}) {
       try {
         parsed = JSON.parse(text2);
       } catch {}
-      return { ...id === undefined ? {} : { id }, ...kind ? { event: kind } : {}, data: parsed };
+      return { ...id2 === undefined ? {} : { id: id2 }, ...kind ? { event: kind } : {}, data: parsed };
     }
     if (value.startsWith(":"))
       return;
@@ -14443,8 +14692,8 @@ async function* parseSSE(body, options = {}) {
     else if (field === "event")
       event = content;
     else if (field === "id" && !content.includes("\x00")) {
-      id = content;
-      options.onId?.(id);
+      id2 = content;
+      options.onId?.(id2);
     } else if (field === "retry" && /^\d+$/.test(content) && Number.isSafeInteger(Number(content)))
       options.onRetry?.(Number(content));
   }
@@ -14546,7 +14795,6 @@ var init_binary_operations_gen = __esm(() => {
     downloadVideoContent,
     fileRetrieveFileContent,
     readCodespaceFileContent,
-    readE2bFileContent,
     readSandboxFileContent,
     registryGitFilesRetrieve,
     registryPackagesVersionsArchive,
@@ -14606,12 +14854,12 @@ class Transport {
     const maxRetries = options.maxRetries ?? this.config.maxRetries;
     this.validate(timeoutMs, maxRetries);
     const controller = new AbortController;
-    const external = options.signal;
-    const abort = () => controller.abort(external?.reason);
-    if (external?.aborted)
+    const external2 = options.signal;
+    const abort = () => controller.abort(external2?.reason);
+    if (external2?.aborted)
       abort();
     else
-      external?.addEventListener("abort", abort, { once: true });
+      external2?.addEventListener("abort", abort, { once: true });
     const timer = setTimeout(() => controller.abort(new PraxisTimeoutError(timeoutMs)), timeoutMs);
     const signal = controller.signal;
     const defaults = this.config.apiKey === undefined ? resolveDefaultCredentials() : {};
@@ -14653,7 +14901,7 @@ class Transport {
       },
       close() {
         clearTimeout(timer);
-        external?.removeEventListener("abort", abort);
+        external2?.removeEventListener("abort", abort);
       }
     };
   }
@@ -14800,9 +15048,9 @@ async function publish(client2, input) {
     if (bytes.length > FILE_BYTES)
       throw new PraxisError({ code: "LIMIT_EXCEEDED", message: `Asset ${normalized} exceeds 25 MiB` });
     const digest3 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    const hash3 = Array.from(digest3.subarray(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    manifest[normalized] = { hash: hash3, size: bytes.length };
-    contents.set(hash3, bytes);
+    const hash4 = Array.from(digest3.subarray(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    manifest[normalized] = { hash: hash4, size: bytes.length };
+    contents.set(hash4, bytes);
   }
   const { workers, assets } = client2.application;
   let worker;
@@ -14861,7 +15109,7 @@ async function publish(client2, input) {
   const session = await workers.assetsUploadSession.create({ path: path2, body: { manifest } });
   if (input.dryRun) {
     const missing = new Set(session.buckets.flat());
-    if ([...missing].some((hash3) => !hashes.has(hash3)))
+    if ([...missing].some((hash4) => !hashes.has(hash4)))
       throw new PraxisError({ code: "INVALID_RESPONSE", message: "Upload session requested an unknown hash" });
     return {
       ...currentResult,
@@ -14874,19 +15122,19 @@ async function publish(client2, input) {
   for (const bucket of session.buckets) {
     const batch = {};
     let size = 0;
-    for (const hash3 of bucket) {
-      const bytes = contents.get(hash3);
+    for (const hash4 of bucket) {
+      const bytes = contents.get(hash4);
       if (!bytes)
-        throw new PraxisError({ code: "INVALID_RESPONSE", message: `Upload session requested unknown hash ${hash3}` });
+        throw new PraxisError({ code: "INVALID_RESPONSE", message: `Upload session requested unknown hash ${hash4}` });
       size += bytes.length;
-      batch[hash3] = base64(bytes);
+      batch[hash4] = base64(bytes);
     }
     if (bucket.length > 50 || size > 40 * 1024 * 1024)
       throw new PraxisError({ code: "INVALID_RESPONSE", message: "Upload session bucket exceeds 50 files or 40 MiB" });
     const result2 = await assets.upload.create({ body: { jwt: session.jwt, files: batch } });
     jwt = result2.jwt;
-    for (const hash3 of bucket)
-      uploaded.add(hash3);
+    for (const hash4 of bucket)
+      uploaded.add(hash4);
   }
   if (!jwt)
     throw new PraxisError({ code: "INVALID_RESPONSE", message: "Asset upload did not return a completion JWT" });
@@ -15363,17 +15611,17 @@ function createBrowserActions(deps) {
     });
   };
   const action = async (body) => {
-    const id = await sessionId();
-    return await request(`/sessions/${encodeURIComponent(id)}/actions`, { method: "POST", body: JSON.stringify(body) });
+    const id2 = await sessionId();
+    return await request(`/sessions/${encodeURIComponent(id2)}/actions`, { method: "POST", body: JSON.stringify(body) });
   };
   const list = async () => {
     const answer = await action({ type: "tabs.list" });
     return (answer.tabs ?? []).map((tab2) => ({ id: tab2.id, url: tab2.url, title: tab2.title, active: tab2.active }));
   };
-  const tab = (id) => {
-    const on = (type, extra = {}) => action({ type, tab: id, ...extra });
+  const tab = (id2) => {
+    const on = (type, extra = {}) => action({ type, tab: id2, ...extra });
     return {
-      id,
+      id: id2,
       snapshot: async () => String((await on("snapshot")).snapshot ?? ""),
       click: async (ref) => {
         await on("click", { ref });
@@ -15394,7 +15642,7 @@ function createBrowserActions(deps) {
       evaluate: async (expression) => (await on("evaluate", { expression })).value,
       screenshot: async (options) => {
         const answer = await on("screenshot", options?.fullPage === true ? { fullPage: true } : {});
-        const path2 = screenshotPath(deps.home, id, deps.now());
+        const path2 = screenshotPath(deps.home, id2, deps.now());
         await deps.fs.mkdir(`${deps.home}/${SCREENSHOT_DIR}`, { recursive: true });
         await deps.fs.writeFile(path2, decodeBase64(String(answer.data ?? "")));
         return { path: path2, hint: "View this PNG with the Read tool." };
@@ -15672,25 +15920,25 @@ async function connectActions(deps, settings) {
     code: "BROWSER_DRIVER_ACTIONS",
     message: "This machine drives the cloud browser through server-side page actions, so tab.playwright is not available. Available: goto, back, forward, reload, url, title, snapshot, click(ref), fill(ref, text), selectOption(ref, values), press(key), scroll(direction, pixels), evaluate(expression), screenshot, close. Run this program on an environment with the heavy machine template when a Playwright Page is required."
   });
-  const wrap = async (id) => {
-    const tab = client2.tab(id);
+  const wrap = async (id2) => {
+    const tab = client2.tab(id2);
     const located = () => tab.evaluate("({ url: location.href, title: document.title })");
     return {
-      id,
+      id: id2,
       get playwright() {
         throw noPlaywright();
       },
       goto: async (target) => {
-        await client2.action({ type: "open", url: target, tab: id });
+        await client2.action({ type: "open", url: target, tab: id2 });
       },
       back: async () => {
-        await client2.action({ type: "back", tab: id });
+        await client2.action({ type: "back", tab: id2 });
       },
       forward: async () => {
-        await client2.action({ type: "forward", tab: id });
+        await client2.action({ type: "forward", tab: id2 });
       },
       reload: async () => {
-        await client2.action({ type: "reload", tab: id });
+        await client2.action({ type: "reload", tab: id2 });
       },
       close: async () => {
         throw unavailable("The server-side page actions have no close-tab action; leave the tab open and the cloud session releases it when it idles out.");
@@ -15724,8 +15972,8 @@ async function connectActions(deps, settings) {
   return {
     tabs: {
       list: () => client2.list(),
-      get: async (id) => {
-        const tabId = requireTabId("tabs.get", id);
+      get: async (id2) => {
+        const tabId = requireTabId("tabs.get", id2);
         if (!(await ids()).includes(tabId))
           throw new PraxisError({ status: 404, code: "TAB_NOT_FOUND", message: `No tab with id ${tabId}; call browser.tabs.list() for the current tabs.` });
         return await wrap(tabId);
@@ -15827,9 +16075,9 @@ async function connectBrowser(deps, given) {
   };
   const idOfObserved = async (tab) => tab.id ?? await bounded(idOf(tab.page), 2000).catch(() => "");
   const wrap = async (page) => {
-    const id = await idOf(page);
+    const id2 = await idOf(page);
     return {
-      id,
+      id: id2,
       playwright: page,
       goto: async (target) => {
         await page.goto(target, { waitUntil: "domcontentloaded" });
@@ -15866,7 +16114,7 @@ async function connectBrowser(deps, given) {
       screenshot: async (shot) => {
         const dir = `${home}/.praxis/screenshots`;
         fs.mkdirSync(dir, { recursive: true });
-        const path2 = `${dir}/${now()}-${id.slice(0, 8)}.png`;
+        const path2 = `${dir}/${now()}-${id2.slice(0, 8)}.png`;
         fs.writeFileSync(path2, await page.screenshot({ type: "png", fullPage: shot?.fullPage === true }));
         return { path: path2, hint: "View this PNG with the Read tool." };
       }
@@ -15878,8 +16126,8 @@ async function connectBrowser(deps, given) {
     title: tab.title ?? await bounded(tab.page.title(), 2000).catch(() => ""),
     active: await bounded(tab.page.evaluate(() => globalThis.document.visibilityState === "visible"), 2000).catch(() => false)
   })));
-  const get = async (id) => {
-    const tabId = requireTabId("tabs.get", id);
+  const get = async (id2) => {
+    const tabId = requireTabId("tabs.get", id2);
     for (const tab of await observed()) {
       const known = await idOfObserved(tab);
       if (known === tabId && known) {
@@ -15917,8 +16165,8 @@ async function connectBrowser(deps, given) {
     }
   };
 }
-var PLAYWRIGHT_CORE_VERSION = "1.63.0", GLOBAL_PLAYWRIGHT = "/usr/local/lib/node_modules/playwright-core", IDLE_MS = 300000, SCROLL_PIXELS_DEFAULT = 800, BROWSER_CONNECT_OPTIONS, unavailable = (message2) => new PraxisError({ status: 503, code: "BROWSER_UNAVAILABLE", message: message2 }), argumentShape = (value) => typeof value === "string" ? "an empty string" : value === null ? "null" : Array.isArray(value) ? "an array" : typeof value === "object" ? "an object" : typeof value, requireTabId = (method, id) => typeof id === "string" && id.length > 0 ? id : (() => {
-  throw tabIdArgument(method, id);
+var PLAYWRIGHT_CORE_VERSION = "1.63.0", GLOBAL_PLAYWRIGHT = "/usr/local/lib/node_modules/playwright-core", IDLE_MS = 300000, SCROLL_PIXELS_DEFAULT = 800, BROWSER_CONNECT_OPTIONS, unavailable = (message2) => new PraxisError({ status: 503, code: "BROWSER_UNAVAILABLE", message: message2 }), argumentShape = (value) => typeof value === "string" ? "an empty string" : value === null ? "null" : Array.isArray(value) ? "an array" : typeof value === "object" ? "an object" : typeof value, requireTabId = (method, id2) => typeof id2 === "string" && id2.length > 0 ? id2 : (() => {
+  throw tabIdArgument(method, id2);
 })(), needsFullMachine = () => Object.assign(new Error("The cloud browser needs a full sandbox — upgrade this instance"), { code: "PROGRAM_NEEDS_FULL_MACHINE" }), bounded = (work, ms) => Promise.race([work, new Promise((_, reject) => setTimeout(() => reject(new Error("timed out")), ms))]);
 var init_browser_connect = __esm(() => {
   init_errors();
@@ -23105,7 +23353,7 @@ var init_capabilities = __esm(() => {
 });
 
 // ../cli/src/app/pure.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash7 } from "node:crypto";
 function validateAppName(name) {
   if (!WORKER_NAME.test(name))
     throw new UsageError(`Invalid app name: ${name}`, "Use 3-40 lowercase letters, digits and single hyphens, starting and ending with a letter or digit; www, api, admin, app, canary, canary-probe, status, docs and console are reserved.");
@@ -23261,9 +23509,9 @@ function workerOnlyDeclarations(project) {
 }
 function chooseRollbackTarget(deployments, currentVersionId) {
   for (const d of deployments) {
-    const id = d.versions[0]?.version_id;
-    if (id && id !== currentVersionId)
-      return id;
+    const id2 = d.versions[0]?.version_id;
+    if (id2 && id2 !== currentVersionId)
+      return id2;
   }
   return;
 }
@@ -23271,11 +23519,11 @@ function verifyIntegrity(bytes, dist) {
   if (dist.integrity) {
     return dist.integrity.split(/\s+/).some((entry) => {
       const at = entry.indexOf("-");
-      return entry.slice(0, at) === "sha512" && createHash6("sha512").update(bytes).digest("base64") === entry.slice(at + 1);
+      return entry.slice(0, at) === "sha512" && createHash7("sha512").update(bytes).digest("base64") === entry.slice(at + 1);
     });
   }
   if (dist.shasum)
-    return createHash6("sha1").update(bytes).digest("hex") === dist.shasum;
+    return createHash7("sha1").update(bytes).digest("hex") === dist.shasum;
   return false;
 }
 function randomSecret(bytes = 32) {
@@ -23617,13 +23865,13 @@ function previewWorkflow(source, requested) {
     invalid("expected version 1");
   const rows = fields(config.jobs, "jobs");
   const jobs = new Map;
-  for (const id of names(Object.keys(rows), "jobs")) {
-    const row3 = fields(rows[id], id, ["stage", "needs", "steps"]);
-    jobs.set(id, {
-      id,
+  for (const id2 of names(Object.keys(rows), "jobs")) {
+    const row3 = fields(rows[id2], id2, ["stage", "needs", "steps"]);
+    jobs.set(id2, {
+      id: id2,
       stage: stageOf(row3.stage),
-      steps: names(row3.steps, id + ".steps"),
-      needs: names(row3.needs === undefined ? [] : row3.needs, id + ".needs", true)
+      steps: names(row3.steps, id2 + ".steps"),
+      needs: names(row3.needs === undefined ? [] : row3.needs, id2 + ".needs", true)
     });
   }
   for (const job of jobs.values()) {
@@ -23634,7 +23882,7 @@ function previewWorkflow(source, requested) {
   }
   const layers = [];
   while (jobs.size) {
-    const ready = [...jobs.values()].filter((job) => job.needs.every((id) => !jobs.has(id)));
+    const ready = [...jobs.values()].filter((job) => job.needs.every((id2) => !jobs.has(id2)));
     if (!ready.length)
       invalid("cyclic dependencies: " + [...jobs.keys()].join(", "));
     const active = ready.filter((job) => job.stage === stage);
@@ -23686,9 +23934,9 @@ function joinPath(context, source) {
   return segments.join("/");
 }
 function copyInputsOf(target, dockerfile) {
-  const cut = target.lastIndexOf("/");
-  const context = cut < 0 ? "." : target.slice(0, cut);
-  const own = cut < 0 ? target : target.slice(cut + 1);
+  const cut2 = target.lastIndexOf("/");
+  const context = cut2 < 0 ? "." : target.slice(0, cut2);
+  const own = cut2 < 0 ? target : target.slice(cut2 + 1);
   const inputs = [];
   for (const source of copySources(dockerfile)) {
     if (source === own || source.startsWith(`${own}/`))
@@ -23753,8 +24001,8 @@ function wranglerEdgeDetails(nodes, environment2) {
 }
 function wranglerEdges(nodes, environment2) {
   const edges = new Map;
-  for (const [id, callees] of wranglerEdgeDetails(nodes, environment2))
-    edges.set(id, [...callees.keys()]);
+  for (const [id2, callees] of wranglerEdgeDetails(nodes, environment2))
+    edges.set(id2, [...callees.keys()]);
   return edges;
 }
 function orderEdgesOf(callees, isLive) {
@@ -23831,16 +24079,26 @@ function decideFinishedState(rollouts) {
   const count3 = (wanted) => rollouts.filter((state) => wanted.includes(state)).length;
   const succeeded = count3(["succeeded", "skipped"]);
   const failed = count3(["failed"]);
-  const waiting = count3(["pending"]);
+  const waiting2 = count3(["pending"]);
   const bypassed = count3(["bypassed"]);
   if (failed === 0)
     return succeeded + bypassed === rollouts.length ? "succeeded" : "failed";
-  return waiting > 0 ? "halted" : "failed";
+  return waiting2 > 0 ? "halted" : "failed";
 }
 var DEFAULT_EXPIRE_MINUTES = 60, DEFAULT_PHASE_ID = "stable", PHASE_MARKER_PREFIX = "::praxis-deploy-phase::", HEARTBEAT_PHASES;
 var init_job_events = __esm(() => {
   HEARTBEAT_PHASES = ["render", "image", "before-apply", "apply"];
 });
+
+// ../../packages/praxis/deploy-core/src/integration-declaration.ts
+function integrationDeclarationOf(block, where) {
+  const value = block?.integration;
+  if (value === true)
+    return { draft: { integration: true } };
+  if (value === undefined || value === false)
+    return { draft: {} };
+  return { draft: {}, warning: `${where} must be true or false, so the target stays out of integration` };
+}
 
 // ../../packages/praxis/deploy-core/src/android-apk.ts
 function androidApkNameOf(text2) {
@@ -23855,11 +24113,16 @@ async function scan(facts) {
     if (file2 !== ANDROID_APK_MARKER && !file2.endsWith(`/${ANDROID_APK_MARKER}`))
       continue;
     const dir = file2 === ANDROID_APK_MARKER ? "." : file2.slice(0, -`/${ANDROID_APK_MARKER}`.length);
-    const name = androidApkNameOf(await facts.read(file2));
+    const text2 = await facts.read(file2);
+    const name = androidApkNameOf(text2);
     if (name === null)
       warnings.push(`${dir}: ${ANDROID_APK_MARKER} is not a declaration (it needs a lower-case "name")`);
-    else
-      found.push({ path: dir, name });
+    else {
+      const integration = integrationDeclarationOf(parseJsonc2(text2), `${dir}: ${ANDROID_APK_MARKER} integration`);
+      if (integration.warning !== undefined)
+        warnings.push(integration.warning);
+      found.push({ path: dir, name, integration: integration.draft });
+    }
   }
   return { found, warnings };
 }
@@ -23873,7 +24136,7 @@ function androidApkProvider(_options = {}) {
     async plan(facts, partial) {
       const claimed = new Set(partial.targets.map((target) => target.path));
       const { found, warnings } = await scan(facts);
-      const targets = found.filter((entry) => !claimed.has(entry.path)).map((entry) => ({ path: entry.path, name: entry.name, destination: "android-apk", production: true, onTrain: true }));
+      const targets = found.filter((entry) => !claimed.has(entry.path)).map((entry) => ({ ...entry.integration, path: entry.path, name: entry.name, destination: "android-apk", production: true, onTrain: true }));
       return {
         targets: [...partial.targets, ...targets],
         ...warnings.length === 0 ? {} : { warnings: [...partial.warnings ?? [], ...warnings] }
@@ -23951,11 +24214,16 @@ async function scan2(facts) {
     if (file2 !== BROWSER_EXTENSION_MARKER && !file2.endsWith(`/${BROWSER_EXTENSION_MARKER}`))
       continue;
     const dir = file2 === BROWSER_EXTENSION_MARKER ? "." : file2.slice(0, -`/${BROWSER_EXTENSION_MARKER}`.length);
-    const name = browserExtensionNameOf(await facts.read(file2));
+    const text2 = await facts.read(file2);
+    const name = browserExtensionNameOf(text2);
     if (name === null)
       warnings.push(`${dir}: ${BROWSER_EXTENSION_MARKER} is not a declaration (it needs a lower-case "name")`);
-    else
-      found.push({ path: dir, name });
+    else {
+      const integration = integrationDeclarationOf(parseJsonc2(text2), `${dir}: ${BROWSER_EXTENSION_MARKER} integration`);
+      if (integration.warning !== undefined)
+        warnings.push(integration.warning);
+      found.push({ path: dir, name, integration: integration.draft });
+    }
   }
   return { found, warnings };
 }
@@ -23969,7 +24237,7 @@ function browserExtensionProvider(_options = {}) {
     async plan(facts, partial) {
       const claimed = new Set(partial.targets.map((target) => target.path));
       const { found, warnings } = await scan2(facts);
-      const targets = found.filter((entry) => !claimed.has(entry.path)).map((entry) => ({ path: entry.path, name: entry.name, destination: "browser-extension", production: true, onTrain: true }));
+      const targets = found.filter((entry) => !claimed.has(entry.path)).map((entry) => ({ ...entry.integration, path: entry.path, name: entry.name, destination: "browser-extension", production: true, onTrain: true }));
       return {
         targets: [...partial.targets, ...targets],
         ...warnings.length === 0 ? {} : { warnings: [...partial.warnings ?? [], ...warnings] }
@@ -24202,7 +24470,8 @@ async function scanRecipes(facts) {
       if (match === null)
         continue;
       const dir = path2.slice(0, -"/function.json".length);
-      const recipe = lambdaFunctionOf(await facts.read(path2));
+      const text2 = await facts.read(path2);
+      const recipe = lambdaFunctionOf(text2);
       if (recipe === null) {
         warnings.push(`${dir}: function.json is not a recipe`);
         continue;
@@ -24213,7 +24482,10 @@ async function scanRecipes(facts) {
         warnings.push(`${dir}: function.json names ${JSON.stringify(recipe.name)}, not the directory name`);
         continue;
       }
-      found.push({ recipe, path: dir, root });
+      const integration = integrationDeclarationOf(parseJsonc2(text2), `${dir}: function.json integration`);
+      if (integration.warning !== undefined)
+        warnings.push(integration.warning);
+      found.push({ recipe, path: dir, root, integration: integration.draft });
     }
   }
   return { found, warnings };
@@ -24258,13 +24530,14 @@ function lambdaFunctionProvider(_options = {}) {
       const directories = directoriesOf(facts.tree);
       const targets = [];
       const byOwner = new Map;
-      for (const { recipe, path: path2, root } of scan4.found) {
+      for (const { recipe, path: path2, root, integration } of scan4.found) {
         const name = `lambda-${recipe.name}`;
         if (claimed.has(path2))
           continue;
         const sourcePackage = sourcePackageOf(recipe, path2, facts.tree);
         const externalInputs = await externalInputsOf(facts, path2, directories);
         targets.push({
+          ...integration,
           path: path2,
           name,
           destination: "aliyun-fc",
@@ -24368,7 +24641,7 @@ function kitLifecycleOf(lifecycle) {
 function workspaceKitProvider(options = {}) {
   const candidatesOf = async (facts) => {
     const workspaces = await readWorkspaces(facts, options);
-    return workspaces.filter((workspace) => kitLifecycleOf(workspace.lifecycle) !== null).map((workspace) => ({ dir: workspace.dir, name: workspace.packageName ?? workspace.dir.split("/").pop() ?? workspace.dir }));
+    return workspaces.filter((workspace) => kitLifecycleOf(workspace.lifecycle) !== null).map((workspace) => ({ dir: workspace.dir, name: workspace.packageName ?? workspace.dir.split("/").pop() ?? workspace.dir, lifecycle: workspace.lifecycle }));
   };
   return {
     id: "workspace-kit",
@@ -24378,10 +24651,15 @@ function workspaceKitProvider(options = {}) {
     async plan(facts, partial) {
       const claimed = new Set(partial.targets.map((target) => target.path));
       const targets = [];
+      const warnings = [];
       for (const candidate of await candidatesOf(facts)) {
         if (claimed.has(candidate.dir))
           continue;
+        const integration = integrationDeclarationOf(candidate.lifecycle?.kit, `${candidate.dir}: package.json deepracticex.lifecycle.kit.integration`);
+        if (integration.warning !== undefined)
+          warnings.push(integration.warning);
         targets.push({
+          ...integration.draft,
           path: candidate.dir,
           name: candidate.name,
           destination: "kit",
@@ -24389,7 +24667,10 @@ function workspaceKitProvider(options = {}) {
           onTrain: true
         });
       }
-      return { targets: [...partial.targets, ...targets] };
+      return {
+        targets: [...partial.targets, ...targets],
+        ...warnings.length === 0 ? {} : { warnings: [...partial.warnings ?? [], ...warnings] }
+      };
     }
   };
 }
@@ -24556,7 +24837,7 @@ function isPrivateManifest(text2) {
 function workspaceNpmProvider(options = {}) {
   const candidatesOf = async (facts) => {
     const workspaces = await readWorkspaces(facts, options);
-    return workspaces.filter((workspace) => npmLifecycleOf(workspace.lifecycle) !== null && isPublishableName(workspace.packageName)).map((workspace) => ({ dir: workspace.dir, name: workspace.packageName }));
+    return workspaces.filter((workspace) => npmLifecycleOf(workspace.lifecycle) !== null && isPublishableName(workspace.packageName)).map((workspace) => ({ dir: workspace.dir, name: workspace.packageName, lifecycle: workspace.lifecycle }));
   };
   const publishable = async (facts, dir) => !isPrivateManifest(await facts.read(packageJsonIn(dir)));
   return {
@@ -24571,12 +24852,17 @@ function workspaceNpmProvider(options = {}) {
     async plan(facts, partial) {
       const claimed = new Set(partial.targets.map((target) => target.path));
       const targets = [];
+      const warnings = [];
       for (const candidate of await candidatesOf(facts)) {
         if (claimed.has(candidate.dir))
           continue;
         if (!await publishable(facts, candidate.dir))
           continue;
+        const integration = integrationDeclarationOf(candidate.lifecycle?.npm, `${candidate.dir}: package.json deepracticex.lifecycle.npm.integration`);
+        if (integration.warning !== undefined)
+          warnings.push(integration.warning);
         targets.push({
+          ...integration.draft,
           path: candidate.dir,
           name: candidate.name,
           destination: "npm",
@@ -24584,7 +24870,10 @@ function workspaceNpmProvider(options = {}) {
           onTrain: true
         });
       }
-      return { targets: [...partial.targets, ...targets] };
+      return {
+        targets: [...partial.targets, ...targets],
+        ...warnings.length === 0 ? {} : { warnings: [...partial.warnings ?? [], ...warnings] }
+      };
     }
   };
 }
@@ -24873,7 +25162,7 @@ function closePlan(drafts, workspaces) {
     dependsOn: [...new Set([...edges.get(draft.path) ?? [], ...draft.dependsOn ?? []])],
     ...draft.environments === undefined ? {} : { environments: draft.environments },
     production: draft.production === true,
-    ...draft.destination === "cloudflare" && hasIntegrationWorker(configOf.get(draft.path) ?? null) ? { integration: true } : {},
+    ...optsIntoIntegration(draft, configOf.get(draft.path) ?? null) ? { integration: true } : {},
     onTrain: draft.onTrain !== false,
     workspaceDeps: workspaceDepsOf(draft, byName, dependenciesOf),
     ...draft.externalInputs === undefined || draft.externalInputs.length === 0 ? {} : { externalInputs: draft.externalInputs }
@@ -24897,6 +25186,11 @@ function isDeployToolDependency(name, path2) {
 function targetsFor(plan, environment2) {
   return plan.targets.filter((target) => participatesIn(target, environment2));
 }
+function optsIntoIntegration(draft, config) {
+  if (draft.destination === "cloudflare")
+    return hasIntegrationWorker(config);
+  return DECLARING_DESTINATIONS.has(draft.destination) && draft.integration === true;
+}
 function hasIntegrationWorker(config) {
   const name = workerNameOf(config);
   const env = config?.env;
@@ -24908,7 +25202,9 @@ function hasIntegrationWorker(config) {
 function participatesIn(target, environment2) {
   if (target.environments !== undefined && !target.environments.includes(environment2))
     return false;
-  return environment2 !== "integration" || target.destination === "cloudflare" && target.integration === true;
+  if (environment2 !== "integration")
+    return true;
+  return target.integration === true && (target.destination === "cloudflare" || DECLARING_DESTINATIONS.has(target.destination));
 }
 function deploysTo(target, environment2, options) {
   if (!participatesIn(target, environment2))
@@ -25020,11 +25316,12 @@ function stronglyConnected(count3, edges) {
       visit(node2);
   return components;
 }
-var TARGET_EXTERNAL_INPUTS;
+var DECLARING_DESTINATIONS, TARGET_EXTERNAL_INPUTS;
 var init_plan = __esm(() => {
   init_wrangler();
   init_graph();
   init_workspace_cloudflare();
+  DECLARING_DESTINATIONS = new Set(["npm", "kit", "browser-extension", "android-apk", "aliyun-fc"]);
   TARGET_EXTERNAL_INPUTS = {
     "apps/docs": [
       "apps/api/openapi/openapi.yaml",
@@ -25275,11 +25572,11 @@ function namedPackagesOf(input) {
   return { packages: roots.widened ? [] : [...named].sort(), roots };
 }
 function rootOwnershipDecisionOf(input) {
-  const unclaimed = input.changedPaths.filter((path2) => packageDirOf(path2, input.workspaceDirs) === null);
+  const unclaimed2 = input.changedPaths.filter((path2) => packageDirOf(path2, input.workspaceDirs) === null);
   const named = new Set;
   const traces = [];
   let widened = false;
-  for (const path2 of unclaimed) {
+  for (const path2 of unclaimed2) {
     if (input.table === null) {
       widened = true;
       traces.push({ path: path2, reason: "table-unreadable" });
@@ -25296,11 +25593,11 @@ function rootOwnershipDecisionOf(input) {
     }
   }
   return {
-    unclaimed,
+    unclaimed: unclaimed2,
     widened,
     traces,
     packages: widened ? [] : [...named].sort(),
-    allNone: !widened && unclaimed.length > 0 && named.size === 0
+    allNone: !widened && unclaimed2.length > 0 && named.size === 0
   };
 }
 var import_yaml9, ROOT_OWNERSHIP_FILE = "root-ownership.yaml", ROOT_OWNERSHIP_DEFAULT = "widen", KINDS;
@@ -25342,21 +25639,21 @@ var init_src2 = __esm(() => {
 // ../cli/src/devops/tofu/pure.ts
 import { isAbsolute as isAbsolute5, relative as relative3 } from "node:path";
 function parseEnvironmentId(value) {
-  const id = value?.trim();
-  if (!id)
+  const id2 = value?.trim();
+  if (!id2)
     throw new UsageError("--environment-id is required", "Pass --environment-id dve_… of the DevOps environment being deployed (its state lives there).");
-  if (!ENVIRONMENT_ID.test(id))
-    throw new UsageError(`Not a DevOps environment id: ${id}`, "An environment id starts with dve_ and comes from the project's environment list.");
-  return id;
+  if (!ENVIRONMENT_ID.test(id2))
+    throw new UsageError(`Not a DevOps environment id: ${id2}`, "An environment id starts with dve_ and comes from the project's environment list.");
+  return id2;
 }
 function parsePromotion(value) {
   if (value === undefined)
     return;
-  const id = value.trim();
-  if (!id.startsWith("prm_") || id.length > 64) {
+  const id2 = value.trim();
+  if (!id2.startsWith("prm_") || id2.length > 64) {
     throw new UsageError(`Not a promotion id: ${JSON.stringify(value)}`, "A promotion id starts with prm_ and is at most 64 characters; DevOps passes the promotion this deploy runs for.");
   }
-  return id;
+  return id2;
 }
 function parseFence(value) {
   if (value === undefined)
@@ -25563,8 +25860,8 @@ ${DEPLOY_SHAPE}`);
     return refuse("devops.deploy.adapters must be an object of destination: command | builtin");
   const adapters = {};
   const builtin = new Set(BUILTIN_DESTINATIONS);
-  for (const [destination, command] of Object.entries(object2(deploy.adapters) ? deploy.adapters : {})) {
-    const argv = typeof command === "string" ? command.trim().split(/\s+/).filter(Boolean) : [];
+  for (const [destination, command2] of Object.entries(object2(deploy.adapters) ? deploy.adapters : {})) {
+    const argv = typeof command2 === "string" ? command2.trim().split(/\s+/).filter(Boolean) : [];
     if (argv.length === 0)
       refuse(`devops.deploy.adapters.${destination} must be a command or ${BUILTIN_ADAPTER}`);
     if (argv.length === 1 && argv[0] === BUILTIN_ADAPTER) {
@@ -25847,10 +26144,10 @@ function staleRouteAddresses(imports, statePull) {
       continue;
     held.set(`${r.type}.${r.name}`, (r.instances ?? []).map((i) => String(i.attributes?.id ?? "")));
   }
-  const tail = (id) => id.slice(id.lastIndexOf("/") + 1);
+  const tail = (id2) => id2.slice(id2.lastIndexOf("/") + 1);
   return imports.flatMap((i) => {
     const ids = held.get(i.to);
-    return ids !== undefined && ids.some((id) => tail(id) !== tail(i.id)) ? [i.to] : [];
+    return ids !== undefined && ids.some((id2) => tail(id2) !== tail(i.id)) ? [i.to] : [];
   });
 }
 function startLockAddress(backend, target) {
@@ -25861,8 +26158,8 @@ function startLockAddress(backend, target) {
   ];
   return `${stateAddress(backend, target)}/lock?${query.join("&")}`;
 }
-function startLockInfo(id, who, created) {
-  return JSON.stringify({ ID: id, Operation: "OperationTypeApply", Info: "praxis start lock (#5582)", Who: who, Version: "", Created: created, Path: "" });
+function startLockInfo(id2, who, created) {
+  return JSON.stringify({ ID: id2, Operation: "OperationTypeApply", Info: "praxis start lock (#5582)", Who: who, Version: "", Created: created, Path: "" });
 }
 function decideStartLock(status, body) {
   if (status >= 200 && status < 300)
@@ -25908,7 +26205,7 @@ var init_pure2 = __esm(() => {
 
 // ../cli/src/devops/tofu/adapters.ts
 import { execFile, spawn as spawn3 } from "node:child_process";
-import { createHash as createHash7 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { chmod, mkdir as mkdir5, readdir, readFile as readFile6, rename as rename5, rm, stat, writeFile as writeFile6 } from "node:fs/promises";
 import { homedir as homedir2 } from "node:os";
@@ -25962,7 +26259,7 @@ function nodeToolchainPorts(env, fetchImpl = fetch, home = homedir2()) {
         throw new Error(`download of ${url} failed: ${res.status}`);
       return new Uint8Array(await res.arrayBuffer());
     },
-    sha256: (bytes) => createHash7("sha256").update(bytes).digest("hex"),
+    sha256: (bytes) => createHash8("sha256").update(bytes).digest("hex"),
     versionOutput: (binary2) => new Promise((resolveOut) => {
       execFile(binary2, ["version"], { timeout: 15000 }, (error, stdout) => resolveOut(error ? null : stdout));
     }),
@@ -25993,14 +26290,14 @@ function nodeStartLock(input) {
   const sleep3 = input.sleep ?? ((ms) => new Promise((resolve9) => setTimeout(resolve9, ms)));
   const headers = { authorization: `Bearer ${input.state.password}`, "content-type": "application/json" };
   return {
-    take: async (target, id) => {
+    take: async (target, id2) => {
       const url = startLockAddress(input.state, target);
       let last = { kind: "retry", message: "not asked yet" };
       for (let attempt = 0;attempt < 4; attempt += 1) {
         if (attempt > 0)
           await sleep3(2000 * attempt);
         try {
-          const response = await input.fetch(url, { method: "POST", headers, body: startLockInfo(id, input.who, new Date().toISOString()), signal: AbortSignal.timeout(30000) });
+          const response = await input.fetch(url, { method: "POST", headers, body: startLockInfo(id2, input.who, new Date().toISOString()), signal: AbortSignal.timeout(30000) });
           last = decideStartLock(response.status, await response.text());
         } catch (error) {
           last = { kind: "retry", message: `the state lock could not be reached: ${error instanceof Error ? error.message : String(error)}` };
@@ -26010,9 +26307,9 @@ function nodeStartLock(input) {
       }
       return last;
     },
-    release: async (target, id) => {
+    release: async (target, id2) => {
       try {
-        await input.fetch(startLockAddress(input.state, target).replace(/[?&]start=1$/, ""), { method: "DELETE", headers, body: JSON.stringify({ ID: id }), signal: AbortSignal.timeout(30000) });
+        await input.fetch(startLockAddress(input.state, target).replace(/[?&]start=1$/, ""), { method: "DELETE", headers, body: JSON.stringify({ ID: id2 }), signal: AbortSignal.timeout(30000) });
       } catch {}
     }
   };
@@ -26122,17 +26419,17 @@ var init_adapters = __esm(() => {
       return out.sort();
     },
     sha256: (path2) => new Promise((resolveHash, reject) => {
-      const hash3 = createHash7("sha256");
+      const hash4 = createHash8("sha256");
       const stream = createReadStream(path2);
-      stream.on("data", (c) => hash3.update(c));
+      stream.on("data", (c) => hash4.update(c));
       stream.once("error", (e) => e.code === "ENOENT" ? resolveHash(null) : reject(e));
-      stream.once("end", () => resolveHash(hash3.digest("hex")));
+      stream.once("end", () => resolveHash(hash4.digest("hex")));
     })
   };
 });
 
 // ../cli/src/devops/pure.ts
-import { createHash as createHash9 } from "node:crypto";
+import { createHash as createHash10 } from "node:crypto";
 function checkProject(value, hintText = hint) {
   if (typeof value !== "string" || !value.trim())
     throw new UsageError("A DevOps project id must be a non-empty string", hintText);
@@ -26203,7 +26500,7 @@ function requestIdFor(input) {
     cases: sorted(input.selector.cases ?? [])
   };
   const material = JSON.stringify(["devops-test-run", input.project, input.commit, input.repeat, selector]);
-  return `req_${createHash9("sha256").update(material).digest("hex").slice(0, 32)}`;
+  return `req_${createHash10("sha256").update(material).digest("hex").slice(0, 32)}`;
 }
 function shortSha(commit) {
   return commit.slice(0, 7);
@@ -26233,8 +26530,8 @@ function failedList(items, nextPageToken2, url) {
     return { shown };
   return { shown, hint: `Showing ${FAILURE_LIMIT} of the failed cases; the run page lists them all: ${url}` };
 }
-function runUrl(env, project, id, viewerUrl) {
-  return viewerUrl?.trim() || `${CONSOLE[env]}/devops/projects/${project}/test-runs/${id}`;
+function runUrl(env, project, id2, viewerUrl) {
+  return viewerUrl?.trim() || `${CONSOLE[env]}/devops/projects/${project}/test-runs/${id2}`;
 }
 var PROJECT_ID, POLL_MS = 5000, FAILURE_LIMIT = 20, hint = 'Pass --project dvp_…, or add "devops": { "project": "dvp_…" } to praxis.yaml (or praxis.jsonc) in the checkout root.', sorted = (values) => [...values].sort(), SELECT_KINDS, isTerminal = (state) => state === "finished", wantsFailures = (result) => result !== "passed" && result !== "pending", CONSOLE;
 var init_pure3 = __esm(() => {
@@ -27199,11 +27496,11 @@ function ctrfHistory(report) {
     return { test: feature + "\x00" + row3.name, files, status };
   });
   const index = merge(rows);
-  return [...index.keys()].sort().map((id) => index.get(id));
+  return [...index.keys()].sort().map((id2) => index.get(id2));
 }
 function lcovHistory(test, report, root) {
-  const id = repoPath(test);
-  if (!id || !posix5.isAbsolute(root) || root.includes("\x00"))
+  const id2 = repoPath(test);
+  if (!id2 || !posix5.isAbsolute(root) || root.includes("\x00"))
     throw new Error("Invalid LCOV test or root");
   const hits = new Set;
   let file2 = null;
@@ -27229,7 +27526,7 @@ function lcovHistory(test, report, root) {
   }
   if (file2 !== null || !records)
     throw new Error("Incomplete LCOV report");
-  return { test: id, files: hits.size ? [...hits].sort() : null, status: "unknown" };
+  return { test: id2, files: hits.size ? [...hits].sort() : null, status: "unknown" };
 }
 function compareImpact(selected, base, full) {
   const picked = new Set(selected);
@@ -27237,17 +27534,17 @@ function compareImpact(selected, base, full) {
   const after = merge(full);
   const ids = new Set([...before.keys(), ...after.keys()]);
   const regressions = [], unresolved = [], baselineFailures = [];
-  for (const id of [...ids].sort()) {
-    const from = before.get(id)?.status;
-    const to = after.get(id)?.status;
+  for (const id2 of [...ids].sort()) {
+    const from = before.get(id2)?.status;
+    const to = after.get(id2)?.status;
     if (from === "failed")
-      baselineFailures.push(id);
+      baselineFailures.push(id2);
     if (from !== "passed" && from !== "failed" || to !== "passed" && to !== "failed")
-      unresolved.push(id);
+      unresolved.push(id2);
     else if (from === "passed" && to === "failed")
-      regressions.push(id);
+      regressions.push(id2);
   }
-  const missed = regressions.filter((id) => !picked.has(id));
+  const missed = regressions.filter((id2) => !picked.has(id2));
   return { missed, regressions, unresolved, baselineFailures, selected: picked.size, total: ids.size };
 }
 var init_impact_history = () => {};
@@ -27716,8 +28013,8 @@ function isMainRed(usable) {
   const latest = confirmed.slice(0, FLAKINESS.mainRedCommits);
   if (latest.length < FLAKINESS.mainRedCommits || !latest.every((c) => c.allFailed))
     return false;
-  const boundary = Math.min(...latest.map((c) => c.earliest));
-  return usable.some((s) => s.context === "main" && !isFailed(s) && at(s) < boundary);
+  const boundary2 = Math.min(...latest.map((c) => c.earliest));
+  return usable.some((s) => s.context === "main" && !isFailed(s) && at(s) < boundary2);
 }
 function isBroken(usable, now) {
   if (usable.length === 0)
@@ -28341,7 +28638,7 @@ __export(exports_impact_plan, {
   impactDiff: () => impactDiff
 });
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { join as join13 } from "node:path";
+import { join as join14 } from "node:path";
 function git3(root, ...args) {
   return execFileSync3("git", args, { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
 }
@@ -28369,7 +28666,7 @@ function validateRemote(diff, remote) {
 async function localCases(root, pkg, project) {
   const { discoverImpactCases } = await import("@deepractice-ai/devops-test-engine/test-command");
   const { rowCaseId: rowCaseId2 } = await Promise.resolve().then(() => (init_src3(), exports_src));
-  const discovered = await discoverImpactCases(join13(root, pkg));
+  const discovered = await discoverImpactCases(join14(root, pkg));
   return Promise.all(discovered.map(async ({ file: file2, title, suite }) => ({
     package: pkg,
     file: file2,
@@ -28453,8 +28750,8 @@ var exports_devops_test_impact = {};
 __export(exports_devops_test_impact, {
   executeImpact: () => executeImpact
 });
-import { join as join14, relative as relative4, resolve as resolve11 } from "node:path";
-import { randomUUID as randomUUID6 } from "node:crypto";
+import { join as join15, relative as relative4, resolve as resolve11 } from "node:path";
+import { randomUUID as randomUUID7 } from "node:crypto";
 async function executeImpact(root, decisions, ports, read3) {
   const problems = [];
   const reports = [];
@@ -28463,7 +28760,7 @@ async function executeImpact(root, decisions, ports, read3) {
   const selected = decisions.filter((row3) => row3.action === "run");
   for (const pkg of new Set(selected.map((row3) => row3.package))) {
     const rows2 = selected.filter((row3) => row3.package === pkg);
-    const dir = join14(root, pkg);
+    const dir = join15(root, pkg);
     const cases = rows2.filter((row3) => row3.id !== undefined);
     if (cases.length) {
       const exactCases = cases.map(({ file: file2, title }) => ({ file: file2, title }));
@@ -28494,11 +28791,11 @@ async function executeImpact(root, decisions, ports, read3) {
     if (!unit2)
       throw new Error("Unit runner unavailable");
     const outfile = unit2.outfile();
-    const args = files.map((file2) => "./" + relative4(dir, join14(root, file2)));
+    const args = files.map((file2) => "./" + relative4(dir, join15(root, file2)));
     const start = unit2.now();
     const { code: code2 } = await unit2.run(dir, [...unitBunArgs(undefined, outfile), ...args]);
     const junit = await unit2.readJunit(outfile);
-    const lane = buildUnitLane({ pkg, code: code2, junit, start, durationMs: unit2.now() - start, reportId: "scope-" + randomUUID6() });
+    const lane = buildUnitLane({ pkg, code: code2, junit, start, durationMs: unit2.now() - start, reportId: "scope-" + randomUUID7() });
     const required2 = new Set(files);
     for (const row3 of parseJunit(junit ?? "")) {
       if (!row3.file) {
@@ -28528,8 +28825,8 @@ var init_devops_test_impact = __esm(() => {
 });
 
 // ../cli/src/devops/change.ts
-function unknownChange(id) {
-  return new UsageError(`No such change: ${id}`, hint2(id));
+function unknownChange(id2) {
+  return new UsageError(`No such change: ${id2}`, hint2(id2));
 }
 function isMissingChange(error) {
   const status = error?.status;
@@ -28553,14 +28850,14 @@ function wrongBranch(branch, current) {
 function uncommitted() {
   return new UsageError("There are uncommitted changes", "Commit them first (`git add … && git commit`); a push lands commits only.");
 }
-function noUnit(id) {
-  return new UsageError(`Change ${id} has no workspace to push from`, "Open one with `praxis api devops project unit create`, or push from a checkout that has git credentials.");
+function noUnit(id2) {
+  return new UsageError(`Change ${id2} has no workspace to push from`, "Open one with `praxis api devops project unit create`, or push from a checkout that has git credentials.");
 }
 function changeIdOfSliceBranch(branch) {
   return SLICE_SUFFIX.test(branch) ? branch.replace(SLICE_SUFFIX, "") : undefined;
 }
-function noProject(id) {
-  return new UsageError(`The platform did not say which project change ${id} is in`, "Pass --project dvp_… (the project list: `praxis api devops project list`).");
+function noProject(id2) {
+  return new UsageError(`The platform did not say which project change ${id2} is in`, "Pass --project dvp_… (the project list: `praxis api devops project list`).");
 }
 function isSliceOf(changeId, current) {
   return changeIdOfSliceBranch(current) === changeId;
@@ -28592,7 +28889,7 @@ function workspaceCredentialOfToken(token) {
   const change = l.change_id;
   return { unit: unit2, ...typeof change === "string" && change !== "" ? { change } : {} };
 }
-var hint2 = (id) => `A change id is its branch, \`<type>/<slug> or <type>/<category>/<slug>\` (\`feat\`/\`fix\`/\`perf\`/… from packages/praxis/devops-protocol). List the project's changes with \`praxis api devops project change list --project <dvp_…>\`; create one with \`praxis api devops project change create\`. ${id} stays a local name only — a change is never named here.`, SLICE_SUFFIX;
+var hint2 = (id2) => `A change id is its branch, \`<type>/<slug> or <type>/<category>/<slug>\` (\`feat\`/\`fix\`/\`perf\`/… from packages/praxis/devops-protocol). List the project's changes with \`praxis api devops project change list --project <dvp_…>\`; create one with \`praxis api devops project change create\`. ${id2} stays a local name only — a change is never named here.`, SLICE_SUFFIX;
 var init_change = __esm(() => {
   init_src();
   init_types();
@@ -28613,6 +28910,24 @@ function pushedRanges(stdin, mergeBase2, exists) {
   }
   return ranges;
 }
+function pushBaseRef(git4) {
+  const recorded = git4(["config", "--local", "--get", "praxis.baseBranch"])?.trim();
+  if (recorded && git4(["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${recorded}`]) !== undefined)
+    return `origin/${recorded}`;
+  return "origin/main";
+}
+function pushMergeBase(git4) {
+  const recorded = git4(["config", "--local", "--get", "praxis.baseBranch"])?.trim();
+  const base = recorded ? `origin/${recorded}` : "origin/main";
+  return (sha) => {
+    if (recorded) {
+      const fromBase = git4(["merge-base", sha, base])?.trim();
+      if (fromBase)
+        return fromBase;
+    }
+    return git4(["merge-base", sha, "origin/main"])?.trim() || undefined;
+  };
+}
 var ZERO_SHA;
 var init_pushed_files = __esm(() => {
   ZERO_SHA = /^0+$/;
@@ -28625,16 +28940,16 @@ var init_flag_registry_generated = __esm(() => {
     "agent-config-read-cache": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7661, expires: "2026-12-29" },
     "agent-daily-spend-alert": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 8118, expires: "2026-12-24" },
     "agent-messages-projection-off": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7647, expires: "2026-12-29" },
+    "agent-reflect-tool-8677": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8680, expires: "2027-01-08" },
+    "agent-vault-run-8613": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-24" },
     "async-media-import": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 6663, expires: "2027-01-31" },
     "auto-compact-line-tokens": { kind: "RELEASE", type: "NUMBER", default: 200000, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 7790, expires: "2026-12-23" },
-    "billing-partition-read": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8486, expires: "2026-12-21" },
-    "billing-partition-shadow": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8486, expires: "2026-12-21" },
+    "billing-partition-v2-cutover": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8635, expires: "2027-01-15" },
+    "billing-partition-v2-shadow": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8635, expires: "2027-01-15" },
     "billing-rollup-customer-backfill": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
     "catalog-prices-from-billing": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 3496, expires: "2027-01-15" },
     "channel-session-host-8133": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 8143, expires: "2026-12-24" },
-    "claude-notice-delivery-8393": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8393, expires: "2026-12-23" },
     "cold-tier-disk-snapshot": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7755, expires: "2026-12-29" },
-    "compaction-reflection": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8290, expires: "2027-01-08" },
     "computer-declared-packages": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_722936e3-7dc8-4fe5-8dfa-93a1c0ee2e46", ticket: 4913, expires: "2026-12-22" },
     "computer-elastic-home-disk": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7029, expires: "2026-12-27" },
     "computer-face-in-sandbox": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7330, expires: "2026-12-31" },
@@ -28649,6 +28964,7 @@ var init_flag_registry_generated = __esm(() => {
     "devops-code-copy-reading": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_bda33cd6-7472-4953-866c-2263ff842310", ticket: 7846, expires: "2027-01-15" },
     "devops-deps-update": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 6409, expires: null },
     "devops-unit-canary": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 4701, expires: "2026-12-31" },
+    "devops-unit-sandbox": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 8661, expires: "2026-12-30" },
     "eci-auto-image-cache": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 7385, expires: "2026-12-18" },
     "end-users": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_722936e3-7dc8-4fe5-8dfa-93a1c0ee2e46", ticket: 5324, expires: "2026-12-31" },
     "engram-retire-injection-budget": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_791d53a3-eb27-40b5-8723-63b39bc6b272", ticket: 6854, expires: "2026-12-23" },
@@ -28675,21 +28991,22 @@ var init_flag_registry_generated = __esm(() => {
     "member-downgrade-revocation": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_d4116b79-12aa-4bed-becf-335770fe87ae", ticket: 7834, expires: "2027-01-31" },
     "member-token-revocation": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 8117, expires: "2026-12-30" },
     "merge-queue-batching": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6407, expires: "2027-01-15" },
-    "notification-devops-progress-quiet": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 8397, expires: "2026-12-19" },
     "org-short-name-backfill": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7237, expires: "2026-12-28" },
-    "plugin-goal-restore-8367": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8367, expires: "2026-12-23" },
+    "plugin-goal-restore-8367": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8367, expires: "2027-01-08" },
     "practice-host-bootstrap": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
     "practice-host-cert-bootstrap": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
     "practice-host-guest-boot": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
-    "release-auto-rollback": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 6352, expires: "2026-12-22" },
+    "release-auto-rollback": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6352, expires: "2026-12-31" },
     "sandbox-control-link": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7274, expires: "2026-12-28" },
-    "sandbox-egress-shaping": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7360, expires: "2026-12-24" },
+    "sandbox-egress-shaping": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7360, expires: "2026-12-25" },
     "sandbox-multi-region-overflow": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6661, expires: "2026-12-25" },
     "sandbox-ondemand-skip-margin": { kind: "OPS", type: "BOOLEAN", default: true, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7111, expires: "2026-12-20" },
     "sandbox-placement-policy": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-26" },
     "sandbox-ready-callback": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6361, expires: "2026-12-22" },
     "sandbox-template-build-charge": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 5618, expires: "2026-12-27" },
     "search-provider-routing": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "praxis-98", ticket: 5324, expires: "2026-12-31" },
+    "secret-api-expand-8618": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 8620, expires: "2026-12-25" },
+    "secret-local-use-8613": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: 8620, expires: "2026-12-26" },
     "session-reads-own-state": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 7648, expires: "2026-12-29" },
     "signup-country-from-anchor": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 4969, expires: "2027-01-08" },
     "snapshot-restic-reclaim": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 6201, expires: "2026-12-27" },
@@ -28712,7 +29029,7 @@ __export(exports_check_flags, {
   UNREFERENCED_BASELINE_PATH: () => UNREFERENCED_BASELINE_PATH
 });
 import { execFileSync as execFileSync4 } from "node:child_process";
-import { join as join23 } from "node:path";
+import { join as join24 } from "node:path";
 import { readFile as readFile9 } from "node:fs/promises";
 function scanFlags(files, registry) {
   const issues = [];
@@ -28849,14 +29166,14 @@ function touchedKeys(files, base, registry) {
 }
 async function repositorySources(root, ports = {}) {
   const git4 = ports.git ?? ((args) => execFileSync4("git", [...args], { cwd: root, maxBuffer: 256 * 1024 * 1024 }).toString());
-  const read3 = ports.read ?? ((path3, base) => readFile9(base instanceof URL ? new URL(path3, base) : join23(base, path3), "utf8"));
+  const read3 = ports.read ?? ((path3, base) => readFile9(base instanceof URL ? new URL(path3, base) : join24(base, path3), "utf8"));
   const paths = git4(["ls-files", "-z", "--", "*.ts", "*.tsx", "*.js", "*.jsx"]).split("\x00").filter(Boolean);
   return await Promise.all(paths.map(async (path3) => ({ path: path3, text: await read3(path3, root) })));
 }
 async function readUnreferencedBaseline(root) {
   let parsed;
   try {
-    parsed = JSON.parse(await readFile9(root instanceof URL ? new URL(UNREFERENCED_BASELINE_PATH, root) : join23(root, UNREFERENCED_BASELINE_PATH), "utf8"));
+    parsed = JSON.parse(await readFile9(root instanceof URL ? new URL(UNREFERENCED_BASELINE_PATH, root) : join24(root, UNREFERENCED_BASELINE_PATH), "utf8"));
   } catch (error) {
     if (error?.code === "ENOENT")
       return [];
@@ -28883,10 +29200,19 @@ async function main() {
     const stdin = process.stdin.isTTY ? "" : await Bun.stdin.text();
     const head = gitOk(root, ["rev-parse", "HEAD"]);
     const lines = stdin.trim() ? stdin : head ? `HEAD ${head} refs/heads/- ${"0".repeat(40)}` : "";
-    const ranges = pushedRanges(lines, (sha) => gitOk(root, ["merge-base", sha, "origin/main"]), (sha) => gitOk(root, ["cat-file", "-e", `${sha}^{commit}`]) !== undefined);
+    const gitFor = (args2) => gitOk(root, [...args2]);
+    const baseRef = pushBaseRef(gitFor);
+    const ranges = pushedRanges(lines, pushMergeBase(gitFor), (sha) => gitOk(root, ["cat-file", "-e", `${sha}^{commit}`]) !== undefined);
+    const pushed = lines.split(`
+`).some((line) => {
+      const sha = line.trim().split(/\s+/)[1];
+      return !!sha && !/^0+$/.test(sha);
+    });
     issues = [];
     const warned2 = new Map;
     const seen2 = new Set;
+    if (pushed && ranges.length === 0)
+      issues = checkFlagsForRun(files, registry, undefined, baseline).issues;
     for (const range of ranges) {
       const changed = gitIn(root, ["diff", "--name-only", "--no-renames", "-z", range.base, range.head]).split("\x00").filter(Boolean);
       const changedSet = new Set(changed);
@@ -28907,9 +29233,9 @@ async function main() {
       for (const warning of run5.warnings)
         warned2.set(`${warning.file}:${warning.message}`, warning);
     }
-    const warnings = [...warned2.entries()].filter(([id]) => !seen2.has(id)).map(([, w]) => w);
+    const warnings = [...warned2.entries()].filter(([id2]) => !seen2.has(id2)).map(([, w]) => w);
     if (warnings.length)
-      console.warn(`check-flags: ${warnings.length} flag problem(s) already on main are not this push's and do not block it: ${warnings.map((w) => w.key ?? w.message).join(", ")}`);
+      console.warn(`check-flags: ${warnings.length} flag problem(s) already on ${baseRef} are not this push's and do not block it: ${warnings.map((w) => w.key ?? w.message).join(", ")}`);
   } else {
     issues = checkFlagsForRun(files, registry, undefined, baseline).issues;
   }
@@ -28973,8 +29299,8 @@ export type NumberFlagKey = { [K in FlagKey]: typeof FLAGS[K]["type"] extends "N
 export type JsonFlagKey = { [K in FlagKey]: typeof FLAGS[K]["type"] extends "JSON" ? K : never }[FlagKey];
 `;
 }
-function normalizeDevopsFlags(reply) {
-  const outer = reply;
+function normalizeDevopsFlags(reply2) {
+  const outer = reply2;
   const items = outer?.result?.items ?? outer?.items ?? outer?.data;
   if (!Array.isArray(items))
     throw new Error("devops flags list returned no items");
@@ -29393,7 +29719,7 @@ var init_flags_sync = __esm(() => {
 });
 
 // ../cli/src/devops/development-deploy.ts
-import { randomUUID as randomUUID7 } from "node:crypto";
+import { randomUUID as randomUUID8 } from "node:crypto";
 function requestedTargets(paths) {
   if (!paths.length || paths.some((path3) => !/^[a-zA-Z0-9_@][\w.@-]*(?:\/[a-zA-Z0-9_@][\w.@-]*)*$/.test(path3))) {
     throw new UsageError("Pass one or more exact project target paths");
@@ -29409,19 +29735,19 @@ async function deployDevelopment(targets, ports) {
   const pending = [...targets];
   async function next() {
     for (let t = pending.shift();t; t = pending.shift()) {
-      const id = randomUUID7();
+      const id2 = randomUUID8();
       try {
-        const held = await ports.lock.take(t.path, id);
+        const held = await ports.lock.take(t.path, id2);
         if (held.kind !== "held")
           throw new UsageError("Target lock unavailable. Retry when the current deployment finishes.");
         try {
           await ports.verify(sha);
-          const bundle = await ports.bundle(t);
+          const bundle = await ports.bundle(t, sha, id2);
           await ports.verify(sha);
-          const version2 = await ports.deploy(t, sha, id, bundle);
+          const version2 = await ports.deploy(t, sha, id2, bundle);
           ports.report(t, sha, version2);
         } finally {
-          await ports.lock.release(t.path, id);
+          await ports.lock.release(t.path, id2);
         }
       } catch (error) {
         errors2.push(t.path + ": " + (error instanceof Error ? error.message : "deployment failed"));
@@ -29437,405 +29763,194 @@ var init_development_deploy = __esm(() => {
   init_types();
 });
 
-// ../cli/src/devops/development-source.ts
-import { execFile as execFile3 } from "node:child_process";
-import { promisify as promisify2 } from "node:util";
-function isDevelopmentBranch(value) {
-  if (typeof value !== "string" || !value || value.startsWith("-") || value.endsWith("."))
-    return false;
-  if (RESERVED2.test(value) || QUALIFIED.test(value) || OBJECT_ID.test(value) || value.includes(".."))
-    return false;
-  return value.split("/").every((part) => part.length > 0 && !part.startsWith(".") && !part.endsWith(".lock") && !/[^\p{L}\p{N}._-]/u.test(part));
+// ../cli/src/devops/adapters/wrangler.ts
+function effectiveConfig(wrangler, environment2) {
+  if (environment2 === "develop")
+    return wrangler;
+  const env = wrangler.env;
+  const block = env !== null && typeof env === "object" ? env[environment2] : undefined;
+  return block !== null && typeof block === "object" ? block : {};
 }
-async function verifyDevelopmentSource(cwd, branch, expectedSha) {
-  if (!cwd || !isDevelopmentBranch(branch))
-    throw new Error("Expected a repository root and a short development branch");
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0", GIT_NO_LAZY_FETCH: "1" };
-  for (const key2 of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"]) {
-    if (process.env[key2] !== undefined)
-      throw new Error("Cannot verify development source with Git path overrides");
-  }
-  async function git4(...args) {
-    try {
-      return (await run5("git", ["--no-replace-objects", ...args], { cwd, env, encoding: "utf8", timeout: 30000 })).stdout;
-    } catch {
-      throw new Error("Cannot verify development source with git " + args[0]);
+function scriptNameOf(wrangler, environment2) {
+  const name = effectiveConfig(wrangler, environment2).name;
+  return typeof name === "string" && name !== "" ? name : undefined;
+}
+function namesOf(wrangler, environment2) {
+  const c = effectiveConfig(wrangler, environment2);
+  const queues = c.queues !== null && typeof c.queues === "object" ? c.queues : {};
+  return [
+    ...new Set([
+      ...str(c.name),
+      ...objects(c.d1_databases).flatMap((d) => str(d.database_name)),
+      ...objects(c.r2_buckets).flatMap((b) => str(b.bucket_name)),
+      ...objects(queues.producers).flatMap((q) => str(q.queue)),
+      ...objects(queues.consumers).flatMap((q) => str(q.queue)),
+      ...objects(c.services).flatMap((s) => str(s.service)),
+      ...objects(c.vectorize).flatMap((v) => str(v.index_name)),
+      ...objects(c.workflows).flatMap((w) => str(w.name))
+    ])
+  ];
+}
+function exportsOf(scriptName, configs, environment2) {
+  const names2 = new Set;
+  for (const wrangler of configs.values()) {
+    for (const entry of objects(effectiveConfig(wrangler, environment2).services)) {
+      if (entry.service === scriptName && typeof entry.entrypoint === "string" && entry.entrypoint !== "")
+        names2.add(entry.entrypoint);
     }
   }
-  if (await git4("rev-parse", "--show-prefix") !== `
-`)
-    throw new Error("Run from the repository root");
-  const head = (await git4("rev-parse", "--verify", "HEAD^{commit}")).trim();
-  if (!OBJECT_ID.test(head) || expectedSha !== undefined && head !== expectedSha)
-    throw new Error("Development checkout changed since build");
-  if (await git4("status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"))
-    throw new Error("Development checkout must be clean");
-  const ref2 = "refs/heads/" + branch;
-  const remote = await git4("ls-remote", "--exit-code", "--refs", "origin", ref2);
-  if (remote !== head + "\t" + ref2 + `
-`)
-    throw new Error("Development checkout differs from remote branch tip");
-  if ((await git4("rev-parse", "--verify", "HEAD^{commit}")).trim() !== head)
-    throw new Error("Development checkout changed during verification");
-  return head;
+  return [...names2].sort();
 }
-var run5, RESERVED2, QUALIFIED, OBJECT_ID;
-var init_development_source = __esm(() => {
-  run5 = promisify2(execFile3);
-  RESERVED2 = /^(?:HEAD|FETCH_HEAD|ORIG_HEAD|MERGE_HEAD|REBASE_HEAD|REVERT_HEAD|CHERRY_PICK_HEAD|BISECT_HEAD|AUTO_MERGE|MERGE_AUTOSTASH)$/i;
-  QUALIFIED = /^(?:refs|heads|tags|remotes|origin)\//i;
-  OBJECT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
-});
-
-// ../cli/src/commands/deploy-selected.ts
-var exports_deploy_selected = {};
-__export(exports_deploy_selected, {
-  submitWorker: () => submitWorker,
-  deploySelected: () => deploySelected,
-  buildWorker: () => buildWorker
-});
-import { execFile as execFile4 } from "node:child_process";
-import { promisify as promisify3 } from "node:util";
-import { mkdtemp, readdir as readdir3, readFile as readFile11, realpath as realpath4, rm as rm4 } from "node:fs/promises";
-import { join as join24 } from "node:path";
-import { tmpdir as tmpdir3 } from "node:os";
-async function deploySelected(paths, flags, ports) {
-  const targets = requestedTargets(paths);
-  const env = flags.env?.[0] ?? "develop";
-  if (!["develop", "integration", "production"].includes(String(env)) || Object.keys(flags).some((k) => !["env", "project", ...env === "develop" ? [] : ["commit"]].includes(k) || flags[k]?.length !== 1)) {
-    throw new UsageError("Use target paths with --env and --project only. Integration and production require --commit <full SHA>.");
-  }
-  const commit = flags.commit?.[0];
-  if (env !== "develop" && (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))) {
-    throw new UsageError("Pass --commit with the exact release SHA for a targeted promotion");
-  }
-  const token2 = await ports.credential();
-  const root = ports.apiUrl.replace(/\/+$/, "") + "/devops/v1";
-  async function api2(path3, body) {
-    const res = await ports.fetch(root + path3, {
-      method: body ? "POST" : "GET",
-      redirect: "error",
-      headers: { authorization: "Bearer " + token2, "content-type": "application/json" },
-      ...body ? { body: JSON.stringify(body) } : {},
-      signal: AbortSignal.timeout(body ? 120000 : 30000)
-    });
-    if (!res.ok)
-      throw new UsageError("DevOps " + path3.split("?")[0] + " failed (HTTP " + res.status + ")");
-    return await res.json();
-  }
-  async function list2(path3) {
-    const items = [];
-    let cursor = "";
-    for (let page = 0;page < 10; page++) {
-      const batch = await api2(path3 + "?pageSize=100" + (cursor ? "&pageToken=" + encodeURIComponent(cursor) : ""));
-      items.push(...batch.items);
-      cursor = batch.nextPageToken ?? "";
-      if (!cursor)
+function wranglerBuildArgs(environment2, outdir, generatedConfig = false, config, metafile) {
+  return [
+    "wrangler",
+    "deploy",
+    "--dry-run",
+    "--outdir",
+    outdir,
+    ...metafile === undefined ? [] : ["--metafile", metafile],
+    ...config === undefined ? [] : ["-c", config],
+    ...environment2 !== "develop" && !generatedConfig ? ["--env", environment2] : []
+  ];
+}
+function wranglerDeployArgs(environment2, config) {
+  return ["wrangler", "deploy", ...config === undefined ? [] : ["-c", config], ...environment2 !== "develop" ? ["--env", environment2] : []];
+}
+function wranglerD1Args(databaseName2, environment2) {
+  return ["wrangler", "d1", "migrations", "apply", databaseName2, "--remote", ...environment2 !== "develop" ? ["--env", environment2] : []];
+}
+function bundleModuleName(wrangler, environment2) {
+  const main3 = effectiveConfig(wrangler, environment2).main ?? wrangler.main;
+  const base = typeof main3 === "string" ? main3.split("/").pop() : "index.js";
+  return base.replace(/\.(?:[cm]?[jt]sx?)$/, ".js");
+}
+function d1Phase(environment2, mode) {
+  if (mode === "apply-plans")
+    return "before-apply";
+  if (environment2 === "develop")
+    return "before-plan";
+  return "listed-only";
+}
+function scheduleGaps(gaps) {
+  const d1 = [];
+  const placement = [];
+  const queueConsumers = [];
+  const warnings = [];
+  const native = [];
+  for (const gap of gaps) {
+    switch (gap.kind) {
+      case "d1-migrations":
+        d1.push(gap);
+        break;
+      case "placement":
+        placement.push(gap);
+        break;
+      case "queue-consumer":
+        queueConsumers.push(gap);
+        break;
+      case "vectorize-index":
+        warnings.push(`gap not filled: vectorize index ${gap.indexName} (${gap.binding}) must exist; create it by API`);
+        break;
+      case "container":
+        native.push(`container ${gap.className} (${gap.image})`);
+        break;
+      case "native-binding":
+        native.push(`${gap.type} binding ${gap.binding}`);
+        break;
+      case "analytics-engine-dataset":
+        warnings.push(`gap not filled: analytics engine dataset ${gap.dataset} (${gap.binding})`);
         break;
     }
-    return items;
   }
-  const unitId = workspaceCredentialOfToken(token2)?.unit ?? ports.env.PRAXIS_WORKSPACE_ID ?? ports.env.PRAXIS_DEPS_CACHE_JOB;
-  const unit2 = async () => {
-    if (!unitId || !/^wsu_[a-z0-9]+$/.test(unitId))
-      throw new UsageError("Attach an authorized development Code Space first");
-    const u = await api2("/units/" + unitId);
-    if (u.id !== unitId || u.stage !== "development" || u.status.phase !== "available" || !u.attachment || !(Date.parse(u.attachment.expiresAt) > Date.now()))
-      throw new UsageError("An attached development Code Space is required");
-    return u.project;
-  };
-  const attached = env === "develop" ? await unit2() : undefined;
-  const project = resolveProject(flags.project?.[0], undefined, { env: attached ?? ports.env.PRAXIS_DEVOPS_PROJECT });
-  if (attached && attached !== project)
-    throw new UsageError("The Code Space belongs to another project");
-  const prefix = "/projects/" + project;
-  const environments = await list2(prefix + "/environments");
-  const matches2 = environments.filter((e) => e.name === env);
-  const environmentId = matches2[0]?.id;
-  if (matches2.length !== 1 || !environmentId)
-    throw new UsageError("No unique project environment named " + String(env));
-  if (env !== "develop") {
-    const releases = (await list2(prefix + "/releases")).filter((r) => r.commit === commit);
-    if (releases.length !== 1)
-      throw new UsageError("No unique recent release for that commit");
-    const result = await api2("/promotions", { path: "targeted", targets, environment: environmentId, release: releases[0].id });
-    ports.emit({ promotion: result.id, state: result.state });
-    return;
-  }
-  const p = await api2(prefix);
-  const base = (project2) => project2.settings?.developmentBranch ?? ports.env.PRAXIS_DEVELOPMENT_PILOT_BRANCH;
-  const branch = base(p);
-  if (p.id !== project || !branch || !p.repository.defaultBranch || branch === p.repository.defaultBranch || branch === "main") {
-    throw new UsageError("Enable a separate development branch before fast deployment");
-  }
-  const cwd = await realpath4(ports.cwd);
-  const check2 = async (expected) => {
-    const origin = await run6("git", ["remote", "get-url", "origin"], { cwd }).then((r) => r.stdout.trim(), () => "");
-    let url;
-    try {
-      url = new URL(origin);
-    } catch {
-      throw new UsageError("Expected the Code Space HTTPS origin");
-    }
-    if (p.repository.provider !== "github" || url.origin !== "https://github.com" || url.search || url.hash || url.pathname.replace(/\.git$/, "").toLowerCase() !== "/" + p.repository.fullName.toLowerCase())
-      throw new UsageError("Origin does not match project repository");
-    return verifyDevelopmentSource(cwd, branch, expected);
-  };
-  const catalog = await list2(prefix + "/targets");
-  const workers = [];
-  for (const path3 of targets) {
-    if (!catalog.some((t) => t.path === path3 && !t.archived && t.kind === "worker" && t.destination.type === "cloudflare")) {
-      throw new UsageError("Not an active Cloudflare Worker target: " + path3);
-    }
-    const file2 = join24(cwd, path3, "wrangler.jsonc");
-    if (await realpath4(file2) !== file2)
-      throw new UsageError("Refusing a symlinked Worker config");
-    const config = parseJsonc(await readFile11(file2, "utf8"));
-    if (config.assets != null || config.site != null)
-      throw new UsageError("Static assets require a full deployment: " + path3);
-    if (!config.name || !/^[a-zA-Z0-9_][\w-]*-develop$/.test(config.name) || config.name.startsWith("deepractice-") || config.name.startsWith("mcp-deepractice-")) {
-      throw new UsageError("Expected an explicit development Worker name for " + path3);
-    }
-    workers.push({ path: path3, worker: config.name });
-  }
-  const initial = await check2();
-  if (!unitId)
-    throw new UsageError("A development Code Space is required");
-  await deployDevelopment(workers, {
-    verify: async (sha) => {
-      if (sha && (await unit2() !== project || base(await api2(prefix)) !== branch))
-        throw new UsageError("Code Space or branch changed");
-      return check2(sha ?? initial);
-    },
-    lock: nodeStartLock({ fetch: ports.fetch, state: { apiUrl: ports.apiUrl, project, environmentId, password: token2 }, who: "development " + unitId }),
-    bundle: (t) => buildWorker(cwd, t.path, ports.env.PATH),
-    deploy: (t, sha, id, bundle) => submitWorker(ports.fetch, root + prefix, token2, unitId, t, sha, id, bundle),
-    report: (t, sha, version2) => ports.emit({ target: t.path, worker: t.worker, sha, version: version2 })
-  });
+  return { d1, placement, queueConsumers, warnings, native };
 }
-async function buildWorker(cwd, target, path3) {
-  const tmp = await mkdtemp(join24(tmpdir3(), "praxis-develop-"));
-  try {
-    const out = join24(tmp, "dist");
-    try {
-      await run6(join24(cwd, "node_modules/.bin/wrangler"), ["deploy", "--dry-run", "--outdir", out, "--config", "wrangler.jsonc"], {
-        cwd: join24(cwd, target),
-        timeout: 600000,
-        maxBuffer: 8388608,
-        env: { PATH: path3, HOME: tmp, CI: "true", WRANGLER_SEND_METRICS: "false", WRANGLER_LOAD_DOT_ENV: "false" }
-      });
-    } catch {
-      throw new UsageError("Wrangler dry run failed for " + target);
-    }
-    const files = (await readdir3(out, { withFileTypes: true })).filter((f) => !(f.isFile() && (f.name === "README.md" || /\.m?js\.map$/.test(f.name))));
-    const entry = files[0];
-    if (files.length !== 1 || !entry?.isFile() || !/\.m?js$/.test(entry.name)) {
-      throw new UsageError("Fast deployment requires one JavaScript module: " + target);
-    }
-    const bytes = await readFile11(join24(out, entry.name));
-    if (!bytes.length)
-      throw new UsageError("Empty Worker bundle");
-    return Uint8Array.from(bytes).buffer;
-  } finally {
-    await rm4(tmp, { recursive: true, force: true });
-  }
-}
-async function submitWorker(send, projectUrl, token2, unit2, t, sha, lock, body) {
-  const response = await send(projectUrl + "/development-deployments", {
-    method: "POST",
-    redirect: "error",
-    body,
-    signal: AbortSignal.timeout(120000),
-    headers: {
-      authorization: "Bearer " + token2,
-      "content-type": "application/javascript",
-      "x-development-unit": unit2,
-      "x-development-target": t.path,
-      "x-development-worker": t.worker,
-      "x-development-sha": sha,
-      "x-development-lock": lock
-    }
-  });
-  if (!response.ok)
-    throw new UsageError("DevOps development deployment failed (HTTP " + response.status + ")");
-  const result = await response.json();
-  if (result?.worker !== t.worker || result.sha !== sha || result.percentage !== 100 || typeof result.version !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(result.version)) {
-    throw new UsageError("DevOps did not confirm 100% traffic for the expected Worker revision");
-  }
-  return result.version;
-}
-var run6;
-var init_deploy_selected = __esm(() => {
-  init_types();
-  init_pure();
-  init_change();
-  init_pure3();
-  init_adapters();
-  init_development_deploy();
-  init_development_source();
-  run6 = promisify3(execFile4);
-});
+var objects = (value) => Array.isArray(value) ? value.filter((v) => v !== null && typeof v === "object") : [], str = (value) => typeof value === "string" && value !== "" ? [value] : [];
 
-// ../cli/src/devops/adapters/isolated-config-manifest.ts
-var reviewedConfigs;
-var init_isolated_config_manifest = __esm(() => {
-  reviewedConfigs = {
-    "integration/apps/account": { sha256: "6887817b3304e5731f5aaeebcf5dec7598c1a2714e76d1c257a792d68440885a" },
-    "integration/apps/admin": { sha256: "2163633e575436c678f9583040ea84542f67cc65803438dd48efb1b8515ff0fa" },
-    "integration/apps/api": { sha256: "ef2b1b1aae6c5f129d3fb6c70f2bb2911982bd829f604f9277478113db2056ee" },
-    "integration/apps/blog": { sha256: "0cf10156a3e8203fa33164ea7d299785f322ace0add0a450f0afdf6b7ab7604c" },
-    "integration/apps/cdn": { sha256: "53356cd08c965f1e192ea6e93e86271a976783f6f9654180b67bf6c469ed7c73" },
-    "integration/apps/console-agents": { sha256: "2dd61ee90cf90acbda4dcfecda890ad2cd78aec92be3b2c910433b0e615093f2" },
-    "integration/apps/console-automation": { sha256: "887e008fc583761423d2138ebcb4cb8929245ad36fb251fcac5300d27f7d9f8c" },
-    "integration/apps/console-canvas": { sha256: "fda39d13f49b8fb728b0626be5dfda2c821508d95b84f9dc3459cc59cff3203b" },
-    "integration/apps/console-cognition": { sha256: "ca46ce6d344627a88997b435468947d9aa022d158d96cf9c49aa6a52ade155a6" },
-    "integration/apps/console-core": { sha256: "0dc3f7e7095e720010f5c1aea37b813cc76b8f629b11965ae59eb1f9cff0e0f8" },
-    "integration/apps/console-cut": { sha256: "b5bb74731d77dcd613a6698f15ba12600a10891e0666b23cc3726406d820c289" },
-    "integration/apps/console-data": { sha256: "fdefb59efdee0c874854a80a98fbeb33417d4db6552e7b2d05bda6bc4b25fcf2" },
-    "integration/apps/console-models": { sha256: "46b2a0aec1ebbc297e2c8ab3d9c778ec7ca1bf27b21390e4e4f55b3eae528038" },
-    "integration/apps/console-preview": { sha256: "4b5135c8b49addf8ceb8c1a433bb8faf5a160d95c9b6d457bac68059592d3442" },
-    "integration/apps/console-router": { sha256: "0cd7e940eb871c846dd9542cd34808136766f4d5b4d908881d4d124ff685fbb9" },
-    "integration/apps/console-tickets": { sha256: "e2a4af94793e15f0a6c6ebde3715d87b01b682ca29f81fe9f64fb0e94e7d3891" },
-    "integration/apps/console-workbench": { sha256: "7e5ddd0faa2bb48f9ae9bb785e68910b633412a0ace0ecb51f32697a6f8b6494" },
-    "integration/apps/docs": { sha256: "6ab2fb83b1458621de1a0ac7d4b05eea69118925c115248ba5a34f206c1cc98e" },
-    "integration/apps/gateway": { sha256: "e55c7666b1b8e75d6420a8d1c0b543a0346e26a69265acde9ca593e5fe7cb707" },
-    "integration/apps/pay": { sha256: "315e627ccd8efeae02a5961301691d6f9f797aa23e2eb4c8dab779190ff2109b" },
-    "integration/apps/praxis-advisor": { sha256: "dfa1a16420c13edb4ba0b12190f909af4c3b76ced450048a2bb8e0b6606bf67e" },
-    "integration/apps/praxis-work": { sha256: "df0536c320879bacf007b70f37024685fc4dd71e2bc643dbb2fb2de712149ba7" },
-    "integration/apps/realtime": { sha256: "ebbbd017c1bd1220466009cd3c8d83db4ea1ab4ada14afa40fd0d75505b40d9e" },
-    "integration/apps/usercontent": { sha256: "f4fe43389a6e7ea42cc97f26ab611109306991fcaae81e8001805325b0432963" },
-    "integration/apps/www": { sha256: "b9a5785391381e8dff95b9bea9ddc3cf74099f94bf385187a5f04f28a8ea7669" },
-    "integration/services/agent-channel": { sha256: "d1ea8a983b486c16510e41ddbe5cbd4523f2600514d11b1396fec7a087987694" },
-    "integration/services/agent": { sha256: "a9be9b32dd92cf722444021faea40293b43780ee197eea2f4423f00dc964f95a" },
-    "integration/services/application-outbound": { sha256: "de5811138916544af9898ae60b712055cd53141f901dd352d26cb6ae8e3a82ac" },
-    "integration/services/application-usage": { sha256: "78712264691861ffa4b71e7b341e7ee091f4c770c18d7b0cda86f122c751d2a0" },
-    "integration/services/application": { sha256: "75826ded61b154a9f01f2f178d29dafd2b69386ef3378e7ec8b66589fc7a7633" },
-    "integration/services/automation": { sha256: "83d5abe39df9b85a15d45762cf9661ff27b550cc28e8496a696e19ab491ff74d" },
-    "integration/services/billing": { sha256: "5fae9ff2d2093fac6ae4c3043fcdd9212185822cc694e1acf2e9de5e2afbb23c" },
-    "integration/services/browser": { sha256: "8dcb09c1de084511aa8d211ce8e938bb75a53ef4bf77861c3855ce1d18a916f9" },
-    "integration/services/canvas-render": { sha256: "cb2de43fa3cedcf0ced1289c91c18ae1afb396d4cc22a5a99694117e3214772c" },
-    "integration/services/canvas-vectorize": { sha256: "e50f5ad100114df34f4b8e0d88132e373ca5fc6caec8136f2bcfcc671f1fa087" },
-    "integration/services/canvas": { sha256: "ab9698c405d32e3eb184c1cf8f4a8857ea21d506d29cdf345d885c03581c4773" },
-    "integration/services/compute": { sha256: "3e30f87a8163604dbc95e57ba9a7f5e0b54ae3d9d14aaa5e58808f120eb66c9c" },
-    "integration/services/config": { sha256: "42a6e06cdae09f7a3be2659785835a36458feece6cf163a4be4c3768344b1da6" },
-    "integration/services/content": { sha256: "24917d32fde168a2b5bc195721d9cf8041b51cea6d3fb616973612a239d66085" },
-    "integration/services/crm": { sha256: "ea87a2c94c79c1150f89e765a35865ec9820fa086c145ee78c534daeb13d2bc3" },
-    "integration/services/customer": { sha256: "45ffbe778ebf79fb5c70f7980c8ad33cb36ec7a6f26c9b0d72287a3e7d3b7fe9" },
-    "integration/services/cut": { sha256: "0840b1e523728d2eb4280ac658e62da8517c249a0ed2d1b7bd72f947084fc8d3" },
-    "integration/services/database": { sha256: "08755c151406198301bbe3f43ca7cba753aa201ef724d04333d735f0a7eaf658" },
-    "integration/services/devops": { sha256: "6ab8853f33fef016797438d768c1e42df06ba51564c12a7415a4422a70f6a4e2" },
-    "integration/services/eventbus": { sha256: "fd9a5e2c7e9a9914179eae801acf24dd9ad7e02d3c5ea32d92223b61b6ca89db" },
-    "integration/services/feedback": { sha256: "9a6ffc71c0ad1a0ce18a984b431ab490e6ab63394e316aad5d54626c525439b0" },
-    "integration/services/file-us": { sha256: "8880afccc206b81effe57e83c68dc7b4d56cede67b5f94ef70ceb6b653be17cb" },
-    "integration/services/file": { sha256: "7305a4d22eed6118415baaff67b0f2d9b561988c22c2a7fa7965ebb95cca86a0" },
-    "integration/services/function": { sha256: "d00ab161720c9f592f9e4494cb545e327e2b1b1c3392987a73e6b2845126c943" },
-    "integration/services/identity": { sha256: "10b233c6576085e4b0a32f69629c83207556021a397fcec400ba77eb9024a0cf" },
-    "integration/services/knowledge": { sha256: "2baf2af5cc1f978a53414b5ca43888edc8720d1a6793be44409543adf150cd94" },
-    "integration/services/lakehouse": { sha256: "3587c305ea1f3ee301312376dd3a339f5f2704fd89dec36463ce0deb825c7d28" },
-    "integration/services/media-streams": { sha256: "37ac6e3a1734e07dc91af95910f81dd3357a486348c135a369059f63d5927a07" },
-    "integration/services/media": { sha256: "2b17d2961ab9a3d355a68e30bef8095ddf5f8bfebff2e577299d1309576c305b" },
-    "integration/services/meta": { sha256: "df8dd6fbcd9add138a5fbee3c9596ad832d0ccbcd5fc6735d362a44ff748ed18" },
-    "integration/services/notification": { sha256: "25de7499d2c990538a778f63954197fe36a4ad54a54e2bf5c3a07ffaae99e83c" },
-    "integration/services/ontology": { sha256: "e5ca3e4bae5ac1282d818a6a6258f66ad68a8c3bcbbbe0662ee5139b51738f70" },
-    "integration/services/ops": { sha256: "f3c92e8b8dcec59fb7bef6ffabfa6f70ee48cfeafd5b8bfa306a44ee81a047c6" },
-    "integration/services/registry": { sha256: "f961d3f5c08685cff674d0056aaf213b4aaa7a3c3e5381df9d2bd9be70a440d5" },
-    "integration/services/router-text": { sha256: "fde5de0c04a48d55e03fd2a858f8dd84956525063aad6fb9122affd30b19efba" },
-    "integration/services/router": { sha256: "93b202f36cb555fa2dc1ae63a0364d33b6947387bbe784030019933c71982262" },
-    "integration/services/sandbox-network": { sha256: "ebfc64866ead396c4f8fef9d19a1cd47004b8ec7b255fcf6db55ae03d2a3538b" },
-    "integration/services/sandbox-sync": { sha256: "b341b0541bc98bd9ed6e7532fda8f56f6a0fcfba0d42d3f6be0d4b076b73503d" },
-    "integration/services/sandbox-volume": { sha256: "babdeca00ccbc43797ff6a41f3b60164eeeaa75d5204d4bc146b96985fd5d609" },
-    "integration/services/sandbox": { sha256: "c0711025022c6d24fb2082c034be6322bbec0fa0201cabd07a360854528fdcd6" },
-    "integration/services/search": { sha256: "4f7b98ecca1fedd2b25d5f2d8f32687a2dc29c6b5d78a48aa3245d5bd139b0db" },
-    "integration/services/share": { sha256: "407a25de0726919fac1c7ef5b6478c8681c3a47271b1f508f91790c917bb6d9f" },
-    "integration/services/studio-render": { sha256: "50e6a3c556dc82e529b7e20279e292c195cdfa3a09745fe68c2b5d18954387b4" },
-    "integration/services/studio": { sha256: "ecb5dbc5831d5920525bf71a344778c31184465161570e46bb2593af18ea6b75" },
-    "integration/services/testbed": { sha256: "900fdc25962a0acab1b7a76b2892da8da6dce5554e73e49f9238b66997c71365" },
-    "integration/services/ticket": { sha256: "a8ad3dc3f30523c74e638bf63cbf34fbf4b9b866b03aaefa837414992989b04e" },
-    "integration/services/vault": { sha256: "1182599846bc978262690df7061f6243a78d1a4af91b694bdd29295e53b49e6c" },
-    "integration/services/watchdog": { sha256: "c13dc40a467729444222573c113f9abfab91bd12bc72bdcc0370d3f873875b30" },
-    "integration/services/workforce": { sha256: "51aaafc6466b5ad58404f4c1e1d56fe852e61bf280e00e42f5d107d39b180447" }
-  };
-});
-
-// ../cli/src/devops/adapters/isolated-config.ts
-import { createHash as createHash11 } from "node:crypto";
-function canonical(v) {
-  if (Array.isArray(v))
-    return "[" + v.map(canonical).join(",") + "]";
-  if (record2(v))
-    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
-  if (v === null || typeof v === "string" || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v))
-    return JSON.stringify(v);
-  throw new Error("expected JSON");
+// ../cli/src/devops/adapters/frontend.ts
+import { createHash as createHash12 } from "node:crypto";
+import { posix as posix6 } from "node:path";
+function reExportedViteConfig(source) {
+  const match = /export\s*\{\s*default\s*\}\s*from\s*["']([^"']+)["']/.exec(source);
+  return match ? match[1] : null;
 }
-function isolatedConfigDigest(target, environment2, wrangler) {
-  if (!/^(apps|services)\/[a-z0-9][a-z0-9-]*$/.test(target) || !/^[a-z][a-z0-9-]*$/.test(environment2) || ["develop", "production"].includes(environment2) || !record2(wrangler.env) || !Object.hasOwn(wrangler.env, environment2))
-    return null;
-  const block = wrangler.env[environment2];
-  if (!record2(block) || typeof wrangler.name !== "string" || !wrangler.name.endsWith("-develop") || block.name !== wrangler.name.replace(/-develop$/, "-" + environment2) || block.workers_dev !== false || block.preview_urls !== false || !record2(block.vars) || block.vars.DEPLOY_ENV !== environment2)
-    return null;
-  for (const [key2, value] of Object.entries(wrangler.env)) {
-    if (key2 !== environment2 && record2(value) && value.name === block.name)
-      return null;
-  }
-  const inherited = Object.fromEntries(Object.entries(wrangler).filter(([key2]) => !localOnly.has(key2)));
+function isGeneratedViteConfig(source) {
+  return /["'](?:vinext|@cloudflare\/vite-plugin)["']/.test(source);
+}
+function hasWorkerBuild(packageJson) {
+  if (packageJson === null)
+    return false;
   try {
-    return createHash11("sha256").update(canonical({ target, environment: environment2, inherited, block })).digest("hex");
+    const scripts = JSON.parse(packageJson).scripts;
+    return scripts !== null && typeof scripts === "object" && typeof scripts["build:worker"] === "string";
+  } catch {
+    return false;
+  }
+}
+function assetsDirectoryOf(config) {
+  const assets = config.assets;
+  const directory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
+  return typeof directory === "string" && directory !== "" ? directory : null;
+}
+function buildScriptOf(packageJson) {
+  if (packageJson === null)
+    return null;
+  let scripts;
+  try {
+    scripts = JSON.parse(packageJson).scripts;
   } catch {
     return null;
   }
+  const has = (name) => scripts !== null && typeof scripts === "object" && typeof scripts[name] === "string" && String(scripts[name]).trim() !== "";
+  return has("build:worker") ? "build:worker" : has("build") ? "build" : null;
 }
-function isolatedConfigAllowed(target, environment2, wrangler) {
-  const approval = reviewedConfigs[environment2 + "/" + target]?.sha256;
-  return typeof approval === "string" && approval === isolatedConfigDigest(target, environment2, wrangler);
+function buildEnvOf(input) {
+  const vars = effectiveConfig(input.wrangler, input.environment).vars;
+  const env = { CLOUDFLARE_ENV: input.environment === "develop" ? "" : input.environment };
+  if (vars !== null && typeof vars === "object") {
+    for (const [key2, value] of Object.entries(vars))
+      if (key2.startsWith("NEXT_PUBLIC_") && typeof value === "string")
+        env[key2] = value;
+  }
+  if (input.commit !== "") {
+    const identity2 = (salt) => createHash12("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
+    env.PRAXIS_DEVOPS_BUILD_ID = input.commit;
+    env.__VINEXT_SHARED_RSC_COMPATIBILITY_ID = identity2("rsc-compatibility");
+    env.__VINEXT_SHARED_RSC_BUILD_IDENTITY = identity2("rsc-build");
+  }
+  return env;
 }
-var record2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v), localOnly;
-var init_isolated_config = __esm(() => {
-  init_isolated_config_manifest();
-  localOnly = new Set([
-    "$schema",
-    "env",
-    "vars",
-    "secrets",
-    "define",
-    "durable_objects",
-    "workflows",
-    "kv_namespaces",
-    "cloudchamber",
-    "containers",
-    "send_email",
-    "queues",
-    "connect",
-    "r2_buckets",
-    "d1_databases",
-    "vectorize",
-    "ai_search_namespaces",
-    "ai_search",
-    "agent_memory",
-    "hyperdrive",
-    "services",
-    "analytics_engine_datasets",
-    "dispatch_namespaces",
-    "mtls_certificates",
-    "streaming_tail_consumers",
-    "unsafe",
-    "browser",
-    "analytics",
-    "ai",
-    "images",
-    "stream",
-    "media",
-    "pipelines",
-    "secrets_store_secrets",
-    "artifacts",
-    "unsafe_hello_world",
-    "flagship",
-    "worker_loaders",
-    "ratelimits",
-    "vpc_services",
-    "vpc_networks",
-    "version_metadata"
-  ]);
+function viteOutputsOf(targetDir2) {
+  return [`${targetDir2}/dist`, `${targetDir2}/.wrangler/deploy`];
+}
+function redirectedConfigPath(redirectText, redirectPath) {
+  let parsed;
+  try {
+    parsed = JSON.parse(redirectText);
+  } catch {
+    return null;
+  }
+  const configPath = parsed !== null && typeof parsed === "object" ? parsed.configPath : undefined;
+  return typeof configPath === "string" && configPath !== "" ? posix6.resolve(posix6.dirname(redirectPath), configPath) : null;
+}
+function redirectedFacts(config, configPath) {
+  const assets = config.assets;
+  const directory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
+  return {
+    main: typeof config.main === "string" ? config.main : null,
+    assetsDirectory: typeof directory === "string" ? posix6.resolve(posix6.dirname(configPath), directory) : null
+  };
+}
+function extraModulesOf(files, mainModule) {
+  return files.filter((file2) => file2 !== mainModule && file2 !== "README.md" && !file2.endsWith(".map")).sort();
+}
+function assetDigest(files) {
+  const manifest = [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((file2) => `${file2.name}\x00${file2.sha256}
+`).join("");
+  return createHash12("sha256").update(manifest).digest("hex");
+}
+var VITE_CONFIG_FILES, REDIRECT_FILE = ".wrangler/deploy/config.json";
+var init_frontend = __esm(() => {
+  VITE_CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 });
 // ../../packages/praxis/resilience/src/timeout.ts
 var init_timeout = () => {};
@@ -29923,16 +30038,16 @@ function classifyWithin(include, error) {
   return { kind: best.signature.class, signature: best.signature, retryAfterMs: best.retryAfterMs };
 }
 function evidenceOf(error) {
-  const record3 = typeof error === "object" && error !== null ? error : null;
+  const record2 = typeof error === "object" && error !== null ? error : null;
   const response = isResponse(error) ? error : null;
-  const text3 = [errorMessage(error), ...bodyMessages(record3)].join(" ").trim();
+  const text3 = [errorMessage(error), ...bodyMessages(record2)].join(" ").trim();
   return {
     text: text3,
-    cfCode: bodyCode(record3) ?? codeInText(text3) ?? numberField(record3, "cfCode") ?? numberField(record3, "code"),
-    httpStatus: numberField(record3, "status") ?? numberField(record3, "statusCode") ?? response?.status,
-    retryable: record3?.retryable === true,
-    overloaded: record3?.overloaded === true,
-    retryAfterMs: parseRetryAfter(headerOf(record3, response, "retry-after"))
+    cfCode: bodyCode(record2) ?? codeInText(text3) ?? numberField(record2, "cfCode") ?? numberField(record2, "code"),
+    httpStatus: numberField(record2, "status") ?? numberField(record2, "statusCode") ?? response?.status,
+    retryable: record2?.retryable === true,
+    overloaded: record2?.overloaded === true,
+    retryAfterMs: parseRetryAfter(headerOf(record2, response, "retry-after"))
   };
 }
 function matches2(signature, evidence) {
@@ -29969,13 +30084,13 @@ function errorMessage(error) {
   if (typeof error === "string")
     return error;
   if (typeof error === "object" && error !== null) {
-    const record3 = error;
-    return [record3.name, record3.code, record3.message].filter((value) => typeof value === "string").join(" ");
+    const record2 = error;
+    return [record2.name, record2.code, record2.message].filter((value) => typeof value === "string").join(" ");
   }
   return "";
 }
-function bodyMessages(record3) {
-  const errors2 = record3?.errors;
+function bodyMessages(record2) {
+  const errors2 = record2?.errors;
   if (!Array.isArray(errors2))
     return [];
   return errors2.flatMap((entry) => {
@@ -29983,8 +30098,8 @@ function bodyMessages(record3) {
     return typeof message2 === "string" ? [message2] : [];
   });
 }
-function bodyCode(record3) {
-  const errors2 = record3?.errors;
+function bodyCode(record2) {
+  const errors2 = record2?.errors;
   if (!Array.isArray(errors2))
     return;
   for (const entry of errors2) {
@@ -30003,15 +30118,15 @@ function codeInText(text3) {
   const trailing = TRAILING_CODE_IN_TEXT.exec(text3);
   return trailing === null ? undefined : Number(trailing[1]);
 }
-function numberField(record3, key2) {
-  const value = record3?.[key2];
+function numberField(record2, key2) {
+  const value = record2?.[key2];
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 function isResponse(error) {
   return typeof Response !== "undefined" && error instanceof Response;
 }
-function headerOf(record3, response, name) {
-  const headers = response?.headers ?? (typeof record3?.headers?.get === "function" ? record3.headers : undefined);
+function headerOf(record2, response, name) {
+  const headers = response?.headers ?? (typeof record2?.headers?.get === "function" ? record2.headers : undefined);
   return headers?.get(name) ?? null;
 }
 function parseRetryAfter(value) {
@@ -30028,7 +30143,7 @@ function parseRetryAfter(value) {
 function truncate2(text3, limit2) {
   return text3.length <= limit2 ? text3 : text3.slice(0, limit2);
 }
-async function withTransientRetry(operation, run7, options) {
+async function withTransientRetry(operation, run5, options) {
   if (options?.idempotent !== true) {
     throw new TypeError(`withTransientRetry(${operation}) requires idempotent: true — retrying an operation that is not idempotent can duplicate its effect`);
   }
@@ -30057,7 +30172,7 @@ async function withTransientRetry(operation, run7, options) {
         }
         await sleep4(waitMs);
       }
-      return run7();
+      return run5();
     }, {
       retries,
       shouldRetry: (error, attempt) => {
@@ -30466,11 +30581,14 @@ var init_transient = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/cdn.ts
-import { createHash as createHash12 } from "node:crypto";
+import { createHash as createHash13 } from "node:crypto";
 function cdnTarget(env) {
-  if (env === "integration")
-    throw new Error("integration has no CDN publication channel");
-  return { origin: env === "develop" ? "https://cdn-develop.deepraxis.com" : "https://cdn.deepraxis.com", bucket: `praxis-kit-assets-${env}` };
+  const origins = {
+    develop: "https://cdn-develop.deepraxis.com",
+    integration: "https://cdn-integration.deepraxis.com",
+    production: "https://cdn.deepraxis.com"
+  };
+  return { origin: origins[env], bucket: `praxis-kit-assets-${env}` };
 }
 function usesConsoleCdn(zones, relativePath) {
   if (!relativePath.startsWith("apps/console-"))
@@ -30526,11 +30644,11 @@ function planConsoleAssets(assets, heads) {
     throw new Error(`CDN HEAD failed: ${asset.key} (${head?.status ?? "missing"})`);
   });
 }
-async function bounded2(items, concurrency, run7) {
+async function bounded2(items, concurrency, run5) {
   let cursor = 0;
   const results = await Promise.allSettled(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (cursor < items.length)
-      await run7(items[cursor++]);
+      await run5(items[cursor++]);
   }));
   const failure2 = results.find((result) => result.status === "rejected");
   if (failure2?.status === "rejected")
@@ -30591,10 +30709,10 @@ async function ensureCdnArtifacts(artifacts, env, ports, options = {}) {
     const bytes = await ports.get(`${source.origin}/${artifact.key}`);
     if (!bytes)
       throw new Error(`CDN artifact ${artifact.key} is on neither CDN: upload it to ${source.bucket} first`);
-    const sha256 = createHash12("sha256").update(bytes).digest("hex");
+    const sha256 = createHash13("sha256").update(bytes).digest("hex");
     if (sha256 !== artifact.sha256)
       throw new Error(`CDN artifact ${artifact.key} on develop has sha256 ${sha256}`);
-    const md5 = createHash12("md5").update(bytes).digest("hex");
+    const md5 = createHash13("md5").update(bytes).digest("hex");
     await ports.put({ key: artifact.key, contentType: artifact.contentType, md5, size: bytes.length, bytes }, target.bucket);
     const after = await headWithRetry(ports.head, `${target.origin}/${artifact.key}`, options.sleep);
     if (after.status !== 200 || !etagMatches(after.etag, md5))
@@ -30670,7 +30788,1623 @@ var init_cdn = __esm(() => {
   artifactKey = /^v1\/[a-z0-9-]+\/([0-9a-f]{64})\.[a-z0-9]+$/;
 });
 
+// ../cli/src/devops/development-assets.ts
+import { createHash as createHash14 } from "node:crypto";
+import { execFile as execFile3 } from "node:child_process";
+import { lstat, readdir as readdir3, readFile as readFile11, rm as rm4, stat as stat5 } from "node:fs/promises";
+import { dirname as dirname15, extname as extname2, join as join25, resolve as resolve18, sep as sep3 } from "node:path";
+import { promisify as promisify2 } from "node:util";
+async function generatesConfig(targetDir2) {
+  let source = null;
+  let dir = targetDir2;
+  for (const file2 of VITE_CONFIG_FILES)
+    source ??= await text3(join25(targetDir2, file2));
+  for (let hop = 0;hop < 3 && source !== null && !isGeneratedViteConfig(source); hop++) {
+    const from = reExportedViteConfig(source);
+    if (from === null)
+      return false;
+    const base = resolve18(dir, from);
+    source = null;
+    for (const path3 of [base, ...[".ts", ".mts", ".js", ".mjs"].map((ext) => base + ext)])
+      source ??= await text3(path3);
+    dir = dirname15(base);
+  }
+  return source !== null && isGeneratedViteConfig(source);
+}
+async function buildFrontend(cwd, target, sha, env) {
+  const targetDir2 = join25(cwd, target);
+  const config = parseJsonc(await readFile11(join25(targetDir2, "wrangler.jsonc"), "utf8"));
+  const pkg = await text3(join25(targetDir2, "package.json"));
+  const script = buildScriptOf(pkg);
+  const declared = assetsDirectoryOf(config);
+  const declaredDir = declared === null ? null : resolve18(targetDir2, declared);
+  if (declaredDir !== null && !declaredDir.startsWith(targetDir2 + sep3))
+    throw new UsageError("Static assets must be inside " + target);
+  const ignored = (path3) => run5("git", ["check-ignore", "-q", path3 + "/"], { cwd }).then(() => true, () => false);
+  const outputDir = declaredDir !== null && await ignored(declaredDir) ? declaredDir : null;
+  const generated = await generatesConfig(targetDir2);
+  if (config.assets != null && script !== null && (hasWorkerBuild(pkg) || outputDir !== null || generated)) {
+    for (const path3 of [...viteOutputsOf(targetDir2), ...outputDir ? [outputDir] : []]) {
+      if (await ignored(path3))
+        await rm4(path3, { recursive: true, force: true });
+    }
+    try {
+      await run5("bun", ["run", script], {
+        cwd: targetDir2,
+        timeout: 1200000,
+        maxBuffer: 64 * 1024 * 1024,
+        env: { ...env, ...buildEnvOf({ wrangler: config, environment: "develop", commit: sha, target }) }
+      });
+    } catch (error) {
+      const output = String(error.stderr ?? "").trim().slice(-1500);
+      throw new UsageError(`Build failed for ${target} (bun run ${script})` + (output ? `:
+` + output : ""));
+    }
+  }
+  const redirectPath = join25(targetDir2, REDIRECT_FILE);
+  const redirect = generated ? await text3(redirectPath) : null;
+  const generatedConfig = redirect === null ? null : redirectedConfigPath(redirect, redirectPath);
+  if (generated && generatedConfig === null)
+    throw new UsageError("The build left no Wrangler configuration for " + target);
+  if (config.assets == null)
+    return { generatedConfig, assetsDir: null };
+  if (generatedConfig === null) {
+    if (declaredDir === null)
+      throw new UsageError("No static assets directory for " + target);
+    return { generatedConfig, assetsDir: declaredDir };
+  }
+  const directory = assetsDirectoryOf(parseJsonc(await readFile11(generatedConfig, "utf8")));
+  if (directory === null)
+    throw new UsageError("The build left no static assets directory for " + target);
+  return { generatedConfig, assetsDir: resolve18(dirname15(generatedConfig), directory) };
+}
+async function walk(root, prefix = "") {
+  const found = [];
+  for (const entry of await readdir3(join25(root, prefix), { withFileTypes: true })) {
+    const name = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isSymbolicLink())
+      throw new UsageError("Refusing a symlink in static assets: " + name);
+    if (entry.isDirectory())
+      found.push(...await walk(root, name));
+    else if (entry.isFile())
+      found.push(name);
+  }
+  return found;
+}
+function ignoreRules(source) {
+  return source.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#")).map((line) => {
+    if (/[!?[\]\\]/.test(line))
+      throw new UsageError("Unsupported .assetsignore pattern: " + line);
+    const anchored = line.replace(/\/$/, "").includes("/");
+    const body = line.replace(/^\//, "").replace(/\/$/, "").split("**").map((part) => part.split("*").map((piece) => piece.replace(/[.+^${}()|]/g, "\\$&")).join("[^/]*")).join(".*");
+    return new RegExp((anchored ? "^" : "(?:^|/)") + body + "(?:/|$)");
+  });
+}
+async function collectAssets(dir) {
+  if (!(await lstat(dir).catch(() => null))?.isDirectory())
+    throw new UsageError("Static assets directory is missing: " + dir);
+  const ignored = ignoreRules(await text3(join25(dir, ".assetsignore")) ?? "");
+  const files = [];
+  for (const name of (await walk(dir)).sort()) {
+    if ([".assetsignore", "_headers", "_redirects"].includes(name) || ignored.some((rule) => rule.test(name)))
+      continue;
+    const file2 = join25(dir, name);
+    const { size } = await stat5(file2);
+    if (size > MAX_FILE_BYTES)
+      throw new UsageError("Static asset exceeds 25 MiB: " + name);
+    const hash4 = createHash14("sha256").update(await readFile11(file2)).update("\x00" + extname2(name)).digest("hex").slice(0, 32);
+    files.push({ path: "/" + name.split("/").map(encodeURIComponent).join("/"), file: file2, hash: hash4, size });
+  }
+  if (!files.length)
+    throw new UsageError("No static assets in " + dir);
+  const headers = await text3(join25(dir, "_headers")) ?? undefined;
+  const redirects = await text3(join25(dir, "_redirects")) ?? undefined;
+  return { files, ...headers ? { headers } : {}, ...redirects ? { redirects } : {} };
+}
+async function pool2(items, size, work) {
+  const pending = [...items];
+  const results = await Promise.allSettled(Array.from({ length: Math.min(size, pending.length) }, async () => {
+    for (let item = pending.shift();item !== undefined; item = pending.shift())
+      await work(item);
+  }));
+  const failed = results.find((result) => result.status === "rejected");
+  if (failed?.status === "rejected")
+    throw failed.reason;
+}
+async function uploadAssets(send, set, session) {
+  const { jwt, buckets, uploadUrl } = session;
+  if (typeof jwt !== "string" || !Array.isArray(buckets) || typeof uploadUrl !== "string" || new URL(uploadUrl).origin !== "https://api.cloudflare.com")
+    throw new UsageError("DevOps returned no usable asset upload session");
+  const byHash = new Map(set.files.map((file2) => [file2.hash, file2]));
+  let completion = buckets.length ? undefined : jwt;
+  await pool2(buckets, 3, async (bucket) => {
+    const parts = [];
+    for (const hash4 of bucket) {
+      const file2 = byHash.get(hash4);
+      if (!file2)
+        throw new UsageError("Cloudflare asked for a static asset that was not offered");
+      const type = TYPES[extname2(file2.file).slice(1).toLowerCase()] ?? "application/null";
+      parts.push([hash4, new Blob([(await readFile11(file2.file)).toString("base64")], { type })]);
+    }
+    for (let attempt = 1;; attempt++) {
+      const form = new FormData;
+      for (const [hash4, blob] of parts)
+        form.append(hash4, blob, hash4);
+      const response = await send(uploadUrl, {
+        method: "POST",
+        redirect: "error",
+        body: form,
+        headers: { authorization: "Bearer " + jwt },
+        signal: AbortSignal.timeout(300000)
+      }).catch(() => null);
+      if (response?.ok) {
+        const answer = await response.json();
+        if (typeof answer.result?.jwt === "string")
+          completion = answer.result.jwt;
+        return;
+      }
+      const status = response?.status ?? 0;
+      if (attempt === 4 || status !== 0 && status !== 429 && status < 500)
+        throw new UsageError(`Static asset upload failed (HTTP ${status})`);
+      await new Promise((done) => setTimeout(done, 1000 * 2 ** attempt));
+    }
+  });
+  if (!completion)
+    throw new UsageError("Cloudflare did not confirm the static asset upload");
+  return { jwt: completion, ...set.headers ? { headers: set.headers } : {}, ...set.redirects ? { redirects: set.redirects } : {} };
+}
+function cdnBatches(assets) {
+  const batches = [];
+  let bytes = 0;
+  for (const asset of assets) {
+    const last = batches.at(-1);
+    if (!last || last.length >= BATCH_FILES || bytes + asset.size > BATCH_BYTES) {
+      batches.push([asset]);
+      bytes = asset.size;
+    } else {
+      last.push(asset);
+      bytes += asset.size;
+    }
+  }
+  return batches;
+}
+async function publishConsoleScripts(send, clientDir, put) {
+  const assets = await collectConsoleAssets(clientDir, {
+    listFiles: async (dir) => (await walk(dir)).sort(),
+    hashFile: async (path3) => {
+      const bytes = await readFile11(path3);
+      return { md5: createHash14("md5").update(bytes).digest("hex"), sha256: createHash14("sha256").update(bytes).digest("hex"), size: bytes.length };
+    }
+  });
+  const { origin } = cdnTarget("develop");
+  const head = async (url) => {
+    const response = await send(url, { method: "HEAD", redirect: "error", headers: { "Accept-Encoding": "identity" }, signal: AbortSignal.timeout(30000) });
+    return { status: response.status, etag: response.headers.get("etag") };
+  };
+  const heads = new Map;
+  await pool2(assets, 32, async (asset) => {
+    heads.set(asset.key, await headWithRetry(head, `${origin}/${asset.key}`));
+  });
+  const missing = planConsoleAssets(assets, heads).filter((entry) => entry.action === "put").map((entry) => entry.asset);
+  await pool2(cdnBatches(missing), 3, async (batch) => {
+    const body = new FormData;
+    for (const asset of batch)
+      body.append("file", new Blob([await readFile11(asset.file)], { type: asset.contentType }), asset.key);
+    await put(body);
+  });
+  await pool2(missing, 32, async (asset) => {
+    const after = await headWithRetry(head, `${origin}/${asset.key}`);
+    if (after.status !== 200 || !etagMatches(after.etag, asset.md5))
+      throw new UsageError("CDN verification failed: " + asset.key);
+  });
+}
+var run5, text3 = (path3) => readFile11(path3, "utf8").catch(() => null), MAX_FILE_BYTES, TYPES, BATCH_BYTES, BATCH_FILES = 32;
+var init_development_assets = __esm(() => {
+  init_types();
+  init_pure();
+  init_frontend();
+  init_cdn();
+  run5 = promisify2(execFile3);
+  MAX_FILE_BYTES = 25 * 1024 * 1024;
+  TYPES = {
+    html: "text/html",
+    htm: "text/html",
+    css: "text/css",
+    js: "text/javascript",
+    mjs: "text/javascript",
+    txt: "text/plain",
+    md: "text/markdown",
+    csv: "text/csv",
+    xml: "text/xml",
+    yaml: "text/yaml",
+    yml: "text/yaml",
+    json: "application/json",
+    map: "application/json",
+    webmanifest: "application/manifest+json",
+    wasm: "application/wasm",
+    pdf: "application/pdf",
+    zip: "application/zip",
+    bin: "application/octet-stream",
+    svg: "image/svg+xml",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    gif: "image/gif",
+    webp: "image/webp",
+    avif: "image/avif",
+    ico: "image/x-icon",
+    woff: "font/woff",
+    woff2: "font/woff2",
+    ttf: "font/ttf",
+    otf: "font/otf",
+    mp3: "audio/mpeg",
+    mp4: "video/mp4",
+    webm: "video/webm"
+  };
+  BATCH_BYTES = 12 * 1024 * 1024;
+});
+
+// ../cli/src/devops/development-source.ts
+import { execFile as execFile4 } from "node:child_process";
+import { promisify as promisify3 } from "node:util";
+function isDevelopmentBranch(value) {
+  if (typeof value !== "string" || !value || value.startsWith("-") || value.endsWith("."))
+    return false;
+  if (RESERVED2.test(value) || QUALIFIED.test(value) || OBJECT_ID.test(value) || value.includes(".."))
+    return false;
+  return value.split("/").every((part) => part.length > 0 && !part.startsWith(".") && !part.endsWith(".lock") && !/[^\p{L}\p{N}._-]/u.test(part));
+}
+async function verifyDevelopmentSource(cwd, branch, expectedSha) {
+  if (!cwd || !isDevelopmentBranch(branch))
+    throw new Error("Expected a repository root and a short development branch");
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_OPTIONAL_LOCKS: "0", GIT_NO_LAZY_FETCH: "1" };
+  for (const key2 of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"]) {
+    if (process.env[key2] !== undefined)
+      throw new Error("Cannot verify development source with Git path overrides");
+  }
+  async function git4(...args) {
+    try {
+      return (await run6("git", ["--no-replace-objects", ...args], { cwd, env, encoding: "utf8", timeout: 30000 })).stdout;
+    } catch {
+      throw new Error("Cannot verify development source with git " + args[0]);
+    }
+  }
+  if (await git4("rev-parse", "--show-prefix") !== `
+`)
+    throw new Error("Run from the repository root");
+  const head = (await git4("rev-parse", "--verify", "HEAD^{commit}")).trim();
+  if (!OBJECT_ID.test(head) || expectedSha !== undefined && head !== expectedSha) {
+    throw new Error(expectedSha !== undefined ? `Development checkout changed since build: expected ${expectedSha}, current ${head}` : "Development checkout changed since build");
+  }
+  if (await git4("status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none")) {
+    throw new Error("Development checkout must be clean: commit or discard working tree changes before deploying");
+  }
+  const ref2 = "refs/heads/" + branch;
+  const remote = await git4("ls-remote", "--exit-code", "--refs", "origin", ref2);
+  if (remote !== head + "\t" + ref2 + `
+`) {
+    const remoteSha = remote.trim().split(/\s+/)[0] || "unknown";
+    if (!OBJECT_ID.test(remoteSha))
+      throw new Error("Cannot read the remote development branch " + branch);
+    await git4("fetch", "--quiet", "--no-tags", "origin", ref2);
+    if ((await git4("merge-base", head, remoteSha)).trim() !== head) {
+      throw new Error(`Development checkout is not merged into ${branch}: local ${head}, remote ${remoteSha}`);
+    }
+  }
+  const after = (await git4("rev-parse", "--verify", "HEAD^{commit}")).trim();
+  if (after !== head) {
+    throw new Error(`Development checkout changed during verification: before ${head}, after ${after}`);
+  }
+  return head;
+}
+var run6, RESERVED2, QUALIFIED, OBJECT_ID;
+var init_development_source = __esm(() => {
+  run6 = promisify3(execFile4);
+  RESERVED2 = /^(?:HEAD|FETCH_HEAD|ORIG_HEAD|MERGE_HEAD|REBASE_HEAD|REVERT_HEAD|CHERRY_PICK_HEAD|BISECT_HEAD|AUTO_MERGE|MERGE_AUTOSTASH)$/i;
+  QUALIFIED = /^(?:refs|heads|tags|remotes|origin)\//i;
+  OBJECT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;
+});
+
+// ../cli/src/commands/deploy-selected.ts
+var exports_deploy_selected = {};
+__export(exports_deploy_selected, {
+  submitWorker: () => submitWorker,
+  deploySelected: () => deploySelected,
+  buildWorker: () => buildWorker
+});
+import { execFile as execFile5 } from "node:child_process";
+import { promisify as promisify4 } from "node:util";
+import { mkdtemp, readdir as readdir4, readFile as readFile12, realpath as realpath4, rm as rm5 } from "node:fs/promises";
+import { basename as basename6, extname as extname3, join as join26 } from "node:path";
+import { tmpdir as tmpdir3 } from "node:os";
+function errorDetailsFromJson(value) {
+  if (!value || typeof value !== "object")
+    return "";
+  const root = value;
+  const error = root.error && typeof root.error === "object" ? root.error : root;
+  const message2 = typeof error.message === "string" ? error.message : "";
+  const code2 = typeof error.code === "string" ? error.code : "";
+  const details = error.details && typeof error.details === "object" ? error.details : {};
+  const reason2 = typeof details.reason === "string" ? details.reason : "";
+  const remoteSha = typeof details.remoteSha === "string" ? details.remoteSha : "";
+  const requestId = typeof details.requestId === "string" ? details.requestId : "";
+  const parts = [
+    message2,
+    code2 ? `code=${code2}` : "",
+    reason2 ? `reason=${reason2}` : "",
+    remoteSha ? `remote=${remoteSha}` : "",
+    requestId ? `requestId=${requestId}` : ""
+  ].filter(Boolean);
+  return parts.length ? ": " + parts.join(" ") : "";
+}
+async function responseError(res) {
+  const text4 = await res.text().catch(() => "");
+  if (!text4)
+    return "";
+  try {
+    return errorDetailsFromJson(JSON.parse(text4));
+  } catch {
+    const compact = text4.replace(/\s+/g, " ").trim();
+    return compact ? ": " + compact.slice(0, 500) : "";
+  }
+}
+function globToRegExp(glob) {
+  let out = "^";
+  for (let i2 = 0;i2 < glob.length; i2++) {
+    const char = glob[i2];
+    if (char === "*") {
+      if (glob[i2 + 1] === "*") {
+        i2++;
+        if (glob[i2 + 1] === "/") {
+          i2++;
+          out += "(?:.*/)?";
+        } else {
+          out += ".*";
+        }
+      } else {
+        out += "[^/]*";
+      }
+    } else if (char === "?") {
+      out += "[^/]";
+    } else {
+      out += char.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  }
+  return new RegExp(out + "$");
+}
+function ruleMatches(name, rule) {
+  if (!rule || typeof rule !== "object" || !Array.isArray(rule.globs))
+    return false;
+  return rule.globs.some((glob) => typeof glob === "string" && globToRegExp(glob).test(name));
+}
+function moduleTypeOf(name, config, main3) {
+  if (name === main3) {
+    const ext = extname3(name).toLowerCase();
+    if (ext === ".cjs")
+      return "commonjs";
+    return "esm";
+  }
+  const rules = Array.isArray(config.rules) ? config.rules : [];
+  for (const rule of rules) {
+    if (!ruleMatches(name, rule))
+      continue;
+    if (rule.type === "Text")
+      return "text";
+    if (rule.type === "Data")
+      return "buffer";
+    if (rule.type === "CompiledWasm")
+      return "compiled-wasm";
+    if (rule.type === "ESModule")
+      return "esm";
+    if (rule.type === "CommonJS")
+      return "commonjs";
+    throw new UsageError(`Unsupported Wrangler module rule ${String(rule.type)} for ${name}`);
+  }
+  const type = MODULE_EXTENSIONS[extname3(name).toLowerCase()];
+  if (!type)
+    throw new UsageError(`Unsupported build output module: ${name}`);
+  return type;
+}
+async function outputFiles(root, prefix = "") {
+  const entries = await readdir4(join26(root, prefix), { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const relative8 = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isSymbolicLink())
+      throw new UsageError("Refusing a symlink in Wrangler output: " + relative8);
+    if (entry.isDirectory()) {
+      files.push(...await outputFiles(root, relative8));
+      continue;
+    }
+    if (!entry.isFile())
+      continue;
+    if (entry.name === "README.md" || /\.(?:[cm]?js)\.map$/.test(entry.name))
+      continue;
+    if (files.length >= MAX_BUNDLE_MODULES)
+      throw new UsageError("Wrangler output has too many modules");
+    files.push(relative8);
+  }
+  return files;
+}
+function findMain(files, config) {
+  if (typeof config.main !== "string" || !config.main) {
+    throw new UsageError("wrangler.jsonc must declare a main module");
+  }
+  const base = basename6(config.main);
+  const ext = extname3(base);
+  const stem = ext ? base.slice(0, -ext.length) : base;
+  const candidates2 = [...new Set([base, `${stem}.js`, `${stem}.mjs`, `${stem}.cjs`])];
+  for (const candidate of candidates2) {
+    if (files.includes(candidate))
+      return candidate;
+  }
+  for (const candidate of candidates2) {
+    const matches3 = files.filter((file2) => file2.endsWith("/" + candidate));
+    if (matches3.length === 1)
+      return matches3[0];
+    if (matches3.length > 1)
+      throw new UsageError("Cannot identify the Worker main module: " + candidate);
+  }
+  const js = files.filter((file2) => /\.(?:[cm]?js)$/.test(file2));
+  if (js.length === 1)
+    return js[0];
+  throw new UsageError("Cannot identify the Worker main module in Wrangler output");
+}
+async function deploySelected(paths, flags, ports) {
+  const targets = requestedTargets(paths);
+  const env = flags.env?.[0] ?? "develop";
+  if (!["develop", "integration", "production"].includes(String(env)) || Object.keys(flags).some((k) => !["env", "project", ...env === "develop" ? [] : ["commit"]].includes(k) || flags[k]?.length !== 1)) {
+    throw new UsageError("Use target paths with --env and --project only. Integration and production require --commit <full SHA>.");
+  }
+  const commit = flags.commit?.[0];
+  if (env !== "develop" && (typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit))) {
+    throw new UsageError("Pass --commit with the exact release SHA for a targeted promotion");
+  }
+  const token2 = await ports.credential();
+  const root = ports.apiUrl.replace(/\/+$/, "") + "/devops/v1";
+  async function api2(path3, body) {
+    const res = await ports.fetch(root + path3, {
+      method: body ? "POST" : "GET",
+      redirect: "error",
+      headers: { authorization: "Bearer " + token2, "content-type": "application/json" },
+      ...body ? { body: JSON.stringify(body) } : {},
+      signal: AbortSignal.timeout(body ? 120000 : 30000)
+    });
+    if (!res.ok) {
+      const detail = await responseError(res);
+      throw new UsageError("DevOps " + path3.split("?")[0] + " failed (HTTP " + res.status + ")" + detail);
+    }
+    return await res.json();
+  }
+  async function list2(path3) {
+    const items = [];
+    let cursor = "";
+    for (let page = 0;page < 10; page++) {
+      const batch = await api2(path3 + "?pageSize=100" + (cursor ? "&pageToken=" + encodeURIComponent(cursor) : ""));
+      items.push(...batch.items);
+      cursor = batch.nextPageToken ?? "";
+      if (!cursor)
+        break;
+    }
+    return items;
+  }
+  const unitId = workspaceCredentialOfToken(token2)?.unit ?? ports.env.PRAXIS_WORKSPACE_ID ?? ports.env.PRAXIS_DEPS_CACHE_JOB;
+  const unit2 = async () => {
+    if (!unitId || !/^wsu_[a-z0-9]+$/.test(unitId))
+      throw new UsageError("Attach an authorized development Code Space first");
+    const u = await api2("/units/" + unitId);
+    if (u.id !== unitId || u.stage !== "development" || u.status.phase !== "available" || !u.attachment || !(Date.parse(u.attachment.expiresAt) > Date.now()))
+      throw new UsageError("An attached development Code Space is required");
+    return u.project;
+  };
+  const attached = env === "develop" ? await unit2() : undefined;
+  const project = resolveProject(flags.project?.[0], undefined, { env: attached ?? ports.env.PRAXIS_DEVOPS_PROJECT });
+  if (attached && attached !== project)
+    throw new UsageError("The Code Space belongs to another project");
+  const prefix = "/projects/" + project;
+  const environments = await list2(prefix + "/environments");
+  const matches3 = environments.filter((e) => e.name === env);
+  const environmentId = matches3[0]?.id;
+  if (matches3.length !== 1 || !environmentId)
+    throw new UsageError("No unique project environment named " + String(env));
+  if (env !== "develop") {
+    const releases = (await list2(prefix + "/releases")).filter((r) => r.commit === commit);
+    if (releases.length !== 1)
+      throw new UsageError("No unique recent release for that commit");
+    const result = await api2("/promotions", { path: "targeted", targets, environment: environmentId, release: releases[0].id });
+    ports.emit({ promotion: result.id, state: result.state });
+    return;
+  }
+  const p = await api2(prefix);
+  const base = (project2) => project2.settings?.developmentBranch ?? ports.env.PRAXIS_DEVELOPMENT_PILOT_BRANCH;
+  const branch = base(p);
+  if (p.id !== project || !branch || !p.repository.defaultBranch || branch === p.repository.defaultBranch || branch === "main") {
+    throw new UsageError("Enable a separate development branch before fast deployment");
+  }
+  const cwd = await realpath4(ports.cwd);
+  const check2 = async (expected) => {
+    const origin = await run7("git", ["remote", "get-url", "origin"], { cwd }).then((r) => r.stdout.trim(), () => "");
+    let url;
+    try {
+      url = new URL(origin);
+    } catch {
+      throw new UsageError("Expected the Code Space HTTPS origin");
+    }
+    if (p.repository.provider !== "github" || url.origin !== "https://github.com" || url.search || url.hash || url.pathname.replace(/\.git$/, "").toLowerCase() !== "/" + p.repository.fullName.toLowerCase())
+      throw new UsageError("Origin does not match project repository");
+    return verifyDevelopmentSource(cwd, branch, expected);
+  };
+  const catalog = await list2(prefix + "/targets");
+  const workers = [];
+  for (const path3 of targets) {
+    if (!catalog.some((t) => t.path === path3 && !t.archived && t.kind === "worker" && t.destination.type === "cloudflare")) {
+      throw new UsageError("Not an active Cloudflare Worker target: " + path3);
+    }
+    const file2 = join26(cwd, path3, "wrangler.jsonc");
+    if (await realpath4(file2) !== file2)
+      throw new UsageError("Refusing a symlinked Worker config");
+    const config = parseJsonc(await readFile12(file2, "utf8"));
+    if (config.site != null)
+      throw new UsageError("Workers Sites is not supported; declare static assets instead: " + path3);
+    if (!config.name || !/^[a-zA-Z0-9_][\w-]*-develop$/.test(config.name) || config.name.startsWith("deepractice-") || config.name.startsWith("mcp-deepractice-")) {
+      throw new UsageError("Expected an explicit development Worker name for " + path3);
+    }
+    workers.push({ path: path3, worker: config.name });
+  }
+  const initial = await check2();
+  if (!unitId)
+    throw new UsageError("A development Code Space is required");
+  await deployDevelopment(workers, {
+    verify: async (sha) => {
+      if (sha && (await unit2() !== project || base(await api2(prefix)) !== branch))
+        throw new UsageError("Code Space or branch changed");
+      return check2(sha ?? initial);
+    },
+    lock: nodeStartLock({ fetch: ports.fetch, state: { apiUrl: ports.apiUrl, project, environmentId, password: token2 }, who: "development " + unitId }),
+    bundle: async (t, sha, lock) => {
+      const frontend = await buildFrontend(cwd, t.path, sha, buildEnv(ports.env.PATH, ports.env.HOME));
+      const bundle = await buildWorker(cwd, t.path, ports.env.PATH, frontend);
+      if (frontend.assetsDir === null)
+        return bundle;
+      const headers = developmentHeaders(token2, unitId, t, sha, lock);
+      const post = async (step, body, type) => {
+        const res = await ports.fetch(root + prefix + "/development-" + step, {
+          method: "POST",
+          redirect: "error",
+          body,
+          headers: { ...headers, ...type ? { "content-type": type } : {} },
+          signal: AbortSignal.timeout(300000)
+        });
+        if (!res.ok)
+          throw new UsageError(`DevOps static ${step} failed (HTTP ${res.status})` + await responseError(res));
+        return await res.json();
+      };
+      if (t.path.startsWith("apps/console-")) {
+        await publishConsoleScripts(ports.fetch, frontend.assetsDir, async (body) => {
+          await post("cdn", body);
+        });
+      }
+      const set = await collectAssets(frontend.assetsDir);
+      const manifest = Object.fromEntries(set.files.map((file2) => [file2.path, { hash: file2.hash, size: file2.size }]));
+      const session = await post("assets", JSON.stringify({ manifest }), "application/json");
+      return { ...bundle, assets: await uploadAssets(ports.fetch, set, session) };
+    },
+    deploy: (t, sha, id2, bundle) => submitWorker(ports.fetch, root + prefix, token2, unitId, t, sha, id2, bundle),
+    report: (t, sha, version2) => ports.emit({ target: t.path, worker: t.worker, sha, version: version2 })
+  });
+}
+function buildEnv(path3, home) {
+  return { ...path3 ? { PATH: path3 } : {}, ...home ? { HOME: home } : {}, CI: "true", WRANGLER_SEND_METRICS: "false", WRANGLER_LOAD_DOT_ENV: "false" };
+}
+function developmentHeaders(token2, unit2, t, sha, lock) {
+  return {
+    authorization: "Bearer " + token2,
+    "x-development-unit": unit2,
+    "x-development-target": t.path,
+    "x-development-worker": t.worker,
+    "x-development-sha": sha,
+    "x-development-lock": lock
+  };
+}
+async function buildWorker(cwd, target, path3, frontend) {
+  const tmp = await mkdtemp(join26(tmpdir3(), "praxis-develop-"));
+  try {
+    const out = join26(tmp, "dist");
+    const generated = frontend?.generatedConfig ?? null;
+    const config = parseJsonc(await readFile12(generated ?? join26(cwd, target, "wrangler.jsonc"), "utf8"));
+    try {
+      await run7(join26(cwd, "node_modules/.bin/wrangler"), ["deploy", "--dry-run", "--outdir", out, "--config", generated ?? "wrangler.jsonc", "--containers-rollout=none"], {
+        cwd: join26(cwd, target),
+        timeout: 600000,
+        maxBuffer: 8388608,
+        env: { PATH: path3, HOME: tmp, CI: "true", WRANGLER_SEND_METRICS: "false", WRANGLER_LOAD_DOT_ENV: "false" }
+      });
+    } catch {
+      throw new UsageError("Wrangler dry run failed for " + target);
+    }
+    const files = (await outputFiles(out)).sort();
+    if (!files.length)
+      throw new UsageError("Empty Worker bundle for " + target);
+    const main3 = findMain(files, config);
+    let total = 0;
+    const modules = [];
+    for (const name of files) {
+      const bytes = await readFile12(join26(out, name));
+      if (!bytes.length)
+        throw new UsageError("Empty module in Worker bundle: " + name);
+      total += bytes.length;
+      if (total > MAX_BUNDLE_BYTES)
+        throw new UsageError("Worker bundle exceeds 20 MiB: " + target);
+      modules.push({
+        name,
+        type: moduleTypeOf(name, config, main3),
+        content: Uint8Array.from(bytes).buffer
+      });
+    }
+    return { main: main3, modules };
+  } finally {
+    await rm5(tmp, { recursive: true, force: true });
+  }
+}
+function uploadBody(bundle) {
+  if (!bundle.assets && bundle.modules.length === 1 && bundle.main === bundle.modules[0].name && bundle.modules[0].type === "esm") {
+    return { body: bundle.modules[0].content, contentType: "application/javascript" };
+  }
+  const form = new FormData;
+  form.set("manifest", JSON.stringify({
+    main: bundle.main,
+    modules: bundle.modules.map((module) => ({ name: module.name, type: module.type })),
+    ...bundle.assets ? { assets: bundle.assets } : {}
+  }));
+  for (const module of bundle.modules) {
+    form.append("module", new Blob([module.content], { type: MODULE_MIME[module.type] }), module.name);
+  }
+  return { body: form };
+}
+async function submitWorker(send, projectUrl, token2, unit2, t, sha, lock, bundle) {
+  const { body, contentType } = uploadBody(bundle);
+  const response = await send(projectUrl + "/development-deployments", {
+    method: "POST",
+    redirect: "error",
+    body,
+    signal: AbortSignal.timeout(300000),
+    headers: { ...contentType ? { "content-type": contentType } : {}, ...developmentHeaders(token2, unit2, t, sha, lock) }
+  });
+  if (!response.ok) {
+    const detail = await responseError(response);
+    throw new UsageError("DevOps development deployment failed (HTTP " + response.status + ")" + detail);
+  }
+  const result = await response.json();
+  if (result?.worker !== t.worker || result.sha !== sha || result.percentage !== 100 || typeof result.version !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(result.version)) {
+    throw new UsageError("DevOps did not confirm 100% traffic for the expected Worker revision");
+  }
+  return result.version;
+}
+var run7, MAX_BUNDLE_BYTES, MAX_BUNDLE_MODULES = 1024, MODULE_MIME, MODULE_EXTENSIONS;
+var init_deploy_selected = __esm(() => {
+  init_types();
+  init_pure();
+  init_change();
+  init_pure3();
+  init_adapters();
+  init_development_deploy();
+  init_development_assets();
+  init_development_source();
+  run7 = promisify4(execFile5);
+  MAX_BUNDLE_BYTES = 20 * 1024 * 1024;
+  MODULE_MIME = {
+    esm: "application/javascript+module",
+    commonjs: "application/javascript",
+    text: "text/plain",
+    "compiled-wasm": "application/wasm",
+    buffer: "application/octet-stream"
+  };
+  MODULE_EXTENSIONS = {
+    ".js": "esm",
+    ".mjs": "esm",
+    ".cjs": "commonjs",
+    ".wasm": "compiled-wasm",
+    ".bin": "buffer",
+    ".txt": "text",
+    ".yaml": "text",
+    ".yml": "text",
+    ".json": "text",
+    ".html": "text",
+    ".htm": "text",
+    ".css": "text",
+    ".md": "text",
+    ".xml": "text",
+    ".svg": "text",
+    ".csv": "text"
+  };
+});
+
+// ../cli/src/devops/adapters/isolated-config-manifest.ts
+var reviewedConfigs;
+var init_isolated_config_manifest = __esm(() => {
+  reviewedConfigs = {
+    "integration/apps/account": { sha256: "aef6eb8321d34b3d16b61ea6bf2958cbab0c9f96183827c53e8531118727137b" },
+    "integration/apps/admin": { sha256: "599e50058da4e8cf005a5bbae6063c040098a7c49d52fef4462ec2f7a8682a82" },
+    "integration/apps/api": { sha256: "aa8c7bd286243c81c40da2461f726f0b422b3aa83ecf382c77b4a6a1f0565203" },
+    "integration/apps/blog": { sha256: "823f578ebedabc2f0765399e976288307f684fc75b57f7ba89b7d288247c7225" },
+    "integration/apps/cdn": { sha256: "1bf911a21ed59d3088aeb0f4929cf6637132eee9732abe5e2def1b518d508c60" },
+    "integration/apps/console-agents": { sha256: "2dd61ee90cf90acbda4dcfecda890ad2cd78aec92be3b2c910433b0e615093f2" },
+    "integration/apps/console-automation": { sha256: "887e008fc583761423d2138ebcb4cb8929245ad36fb251fcac5300d27f7d9f8c" },
+    "integration/apps/console-canvas": { sha256: "fda39d13f49b8fb728b0626be5dfda2c821508d95b84f9dc3459cc59cff3203b" },
+    "integration/apps/console-cognition": { sha256: "ca46ce6d344627a88997b435468947d9aa022d158d96cf9c49aa6a52ade155a6" },
+    "integration/apps/console-core": { sha256: "0dc3f7e7095e720010f5c1aea37b813cc76b8f629b11965ae59eb1f9cff0e0f8" },
+    "integration/apps/console-cut": { sha256: "b5bb74731d77dcd613a6698f15ba12600a10891e0666b23cc3726406d820c289" },
+    "integration/apps/console-data": { sha256: "fdefb59efdee0c874854a80a98fbeb33417d4db6552e7b2d05bda6bc4b25fcf2" },
+    "integration/apps/console-models": { sha256: "46b2a0aec1ebbc297e2c8ab3d9c778ec7ca1bf27b21390e4e4f55b3eae528038" },
+    "integration/apps/console-preview": { sha256: "4b5135c8b49addf8ceb8c1a433bb8faf5a160d95c9b6d457bac68059592d3442" },
+    "integration/apps/console-router": { sha256: "2819c8c49893151482da8f38875c6dad0ceaa0e0f3b22427bc92247ca3c76963" },
+    "integration/apps/console-tickets": { sha256: "e2a4af94793e15f0a6c6ebde3715d87b01b682ca29f81fe9f64fb0e94e7d3891" },
+    "integration/apps/console-workbench": { sha256: "7e5ddd0faa2bb48f9ae9bb785e68910b633412a0ace0ecb51f32697a6f8b6494" },
+    "integration/apps/docs": { sha256: "ed90ee42a3554efc4c6718dda7ab4d77b75e08ac8b0860f059cbbd738c086e2e" },
+    "integration/apps/gateway": { sha256: "d267af7b4316eabad6502076f1ac424d969743c67eb28e1ce0c9120e4278dc6e" },
+    "integration/apps/pay": { sha256: "315e627ccd8efeae02a5961301691d6f9f797aa23e2eb4c8dab779190ff2109b" },
+    "integration/apps/praxis-advisor": { sha256: "8e6396ccca7b308dbd4641ebfc6a5b5d1fe08ba1fa0cdc021ada92729bc57b65" },
+    "integration/apps/praxis-work": { sha256: "d01f5b1c47d65f9fdfa7aa11146d9f88efcb5691b63e4671191d49c3e9a96595" },
+    "integration/apps/realtime": { sha256: "ebbbd017c1bd1220466009cd3c8d83db4ea1ab4ada14afa40fd0d75505b40d9e" },
+    "integration/apps/usercontent": { sha256: "f4fe43389a6e7ea42cc97f26ab611109306991fcaae81e8001805325b0432963" },
+    "integration/apps/www": { sha256: "b9a5785391381e8dff95b9bea9ddc3cf74099f94bf385187a5f04f28a8ea7669" },
+    "integration/services/agent-channel": { sha256: "d1ea8a983b486c16510e41ddbe5cbd4523f2600514d11b1396fec7a087987694" },
+    "integration/services/agent": { sha256: "a9be9b32dd92cf722444021faea40293b43780ee197eea2f4423f00dc964f95a" },
+    "integration/services/application-outbound": { sha256: "de5811138916544af9898ae60b712055cd53141f901dd352d26cb6ae8e3a82ac" },
+    "integration/services/application-usage": { sha256: "78712264691861ffa4b71e7b341e7ee091f4c770c18d7b0cda86f122c751d2a0" },
+    "integration/services/application": { sha256: "75826ded61b154a9f01f2f178d29dafd2b69386ef3378e7ec8b66589fc7a7633" },
+    "integration/services/automation": { sha256: "83d5abe39df9b85a15d45762cf9661ff27b550cc28e8496a696e19ab491ff74d" },
+    "integration/services/billing": { sha256: "b4a2e7e30af28d1f790992f81b691bb6c6c24186bf8562ffd1ca856ae7bb2d45" },
+    "integration/services/browser": { sha256: "8dcb09c1de084511aa8d211ce8e938bb75a53ef4bf77861c3855ce1d18a916f9" },
+    "integration/services/canvas-render": { sha256: "cb2de43fa3cedcf0ced1289c91c18ae1afb396d4cc22a5a99694117e3214772c" },
+    "integration/services/canvas-vectorize": { sha256: "e50f5ad100114df34f4b8e0d88132e373ca5fc6caec8136f2bcfcc671f1fa087" },
+    "integration/services/canvas": { sha256: "ab9698c405d32e3eb184c1cf8f4a8857ea21d506d29cdf345d885c03581c4773" },
+    "integration/services/compute": { sha256: "3e30f87a8163604dbc95e57ba9a7f5e0b54ae3d9d14aaa5e58808f120eb66c9c" },
+    "integration/services/config": { sha256: "42a6e06cdae09f7a3be2659785835a36458feece6cf163a4be4c3768344b1da6" },
+    "integration/services/content": { sha256: "24917d32fde168a2b5bc195721d9cf8041b51cea6d3fb616973612a239d66085" },
+    "integration/services/crm": { sha256: "ea87a2c94c79c1150f89e765a35865ec9820fa086c145ee78c534daeb13d2bc3" },
+    "integration/services/customer": { sha256: "45ffbe778ebf79fb5c70f7980c8ad33cb36ec7a6f26c9b0d72287a3e7d3b7fe9" },
+    "integration/services/cut": { sha256: "0840b1e523728d2eb4280ac658e62da8517c249a0ed2d1b7bd72f947084fc8d3" },
+    "integration/services/database": { sha256: "08755c151406198301bbe3f43ca7cba753aa201ef724d04333d735f0a7eaf658" },
+    "integration/services/devops": { sha256: "6ab8853f33fef016797438d768c1e42df06ba51564c12a7415a4422a70f6a4e2" },
+    "integration/services/eventbus": { sha256: "fd9a5e2c7e9a9914179eae801acf24dd9ad7e02d3c5ea32d92223b61b6ca89db" },
+    "integration/services/feedback": { sha256: "9a6ffc71c0ad1a0ce18a984b431ab490e6ab63394e316aad5d54626c525439b0" },
+    "integration/services/file-us": { sha256: "8880afccc206b81effe57e83c68dc7b4d56cede67b5f94ef70ceb6b653be17cb" },
+    "integration/services/file": { sha256: "7305a4d22eed6118415baaff67b0f2d9b561988c22c2a7fa7965ebb95cca86a0" },
+    "integration/services/function": { sha256: "d00ab161720c9f592f9e4494cb545e327e2b1b1c3392987a73e6b2845126c943" },
+    "integration/services/identity": { sha256: "10b233c6576085e4b0a32f69629c83207556021a397fcec400ba77eb9024a0cf" },
+    "integration/services/knowledge": { sha256: "2baf2af5cc1f978a53414b5ca43888edc8720d1a6793be44409543adf150cd94" },
+    "integration/services/lakehouse": { sha256: "3587c305ea1f3ee301312376dd3a339f5f2704fd89dec36463ce0deb825c7d28" },
+    "integration/services/media-streams": { sha256: "37ac6e3a1734e07dc91af95910f81dd3357a486348c135a369059f63d5927a07" },
+    "integration/services/media": { sha256: "2b17d2961ab9a3d355a68e30bef8095ddf5f8bfebff2e577299d1309576c305b" },
+    "integration/services/meta": { sha256: "df8dd6fbcd9add138a5fbee3c9596ad832d0ccbcd5fc6735d362a44ff748ed18" },
+    "integration/services/notification": { sha256: "25de7499d2c990538a778f63954197fe36a4ad54a54e2bf5c3a07ffaae99e83c" },
+    "integration/services/ontology": { sha256: "e5ca3e4bae5ac1282d818a6a6258f66ad68a8c3bcbbbe0662ee5139b51738f70" },
+    "integration/services/ops": { sha256: "f3c92e8b8dcec59fb7bef6ffabfa6f70ee48cfeafd5b8bfa306a44ee81a047c6" },
+    "integration/services/registry": { sha256: "f961d3f5c08685cff674d0056aaf213b4aaa7a3c3e5381df9d2bd9be70a440d5" },
+    "integration/services/router-text": { sha256: "fde5de0c04a48d55e03fd2a858f8dd84956525063aad6fb9122affd30b19efba" },
+    "integration/services/router": { sha256: "785f080897b77cd60916dfb50d8fc797ec9973e2e818e4028767495a173059ef" },
+    "integration/services/sandbox-network": { sha256: "ebfc64866ead396c4f8fef9d19a1cd47004b8ec7b255fcf6db55ae03d2a3538b" },
+    "integration/services/sandbox-sync": { sha256: "b341b0541bc98bd9ed6e7532fda8f56f6a0fcfba0d42d3f6be0d4b076b73503d" },
+    "integration/services/sandbox-volume": { sha256: "babdeca00ccbc43797ff6a41f3b60164eeeaa75d5204d4bc146b96985fd5d609" },
+    "integration/services/sandbox": { sha256: "362f00a5d585792241f919e663c63468c5a9693fade04cbd4c221af9d55d23c7" },
+    "integration/services/search": { sha256: "4f7b98ecca1fedd2b25d5f2d8f32687a2dc29c6b5d78a48aa3245d5bd139b0db" },
+    "integration/services/share": { sha256: "407a25de0726919fac1c7ef5b6478c8681c3a47271b1f508f91790c917bb6d9f" },
+    "integration/services/studio-render": { sha256: "50e6a3c556dc82e529b7e20279e292c195cdfa3a09745fe68c2b5d18954387b4" },
+    "integration/services/studio": { sha256: "ecb5dbc5831d5920525bf71a344778c31184465161570e46bb2593af18ea6b75" },
+    "integration/services/testbed": { sha256: "900fdc25962a0acab1b7a76b2892da8da6dce5554e73e49f9238b66997c71365" },
+    "integration/services/ticket": { sha256: "a8ad3dc3f30523c74e638bf63cbf34fbf4b9b866b03aaefa837414992989b04e" },
+    "integration/services/vault": { sha256: "1182599846bc978262690df7061f6243a78d1a4af91b694bdd29295e53b49e6c" },
+    "integration/services/watchdog": { sha256: "c13dc40a467729444222573c113f9abfab91bd12bc72bdcc0370d3f873875b30" },
+    "integration/services/workforce": { sha256: "51aaafc6466b5ad58404f4c1e1d56fe852e61bf280e00e42f5d107d39b180447" }
+  };
+});
+
+// ../cli/src/devops/adapters/isolated-config.ts
+import { createHash as createHash15 } from "node:crypto";
+function canonical(v) {
+  if (Array.isArray(v))
+    return "[" + v.map(canonical).join(",") + "]";
+  if (record2(v))
+    return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+  if (v === null || typeof v === "string" || typeof v === "boolean" || typeof v === "number" && Number.isFinite(v))
+    return JSON.stringify(v);
+  throw new Error("expected JSON");
+}
+function isolatedConfigDigest(target, environment2, wrangler) {
+  if (!/^(apps|services)\/[a-z0-9][a-z0-9-]*$/.test(target) || !/^[a-z][a-z0-9-]*$/.test(environment2) || ["develop", "production"].includes(environment2) || !record2(wrangler.env) || !Object.hasOwn(wrangler.env, environment2))
+    return null;
+  const block = wrangler.env[environment2];
+  if (!record2(block) || typeof wrangler.name !== "string" || !wrangler.name.endsWith("-develop") || block.name !== wrangler.name.replace(/-develop$/, "-" + environment2) || block.workers_dev !== false || block.preview_urls !== false || !record2(block.vars) || block.vars.DEPLOY_ENV !== environment2)
+    return null;
+  for (const [key2, value] of Object.entries(wrangler.env)) {
+    if (key2 !== environment2 && record2(value) && value.name === block.name)
+      return null;
+  }
+  const inherited = Object.fromEntries(Object.entries(wrangler).filter(([key2]) => !nonInheritable.has(key2)));
+  try {
+    return createHash15("sha256").update(canonical({ target, environment: environment2, inherited, block })).digest("hex");
+  } catch {
+    return null;
+  }
+}
+function isolatedConfigAllowed(target, environment2, wrangler) {
+  const approval = reviewedConfigs[environment2 + "/" + target]?.sha256;
+  return typeof approval === "string" && approval === isolatedConfigDigest(target, environment2, wrangler);
+}
+var record2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v), nonInheritable;
+var init_isolated_config = __esm(() => {
+  init_isolated_config_manifest();
+  nonInheritable = new Set([
+    "$schema",
+    "env",
+    "vars",
+    "secrets",
+    "define",
+    "durable_objects",
+    "workflows",
+    "kv_namespaces",
+    "cloudchamber",
+    "containers",
+    "send_email",
+    "queues",
+    "connect",
+    "r2_buckets",
+    "d1_databases",
+    "vectorize",
+    "ai_search_namespaces",
+    "ai_search",
+    "agent_memory",
+    "hyperdrive",
+    "services",
+    "analytics_engine_datasets",
+    "dispatch_namespaces",
+    "mtls_certificates",
+    "streaming_tail_consumers",
+    "unsafe",
+    "browser",
+    "analytics",
+    "ai",
+    "images",
+    "stream",
+    "media",
+    "pipelines",
+    "secrets_store_secrets",
+    "artifacts",
+    "unsafe_hello_world",
+    "flagship",
+    "worker_loaders",
+    "ratelimits",
+    "vpc_services",
+    "vpc_networks",
+    "version_metadata"
+  ]);
+});
+
+// ../cli/src/devops/adapters/denylist.ts
+function denylistEntriesOf(text4) {
+  return text4.split(`
+`).map((line) => line.trim()).filter((line) => line !== "" && !line.startsWith("#"));
+}
+function isDenylisted(name, denylist) {
+  return denylist.some((entry) => entry.endsWith("*") ? name.startsWith(entry.slice(0, -1)) : name === entry);
+}
+
+// ../cli/src/devops/adapters/images.ts
+import { createHash as createHash16 } from "node:crypto";
+import { dirname as dirname16, resolve as resolve19 } from "node:path";
+function containerSpecs(config) {
+  const specs = [];
+  for (const entry of recs(config.containers)) {
+    const className = str2(entry.class_name), image = str2(entry.image);
+    if (className === undefined || image === undefined)
+      return { ok: false, failure: `container ${JSON.stringify(entry)} names no class_name and image` };
+    specs.push({ className, dockerfile: image, context: str2(entry.image_build_context) ?? image.split("/").slice(0, -1).join("/") });
+  }
+  return { ok: true, specs };
+}
+function globRegex(pattern) {
+  let source = "^";
+  for (let i2 = 0;i2 < pattern.length; i2++) {
+    const char = pattern[i2];
+    if (char === "*") {
+      if (pattern[i2 + 1] === "*") {
+        i2++;
+        if (pattern[i2 + 1] === "/") {
+          i2++;
+          source += "(?:[^/]+/)*";
+        } else
+          source += ".*";
+      } else
+        source += "[^/]*";
+    } else if (char === "?")
+      source += "[^/]";
+    else
+      source += char.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp(`${source}$`);
+}
+function ignoreRules2(text4) {
+  const rules = [];
+  for (const raw of text4.split(`
+`)) {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#"))
+      continue;
+    const negated = line.startsWith("!");
+    const body = (negated ? line.slice(1) : line).trim().replace(/^\/+/, "").replace(/\/+$/, "");
+    if (body === "")
+      continue;
+    rules.push({ text: body, regex: globRegex(body), negated });
+  }
+  return rules;
+}
+function matches3(rule, path3) {
+  if (rule.regex.test(path3))
+    return true;
+  const segments = path3.split("/");
+  for (let depth = 1;depth < segments.length; depth++)
+    if (rule.regex.test(segments.slice(0, depth).join("/")))
+      return true;
+  return false;
+}
+function admittedBy(text4, path3) {
+  if (text4 === null)
+    return true;
+  let admitted = true;
+  for (const rule of ignoreRules2(text4))
+    if (matches3(rule, path3))
+      admitted = rule.negated;
+  return admitted;
+}
+function isEnvdBinary(path3) {
+  return path3.split("/").pop() === "praxis-envd";
+}
+async function contextFiles(ports, contextDir, dockerignore, dockerfile) {
+  const candidates2 = new Set;
+  for (const source of copySources(dockerfile)) {
+    if (isEnvdBinary(source)) {
+      candidates2.add(source);
+      continue;
+    }
+    const inside4 = await ports.listFiles(resolve19(contextDir, source));
+    if (inside4.length === 0)
+      candidates2.add(source);
+    else
+      for (const file2 of inside4)
+        candidates2.add(`${source}/${file2}`);
+  }
+  const paths = [...candidates2].filter((path3) => admittedBy(dockerignore, path3)).sort();
+  return { paths: paths.filter((path3) => !isEnvdBinary(path3)), envdPath: paths.find(isEnvdBinary) ?? null };
+}
+function imageDigest(input) {
+  const hash4 = createHash16("sha256");
+  const add = (path3, content) => {
+    hash4.update(JSON.stringify([path3, content.length]) + `
+`).update(content);
+  };
+  add("Dockerfile", input.dockerfile);
+  if (input.dockerignore !== null)
+    add("Dockerfile.dockerignore", input.dockerignore);
+  for (const path3 of [...input.sources.keys()].sort())
+    add(path3, input.sources.get(path3));
+  if (input.envdPath !== null)
+    add(input.envdPath, input.envdSourceHash);
+  return hash4.digest("hex");
+}
+function imageTag(digest2) {
+  return digest2.slice(0, 16);
+}
+function imageRepository(wranglerName, dockerfile) {
+  const suffix = "-develop";
+  if (wranglerName === undefined || !wranglerName.endsWith(suffix) || wranglerName.length === suffix.length)
+    return null;
+  return repositoryIn(wranglerName.slice(0, -suffix.length), dockerfile);
+}
+function isolatedImageRepository(workerName, dockerfile) {
+  return workerName === undefined ? null : repositoryIn(workerName, dockerfile);
+}
+function repositoryIn(prefix, dockerfile) {
+  const segments = dockerfile.split("/");
+  const directory = segments.length >= 2 ? segments[segments.length - 2] : undefined;
+  if (directory === undefined || directory === "" || directory === "." || directory === "..")
+    return null;
+  return `${prefix}-${directory}`;
+}
+function registryReference(accountId, repository, tag) {
+  return `registry.cloudflare.com/${accountId}/${repository}:${tag}`;
+}
+function deployConfig(wrangler, images) {
+  const document = structuredClone(wrangler);
+  const replace = (config) => {
+    delete config.build;
+    for (const entry of recs(config.containers)) {
+      const source = str2(entry.image);
+      const reference = source === undefined ? undefined : images.get(source);
+      if (reference !== undefined)
+        entry.image = reference;
+    }
+  };
+  replace(document);
+  const env = document.env;
+  if (isRec(env)) {
+    for (const block of Object.values(env))
+      if (isRec(block))
+        replace(block);
+  }
+  return document;
+}
+function ghcrMirrorOf(repository, tag) {
+  return GHCR_MIRRORED_REPOSITORIES.has(repository) ? `ghcr.io/deepraxis/${repository}:${tag}` : null;
+}
+function mirrorPushArgs(local, mirror) {
+  return [["tag", local, mirror], ["push", mirror]];
+}
+function dockerBuildArgs(dockerfile, tag, context) {
+  return ["build", "--platform", "linux/amd64", "--provenance=false", "--load", "-f", dockerfile, "-t", tag, context];
+}
+function envdLayerOf(dockerfile) {
+  return `${dirname16(dockerfile)}/${ENVD_LAYER_DOCKERFILE}`;
+}
+function dockerBuildLayerArgs(dockerfile, tag, context, baseImage) {
+  return ["build", "--platform", "linux/amd64", "--provenance=false", "--load", "--build-arg", `BASE_IMAGE=${baseImage}`, "-f", dockerfile, "-t", tag, context];
+}
+function registryLoginScript() {
+  return `npx wrangler containers registries credentials ${CLOUDFLARE_REGISTRY} --pull | docker login --username v1 --password-stdin ${CLOUDFLARE_REGISTRY}`;
+}
+async function layeredIdentity(ports, input) {
+  const baseDockerfile = baseDockerfileOf(input.dockerfile), envdDockerfile = envdLayerOf(input.dockerfile);
+  const baseText = await ports.read(baseDockerfile), envdText = await ports.read(envdDockerfile);
+  if (baseText === null || envdText === null)
+    return null;
+  const sourcesOf = async (paths) => {
+    const sources = new Map;
+    for (const path3 of paths) {
+      const content = await ports.read(`${input.context}/${path3}`);
+      if (content === null)
+        return { ok: false, failure: `the build context of ${input.dockerfile} admits ${path3}, which does not exist` };
+      sources.set(path3, content);
+    }
+    return { ok: true, sources };
+  };
+  const baseIgnore = await ports.read(`${baseDockerfile}.dockerignore`) ?? input.dockerignore;
+  const stable = await contextFiles(ports, input.context, baseIgnore, baseText);
+  if (stable.envdPath !== null)
+    return { ok: false, failure: `${baseDockerfile} copies the daemon binary (${stable.envdPath}); it belongs in ${ENVD_LAYER_DOCKERFILE}, or every daemon change rebuilds the base` };
+  const stableSources = await sourcesOf(stable.paths);
+  if (!stableSources.ok)
+    return stableSources;
+  const baseTag = `base-${imageTag(imageDigest({ dockerfile: baseText, dockerignore: baseIgnore, sources: stableSources.sources, envdSourceHash: "", envdPath: null }))}`;
+  const envdIgnore = await ports.read(`${envdDockerfile}.dockerignore`) ?? input.dockerignore;
+  const thin = await contextFiles(ports, input.context, envdIgnore, envdText);
+  if (thin.envdPath === null)
+    return { ok: false, failure: `${envdDockerfile} copies no daemon binary; the image would not change with the daemon` };
+  const thinSources = await sourcesOf(thin.paths);
+  if (!thinSources.ok)
+    return thinSources;
+  const digest2 = imageDigest({ dockerfile: `${envdText}
+# praxis-base ${baseTag}
+`, dockerignore: envdIgnore, sources: thinSources.sources, envdSourceHash: await ports.envdSourceHash(), envdPath: thin.envdPath });
+  return { ok: true, digest: digest2, baseTag, baseDockerfile, envdDockerfile };
+}
+function containersPushArgs(tag) {
+  return ["wrangler", "containers", "push", tag];
+}
+function parseRegistryListing(stdout) {
+  const parsed = JSON.parse(stdout);
+  const references = new Set;
+  for (const entry of recs(parsed)) {
+    const name = str2(entry.name);
+    if (name === undefined)
+      continue;
+    for (const tag of Array.isArray(entry.tags) ? entry.tags : [])
+      if (typeof tag === "string")
+        references.add(`${name}:${tag}`);
+  }
+  return references;
+}
+async function readRegistry(ports, root, repositories) {
+  const existing = new Set;
+  for (const repository of repositories) {
+    const args = ["wrangler", "containers", "images", "list", "--json", "--filter", repository];
+    let listing = await ports.execCapture("npx", args, root);
+    for (const wait of LISTING_BACKOFF_MS) {
+      if (listing.code === 0)
+        break;
+      ports.out(`container images: the registry query for ${repository} exited ${listing.code}; asking again in ${wait / 1000}s`);
+      await sleepFor(ports, wait);
+      listing = await ports.execCapture("npx", args, root);
+    }
+    if (listing.code !== 0)
+      return { ok: false, failure: `wrangler containers images list exited ${listing.code} while checking ${repository} (${LISTING_BACKOFF_MS.length + 1} attempts)` };
+    try {
+      for (const reference of parseRegistryListing(listing.stdout))
+        existing.add(reference);
+    } catch (error) {
+      return { ok: false, failure: `wrangler containers images list --json did not answer JSON: ${error instanceof Error ? error.message : String(error)}` };
+    }
+  }
+  return { ok: true, existing };
+}
+function withDockerEnv(ports, docker) {
+  return {
+    ...ports,
+    exec: (cmd, args, cwd, env) => ports.exec(cmd, args, cwd, { ...docker, ...env }),
+    execCapture: (cmd, args, cwd, env) => ports.execCapture(cmd, args, cwd, { ...docker, ...env }),
+    ...ports.mirrorPush === undefined ? {} : { mirrorPush: (local, mirror, env) => ports.mirrorPush(local, mirror, { ...docker, ...env }) }
+  };
+}
+async function imageSources(ports, input) {
+  const { root, target, wrangler, environment: environment2 } = input;
+  const config = effectiveConfig(wrangler, environment2);
+  const specs = containerSpecs(config);
+  if (!specs.ok)
+    return specs;
+  const targetDir2 = `${root}/${target}`;
+  const sources = [];
+  for (const spec of specs.specs) {
+    const repository = input.isolated === true ? isolatedImageRepository(str2(config.name), spec.dockerfile) : imageRepository(str2(wrangler.name), spec.dockerfile);
+    if (repository === null)
+      return { ok: false, failure: `cannot derive an environment-independent image name from Worker name ${JSON.stringify(str2(wrangler.name))} and Dockerfile ${spec.dockerfile}` };
+    const dockerfile = resolve19(targetDir2, spec.dockerfile), context = resolve19(targetDir2, spec.context);
+    const text4 = await ports.read(dockerfile);
+    if (text4 === null)
+      return { ok: false, failure: `the container ${spec.className} names ${spec.dockerfile}, which does not exist` };
+    const dockerignore = await ports.read(`${dockerfile}.dockerignore`);
+    const layered = await layeredIdentity(ports, { dockerfile, context, dockerignore });
+    if (layered !== null) {
+      if (!layered.ok)
+        return layered;
+      sources.push({ spec, dockerfile, context, repository, digest: layered.digest, layered: { baseTag: layered.baseTag, baseDockerfile: layered.baseDockerfile, envdDockerfile: layered.envdDockerfile } });
+      continue;
+    }
+    const context_ = await contextFiles(ports, context, dockerignore, text4);
+    const files = new Map;
+    for (const path3 of context_.paths) {
+      const content = await ports.read(`${context}/${path3}`);
+      if (content === null)
+        return { ok: false, failure: `the build context of ${spec.dockerfile} admits ${path3}, which does not exist` };
+      files.set(path3, content);
+    }
+    sources.push({
+      spec,
+      dockerfile,
+      context,
+      repository,
+      layered: null,
+      digest: imageDigest({ dockerfile: text4, dockerignore, sources: files, envdSourceHash: await ports.envdSourceHash(), envdPath: context_.envdPath })
+    });
+  }
+  return { ok: true, sources };
+}
+async function imageIdentities(ports, input) {
+  const found = await imageSources(ports, input);
+  return found.ok ? { ok: true, images: found.sources.map((source) => resolvedImage(source, input.accountId)) } : found;
+}
+async function ensureImages(ports, input) {
+  const { root, target, wrangler, environment: environment2, accountId } = input;
+  const config = effectiveConfig(wrangler, environment2);
+  const targetDir2 = `${root}/${target}`;
+  const found = await imageSources(ports, input);
+  if (!found.ok)
+    return found;
+  const { sources } = found;
+  if (sources.length === 0)
+    return { ok: true, images: [] };
+  const existing = await readRegistry(ports, root, [...new Set(sources.map((s) => s.repository))]);
+  if (!existing.ok)
+    return existing;
+  const images = sources.map((source) => resolvedImage(source, accountId));
+  const missing = sources.filter((source) => !existing.existing.has(`${source.repository}:${imageTag(source.digest)}`));
+  if (missing.length === 0) {
+    ports.out(`container images: all ${images.length} already in the registry`);
+    return { ok: true, images };
+  }
+  const docker = await ports.dockerBuilder?.prepare();
+  if (docker !== undefined && !docker.ok)
+    return { ok: false, failure: `container images ${missing.map((m) => `${m.repository}:${imageTag(m.digest)}`).join(", ")}: ${docker.failure}` };
+  if (docker !== undefined)
+    ports = withDockerEnv(ports, docker.env);
+  const missingBases = new Map;
+  for (const source of missing)
+    if (source.layered !== null && !existing.existing.has(`${source.repository}:${source.layered.baseTag}`))
+      missingBases.set(`${source.repository}:${source.layered.baseTag}`, source.layered.baseTag);
+  const missingTags = [...missing.map((source) => `${source.repository}:${imageTag(source.digest)}`), ...missingBases.keys()];
+  ports.out(phaseMarker("image"));
+  const buildCommand = str2(isRec(config.build) ? config.build.command : undefined);
+  ports.out(`container images: building ${missing.map((m) => `${m.repository}:${imageTag(m.digest)}`).join(", ")}`);
+  if (buildCommand !== undefined) {
+    ports.out(`$ sh -c ${buildCommand}`);
+    const built = await ports.exec("sh", ["-c", buildCommand], targetDir2);
+    if (built !== 0)
+      return { ok: false, failure: `the build.command ${JSON.stringify(buildCommand)} exited ${built} while preparing ${missing.length} image(s)` };
+  }
+  const reclaim = async () => {
+    if (docker !== undefined)
+      return;
+    ports.out(`$ docker ${RECLAIM_IMAGES_ARGS.join(" ")}`);
+    await ports.exec("docker", RECLAIM_IMAGES_ARGS, targetDir2);
+    ports.out(`$ docker ${RECLAIM_CACHE_ARGS.join(" ")}`);
+    if (await ports.exec("docker", RECLAIM_CACHE_ARGS, targetDir2) !== 0) {
+      ports.out(`$ docker ${RECLAIM_ARGS.join(" ")}`);
+      await ports.exec("docker", RECLAIM_ARGS, targetDir2);
+    }
+  };
+  await reclaim();
+  const push = async (tag) => {
+    ports.out(`$ npx ${containersPushArgs(tag).join(" ")}`);
+    let pushed = await ports.exec("npx", containersPushArgs(tag), targetDir2);
+    for (const [index, wait] of PUSH_BACKOFF_MS.entries()) {
+      if (pushed === 0)
+        break;
+      ports.out(`container images: the push of ${tag} exited ${pushed} on attempt ${index + 1} of ${PUSH_BACKOFF_MS.length + 1}; pushing again in ${wait / 1000}s`);
+      await sleepFor(ports, wait);
+      pushed = await ports.exec("npx", containersPushArgs(tag), targetDir2);
+    }
+    return pushed;
+  };
+  let loggedIn = false;
+  const toBuild = [...new Map(missing.map((source) => [`${source.repository}:${imageTag(source.digest)}`, source])).values()];
+  for (const source of toBuild) {
+    const tag = `${source.repository}:${imageTag(source.digest)}`;
+    let build2;
+    if (source.layered === null)
+      build2 = dockerBuildArgs(source.dockerfile, tag, source.context);
+    else {
+      const baseReference = `${source.repository}:${source.layered.baseTag}`;
+      const baseImage = registryReference(accountId, source.repository, source.layered.baseTag);
+      if (missingBases.has(baseReference)) {
+        const baseBuild = dockerBuildArgs(source.layered.baseDockerfile, baseReference, source.context);
+        ports.out(`$ docker ${baseBuild.join(" ")}`);
+        const baseCode = await ports.exec("docker", baseBuild, targetDir2);
+        if (baseCode !== 0) {
+          await reclaim();
+          return { ok: false, failure: `docker build of the stable base ${baseReference} exited ${baseCode}` };
+        }
+        const basePushed = await push(baseReference);
+        if (basePushed !== 0) {
+          await reclaim();
+          return { ok: false, failure: `wrangler containers push ${baseReference} exited ${basePushed} after ${PUSH_BACKOFF_MS.length + 1} attempts` };
+        }
+      } else if (!loggedIn) {
+        const script = registryLoginScript();
+        ports.out(`$ bash -o pipefail -c ${JSON.stringify(script)}`);
+        const login2 = await ports.exec("bash", ["-o", "pipefail", "-c", script], targetDir2);
+        if (login2 !== 0) {
+          await reclaim();
+          return { ok: false, failure: `docker login ${CLOUDFLARE_REGISTRY} exited ${login2} before pulling the stable base ${baseReference}` };
+        }
+        loggedIn = true;
+      }
+      build2 = dockerBuildLayerArgs(source.layered.envdDockerfile, tag, source.context, baseImage);
+    }
+    ports.out(`$ docker ${build2.join(" ")}`);
+    const code2 = await ports.exec("docker", build2, targetDir2);
+    if (code2 !== 0) {
+      await reclaim();
+      return { ok: false, failure: `docker build of ${tag} exited ${code2}` };
+    }
+    const pushed = await push(tag);
+    if (pushed !== 0) {
+      await reclaim();
+      return { ok: false, failure: `wrangler containers push ${tag} exited ${pushed} after ${PUSH_BACKOFF_MS.length + 1} attempts` };
+    }
+    const mirror = ports.mirrorPush === undefined ? null : ghcrMirrorOf(source.repository, imageTag(source.digest));
+    if (mirror !== null) {
+      ports.out(`$ docker push ${mirror}`);
+      const mirrored = await ports.mirrorPush(tag, mirror);
+      if (mirrored !== 0)
+        ports.out(`WARNING: the GHCR mirror push of ${mirror} exited ${mirrored}; the aliyun-spot build cannot pull it`);
+    }
+    await reclaim();
+  }
+  return { ok: true, images };
+}
+function dockerLoginArgs(registry) {
+  return ["login", registry, "-u", "x-access-token", "--password-stdin"];
+}
+function baseDockerfileOf(dockerfile) {
+  return `${dirname16(dockerfile)}/${BASE_DOCKERFILE}`;
+}
+var isRec = (value) => value !== null && typeof value === "object" && !Array.isArray(value), recs = (value) => Array.isArray(value) ? value.filter(isRec) : [], str2 = (value) => typeof value === "string" && value !== "" ? value : undefined, GHCR_MIRRORED_REPOSITORIES, LISTING_BACKOFF_MS, PUSH_BACKOFF_MS, sleepFor = (ports, ms) => (ports.sleep ?? ((wait) => new Promise((done) => setTimeout(done, wait))))(ms), ENVD_LAYER_DOCKERFILE = "Dockerfile.envd", CLOUDFLARE_REGISTRY = "registry.cloudflare.com", RECLAIM_ARGS, RECLAIM_IMAGES_ARGS, BUILD_CACHE_KEEP = "4GB", RECLAIM_CACHE_ARGS, resolvedImage = (source, accountId) => ({
+  className: source.spec.className,
+  image: source.spec.dockerfile,
+  repository: source.repository,
+  tag: imageTag(source.digest),
+  registry: registryReference(accountId, source.repository, imageTag(source.digest))
+}), GHCR_HOST = "ghcr.io", BASE_DOCKERFILE = "Dockerfile.base", CRANE_VERSION = "v0.22.1", CRANE_URL;
+var init_images = __esm(() => {
+  init_src2();
+  GHCR_MIRRORED_REPOSITORIES = new Set(["praxis-sandbox-base"]);
+  LISTING_BACKOFF_MS = [2000, 8000];
+  PUSH_BACKOFF_MS = LISTING_BACKOFF_MS;
+  RECLAIM_ARGS = ["system", "prune", "-af"];
+  RECLAIM_IMAGES_ARGS = ["image", "prune", "-af"];
+  RECLAIM_CACHE_ARGS = ["builder", "prune", "-af", "--keep-storage", BUILD_CACHE_KEEP];
+  CRANE_URL = `https://github.com/google/go-containerregistry/releases/download/${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz`;
+});
+
+// ../cli/src/devops/adapters/isolated-resources.ts
+function identities(group, value, add) {
+  if (typeof value === "string")
+    tokens(value).forEach(add);
+  else if (Array.isArray(value))
+    for (const entry of value)
+      identities(group, entry, add);
+  else if (record3(value))
+    for (const [key2, entry] of Object.entries(value)) {
+      if (!NOT_IDENTITIES.has(key2) && !(key2 === "name" && NAME_IS_BINDING.has(group)))
+        identities(group, entry, add);
+    }
+}
+function hostsOf(block) {
+  const routes = [block.route, ...Array.isArray(block.routes) ? block.routes : []];
+  return routes.flatMap((route) => text4(record3(route) ? route.pattern : route) ?? []).map((pattern) => pattern.replace(/^[a-z*]+:\/\//, "").split("/")[0]);
+}
+function otherEnvironments(configs, environment2, denylist) {
+  const others = new Set, own = new Set, hosts = new Set;
+  for (const config of configs.values())
+    for (const [name, block] of blocksOf(config)) {
+      const add = (token2) => {
+        (name === environment2 ? own : others).add(token2);
+      };
+      for (const [key2, value] of Object.entries(block))
+        if (!NOT_RESOURCES.has(key2))
+          identities(key2, value, add);
+      for (const value of Object.values(record3(block.vars) ? block.vars : {})) {
+        if (typeof value === "string" && value.includes("://"))
+          tokens(value).filter((token2) => token2.includes(".")).forEach(add);
+      }
+      if (name !== environment2)
+        hostsOf(block).forEach((host) => hosts.add(host));
+    }
+  return {
+    find: (value) => tokens(value).find((token2) => others.has(token2) && !own.has(token2) || isDenylisted(token2, denylist)) ?? null,
+    serves: (pattern) => {
+      const [host = ""] = hostsOf({ route: pattern });
+      if (!host.includes("*"))
+        return null;
+      const regex = new RegExp(`^${host.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
+      return [...hosts].find((other) => regex.test(other) && !own.has(other)) ?? null;
+    }
+  };
+}
+function foreignIn(value, reviewed, others) {
+  const known = new Set;
+  const walk2 = (x, visit3, key2 = "") => {
+    if (typeof x === "string")
+      visit3(x, key2);
+    else if (Array.isArray(x))
+      for (const entry of x)
+        walk2(entry, visit3, key2);
+    else if (record3(x))
+      for (const [name, entry] of Object.entries(x))
+        walk2(entry, visit3, name);
+  };
+  walk2(reviewed, (leaf) => known.add(leaf));
+  let found = null;
+  walk2(value, (leaf, key2) => {
+    if (found === null && !NOT_IDENTITIES.has(key2) && !known.has(leaf))
+      found = others.find(leaf) ?? (key2 === "pattern" || key2 === "routes" || key2 === "route" ? others.serves(leaf) : null);
+  });
+  return found;
+}
+function applicationOf(config, environment2, className) {
+  const block = environmentBlock(config, environment2);
+  const entry = (Array.isArray(block.containers) ? block.containers : []).find((item) => record3(item) && item.class_name === className);
+  return text4(record3(entry) ? entry.name : undefined) ?? `${text4(block.name)}-${className}`.toLowerCase();
+}
+function containerConflict(configs, source, environment2, denylist) {
+  const applications = new Map, repositories = new Map;
+  for (const [target, config] of configs)
+    for (const [name, block2] of blocksOf(config)) {
+      if (name === environment2)
+        continue;
+      for (const entry of Array.isArray(block2.containers) ? block2.containers : []) {
+        if (!record3(entry))
+          continue;
+        const image = text4(entry.image), derived = `${text4(config.name)}-${text4(entry.class_name)}${name === "develop" ? "" : `-${name}`}`;
+        applications.set(text4(entry.name) ?? derived.toLowerCase().replace(/ /g, "-"), `${target} ${name}`);
+        const repository = image === undefined ? null : imageRepository(text4(config.name), image);
+        if (repository !== null)
+          repositories.set(repository, `${target} ${name}`);
+      }
+    }
+  const block = environmentBlock(source, environment2);
+  const specs = containerSpecs(block);
+  if (!specs.ok)
+    return specs.failure;
+  for (const spec of specs.specs) {
+    const application = applicationOf(source, environment2, spec.className);
+    if (applications.has(application) || isDenylisted(application, denylist))
+      return `container application ${application} belongs to ${applications.get(application) ?? "legacy production"}`;
+    const repository = isolatedImageRepository(text4(block.name), spec.dockerfile);
+    if (repository !== null && (repositories.has(repository) || isDenylisted(repository, denylist)))
+      return `image repository ${repository} belongs to ${repositories.get(repository) ?? "legacy production"}`;
+  }
+  return null;
+}
+function isolatedContainerConfig(config, environment2) {
+  const { containers: _develop, ...top } = config;
+  const block = environmentBlock(config, environment2);
+  const containers = (Array.isArray(block.containers) ? block.containers : []).map((entry) => record3(entry) ? { ...entry, name: applicationOf(config, environment2, String(entry.class_name)) } : entry);
+  return { ...top, env: { [environment2]: { ...block, containers } } };
+}
+var record3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), text4 = (x) => typeof x === "string" && x !== "" ? x : undefined, NOT_RESOURCES, NOT_IDENTITIES, NAME_IS_BINDING, tokens = (value) => value.split(/[^A-Za-z0-9._-]+/).filter((token2) => /[A-Za-z0-9]/.test(token2)), blocksOf = (config) => [["develop", config], ...Object.entries(record3(config.env) ? config.env : {}).filter((entry) => record3(entry[1]))], environmentBlock = (config, environment2) => {
+  const block = record3(config.env) ? config.env[environment2] : undefined;
+  return record3(block) ? block : {};
+};
+var init_isolated_resources = __esm(() => {
+  init_images();
+  NOT_RESOURCES = new Set([
+    "$schema",
+    "env",
+    "vars",
+    "main",
+    "rules",
+    "assets",
+    "build",
+    "compatibility_date",
+    "compatibility_flags",
+    "observability",
+    "limits",
+    "placement",
+    "triggers",
+    "migrations",
+    "exports",
+    "alias",
+    "define",
+    "minify",
+    "keep_names",
+    "logpush",
+    "no_bundle",
+    "workers_dev",
+    "preview_urls",
+    "version_metadata",
+    "find_additional_modules",
+    "base_dir",
+    "preserve_file_names",
+    "secrets",
+    "upload_source_maps",
+    "jsx_factory",
+    "jsx_fragment",
+    "tsconfig",
+    "python_modules",
+    "dev",
+    "account_id",
+    "cache",
+    "containers"
+  ]);
+  NOT_IDENTITIES = new Set([
+    "binding",
+    "class_name",
+    "entrypoint",
+    "props",
+    "migrations_dir",
+    "migrations_table",
+    "type",
+    "zone_name",
+    "zone_id",
+    "jurisdiction"
+  ]);
+  NAME_IS_BINDING = new Set(["durable_objects", "send_email", "ratelimits", "unsafe", "logfwdr"]);
+});
+
+// ../cli/src/devops/adapters/isolated-redirect.ts
+import { posix as posix7 } from "node:path";
+function viteBuildOf(policy) {
+  const rule = record4(policy) ? policy.viteBuild : undefined;
+  if (!record4(rule) || Object.keys(rule).sort().join() !== "directory,main" || typeof rule.main !== "string" || rule.main === "" || typeof rule.directory !== "string" || !BUILD_OUTPUT.test(rule.directory))
+    return null;
+  return { main: rule.main, directory: rule.directory };
+}
+function redirectTarget(redirectText, redirectPath, targetDir2) {
+  let redirect;
+  try {
+    redirect = JSON.parse(redirectText);
+  } catch {
+    redirect = null;
+  }
+  if (!record4(redirect) || typeof redirect.configPath !== "string")
+    return { refused: "configPath" };
+  const path3 = posix7.resolve(posix7.dirname(redirectPath), redirect.configPath);
+  if (!path3.startsWith(`${targetDir2}/dist/`))
+    return { refused: "configPath" };
+  return { path: path3, noted: Object.entries(redirect).filter(([key2, value]) => key2 !== "configPath" && !nothing(value)).map(([key2]) => `redirect.${key2}`) };
+}
+function same(key2, a, b) {
+  if (key2 !== "triggers" && nothing(a) && nothing(b))
+    return true;
+  if (a === undefined || b === undefined)
+    return false;
+  const trim = (v) => GROUPS.has(key2) && record4(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => !nothing(x))) : v;
+  try {
+    return canonical(trim(a)) === canonical(trim(b));
+  } catch {
+    return false;
+  }
+}
+function redirectDifferences(input, others) {
+  const { targetDir: targetDir2, environment: environment2, source, build: build2, configPath, generated } = input;
+  const block = record4(source.env) ? source.env[environment2] : undefined;
+  if (!record4(block) || !record4(generated))
+    return { refused: "env." + environment2, noted: [] };
+  const reviewed = { ...Object.fromEntries(Object.entries(source).filter(([key2]) => !nonInheritable.has(key2))), ...block };
+  const at3 = (path3) => typeof path3 === "string" && path3 !== "" ? posix7.resolve(posix7.dirname(configPath), path3) : null;
+  if (generated.name !== block.name)
+    return { refused: "name", noted: [] };
+  if (generated.targetEnvironment !== environment2)
+    return { refused: "targetEnvironment", noted: [] };
+  if (!record4(generated.vars) || generated.vars.DEPLOY_ENV !== environment2)
+    return { refused: "vars.DEPLOY_ENV", noted: [] };
+  if (!nothing(generated.containers))
+    return { refused: "containers", noted: [] };
+  const noted = [];
+  const own = `${targetDir2}/wrangler.jsonc`;
+  if (generated.configPath !== own)
+    noted.push("configPath");
+  if (generated.userConfigPath !== own)
+    noted.push("userConfigPath");
+  if (generated.topLevelName !== source.name)
+    noted.push("topLevelName");
+  if (!Array.isArray(generated.definedEnvironments) || canonical([...generated.definedEnvironments].sort()) !== canonical(Object.keys(source.env).sort()))
+    noted.push("definedEnvironments");
+  if (block.main !== build2.main || !at3(generated.main)?.startsWith(`${posix7.dirname(configPath)}/`))
+    noted.push("main");
+  if (generated.no_bundle !== true)
+    noted.push("no_bundle");
+  const assets = record4(generated.assets) ? generated.assets : {}, served = record4(block.assets) ? block.assets : {};
+  if (at3(assets.directory) !== `${targetDir2}/${build2.directory}`)
+    noted.push("assets.directory");
+  for (const key2 of new Set([...Object.keys(assets), ...Object.keys(served)])) {
+    if (key2 !== "directory" && !same(key2, served[key2], assets[key2]))
+      noted.push(`assets.${key2}`);
+  }
+  for (const key2 of [...new Set([...Object.keys(reviewed), ...Object.keys(generated)])].sort()) {
+    if (CHECKED.has(key2) || REPLACED_BY_BUILD.has(key2) || BUILD_FIELDS.has(key2) && reviewed[key2] === undefined)
+      continue;
+    if (same(key2, reviewed[key2], generated[key2]))
+      continue;
+    const foreign = foreignIn({ [key2]: generated[key2] }, reviewed[key2], others);
+    if (foreign !== null)
+      return { refused: `${key2} (${foreign})`, noted };
+    noted.push(key2);
+  }
+  return { refused: null, noted };
+}
+function redirectRecord(input, server) {
+  const { configPath: _config, userConfigPath: _user, ...generated } = input.generated;
+  return `${canonical({ config: posix7.relative(input.targetDir, input.configPath), generated, server })}
+`;
+}
+var record4 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), BUILD_OUTPUT, BUILD_FIELDS, REPLACED_BY_BUILD, CHECKED, nothing = (value) => value === undefined || (Array.isArray(value) ? value.length === 0 : record4(value) && Object.values(value).every(nothing)), GROUPS;
+var init_isolated_redirect = __esm(() => {
+  init_isolated_config();
+  init_isolated_resources();
+  BUILD_OUTPUT = /^dist(?:\/(?!\.{1,2}(?:\/|$))[A-Za-z0-9._-]+)+$/;
+  BUILD_FIELDS = new Set(["rules", "jsx_factory", "jsx_fragment", "python_modules", "upload_source_maps", "dev"]);
+  REPLACED_BY_BUILD = new Set(["rules", "dev"]);
+  CHECKED = new Set([
+    "configPath",
+    "userConfigPath",
+    "topLevelName",
+    "definedEnvironments",
+    "targetEnvironment",
+    "main",
+    "no_bundle",
+    "assets"
+  ]);
+  GROUPS = new Set(["queues", "durable_objects", "logfwdr"]);
+});
+
 // ../cli/src/devops/adapters/isolated-channels.ts
+async function policyOf(ports, root, target, environment2) {
+  const config = await ports.read(root + "/deployment-channels.json");
+  return field(field(config === null ? null : JSON.parse(config), environment2), target);
+}
+async function isolatedViteBuild(ctx, ports) {
+  return viteBuildOf(await policyOf(ports, ctx.root, ctx.target, ctx.environment));
+}
 async function isolatedChannels(ctx, ports, phase) {
   const { root, dir, target, environment: environment2 } = ctx;
   const label = environment2 + " " + target;
@@ -30678,47 +32412,56 @@ async function isolatedChannels(ctx, ports, phase) {
   for (const file2 of declarations) {
     if (await ports.read(dir + "/registrations/" + file2) !== null)
       throw new Error(label + ": unexpected shared registration");
-    const text3 = await ports.read(root + "/" + target + "/" + file2);
-    if (text3 === null)
+    const text5 = await ports.read(root + "/" + target + "/" + file2);
+    if (text5 === null)
       continue;
-    if (!record3(JSON.parse(text3)))
+    if (!record5(JSON.parse(text5)))
       throw new Error(label + ": invalid declaration " + file2);
     if (file2 === "cdn-artifacts.json")
-      readCdnArtifacts(text3);
-    files[file2] = text3;
+      readCdnArtifacts(text5);
+    files[file2] = text5;
   }
   const names2 = Object.keys(files);
   const zone = usesConsoleCdn(ports.zones, target);
-  const config = await ports.read(root + "/deployment-channels.json");
-  const policy = field(field(config === null ? null : JSON.parse(config), environment2), target);
+  const policy = await policyOf(ports, root, target, environment2);
   const report = dir + "/isolated-channels.json";
   if (!names2.length && !zone && policy === undefined) {
     if (await ports.read(report) !== null)
       throw new Error(label + ": stale channel report");
     return [];
   }
-  if (!record3(policy) || Object.keys(policy).some((key2) => !["archiveOnly", "localAssets", "unusedArtifacts"].includes(key2)) || !Array.isArray(policy.archiveOnly) || policy.archiveOnly.length !== names2.length || names2.some((file2) => !policy.archiveOnly.includes(file2))) {
+  if (!record5(policy) || Object.keys(policy).some((key2) => !["archiveOnly", "localAssets", "unusedArtifacts", "viteBuild"].includes(key2)) || !Array.isArray(policy.archiveOnly) || policy.archiveOnly.length !== names2.length || names2.some((file2) => !policy.archiveOnly.includes(file2))) {
     throw new Error(label + ": missing or mismatched archiveOnly policy in deployment-channels.json");
   }
   const notes = names2.map((name) => name + " archived only, not published");
   const artifacts = names2.includes("cdn-artifacts.json");
-  if (zone !== !!policy.localAssets || artifacts !== !!policy.unusedArtifacts)
+  const vite = policy.viteBuild === undefined ? null : viteBuildOf(policy);
+  if (policy.viteBuild !== undefined && vite === null)
+    throw new Error(label + ": invalid viteBuild policy");
+  if ((zone && vite === null) !== !!policy.localAssets || artifacts !== !!policy.unusedArtifacts)
     throw new Error(label + ": missing or stale CDN policy");
-  if (zone || artifacts) {
+  if (zone || artifacts || vite !== null) {
     const wrangler = parseJsonc2(await ports.read(root + "/" + target + "/wrangler.jsonc") ?? "{}");
     const selected = field(field(wrangler, "env"), environment2);
     const main3 = field(selected, "main");
     if (typeof main3 !== "string" || !main3)
       throw new Error(label + ": explicit isolated entry point required");
-    if (zone) {
+    if (vite !== null) {
+      const assets = field(selected, "assets");
+      if (vite.main !== main3)
+        notes.push("viteBuild.main differs from the reviewed main");
+      if (!record5(assets) || Object.hasOwn(assets, "directory"))
+        notes.push("the vite build names the assets directory, not the reviewed assets.directory");
+      notes.push("vite build deploys its generated configuration after comparison with the reviewed one" + (zone ? ", CDN not published" : ""));
+    } else if (zone) {
       const rule = policy.localAssets;
-      if (!record3(rule) || rule.main !== main3 || typeof rule.directory !== "string" || !rule.directory || field(field(selected, "assets"), "directory") !== rule.directory)
+      if (!record5(rule) || rule.main !== main3 || typeof rule.directory !== "string" || !rule.directory || field(field(selected, "assets"), "directory") !== rule.directory)
         throw new Error(label + ": CDN assets required");
       notes.push("local Worker assets only, CDN not published");
     }
     if (artifacts) {
       const rule = policy.unusedArtifacts;
-      if (!record3(rule) || rule.main !== main3 || !Array.isArray(rule.keys) || JSON.stringify(rule.keys) !== JSON.stringify(readCdnArtifacts(files["cdn-artifacts.json"]).map((item) => item.key))) {
+      if (!record5(rule) || rule.main !== main3 || !Array.isArray(rule.keys) || JSON.stringify(rule.keys) !== JSON.stringify(readCdnArtifacts(files["cdn-artifacts.json"]).map((item) => item.key))) {
         throw new Error(label + ": CDN artifacts required");
       }
     }
@@ -30733,201 +32476,12 @@ async function isolatedChannels(ctx, ports, phase) {
     ports.out(label + ": " + note);
   return notes;
 }
-var declarations, record3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), field = (obj, key2) => record3(obj) && Object.hasOwn(obj, key2) ? obj[key2] : undefined;
+var declarations, record5 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), field = (obj, key2) => record5(obj) && Object.hasOwn(obj, key2) ? obj[key2] : undefined;
 var init_isolated_channels = __esm(() => {
   init_src2();
   init_cdn();
+  init_isolated_redirect();
   declarations = ["events.schema.json", "ontology.types.json", "config.schema.json", "lake.schema.json", "cdn-artifacts.json"];
-});
-
-// ../cli/src/devops/adapters/wrangler.ts
-function effectiveConfig(wrangler, environment2) {
-  if (environment2 === "develop")
-    return wrangler;
-  const env = wrangler.env;
-  const block = env !== null && typeof env === "object" ? env[environment2] : undefined;
-  return block !== null && typeof block === "object" ? block : {};
-}
-function scriptNameOf(wrangler, environment2) {
-  const name = effectiveConfig(wrangler, environment2).name;
-  return typeof name === "string" && name !== "" ? name : undefined;
-}
-function namesOf(wrangler, environment2) {
-  const c = effectiveConfig(wrangler, environment2);
-  const queues = c.queues !== null && typeof c.queues === "object" ? c.queues : {};
-  return [
-    ...new Set([
-      ...str(c.name),
-      ...objects(c.d1_databases).flatMap((d) => str(d.database_name)),
-      ...objects(c.r2_buckets).flatMap((b) => str(b.bucket_name)),
-      ...objects(queues.producers).flatMap((q) => str(q.queue)),
-      ...objects(queues.consumers).flatMap((q) => str(q.queue)),
-      ...objects(c.services).flatMap((s) => str(s.service)),
-      ...objects(c.vectorize).flatMap((v) => str(v.index_name)),
-      ...objects(c.workflows).flatMap((w) => str(w.name))
-    ])
-  ];
-}
-function exportsOf(scriptName, configs, environment2) {
-  const names2 = new Set;
-  for (const wrangler of configs.values()) {
-    for (const entry of objects(effectiveConfig(wrangler, environment2).services)) {
-      if (entry.service === scriptName && typeof entry.entrypoint === "string" && entry.entrypoint !== "")
-        names2.add(entry.entrypoint);
-    }
-  }
-  return [...names2].sort();
-}
-function wranglerBuildArgs(environment2, outdir, generatedConfig = false, config, metafile) {
-  return [
-    "wrangler",
-    "deploy",
-    "--dry-run",
-    "--outdir",
-    outdir,
-    ...metafile === undefined ? [] : ["--metafile", metafile],
-    ...config === undefined ? [] : ["-c", config],
-    ...environment2 !== "develop" && !generatedConfig ? ["--env", environment2] : []
-  ];
-}
-function wranglerDeployArgs(environment2, config) {
-  return ["wrangler", "deploy", ...config === undefined ? [] : ["-c", config], ...environment2 !== "develop" ? ["--env", environment2] : []];
-}
-function wranglerD1Args(databaseName2, environment2) {
-  return ["wrangler", "d1", "migrations", "apply", databaseName2, "--remote", ...environment2 !== "develop" ? ["--env", environment2] : []];
-}
-function bundleModuleName(wrangler, environment2) {
-  const main3 = effectiveConfig(wrangler, environment2).main ?? wrangler.main;
-  const base = typeof main3 === "string" ? main3.split("/").pop() : "index.js";
-  return base.replace(/\.(?:[cm]?[jt]sx?)$/, ".js");
-}
-function d1Phase(environment2, mode) {
-  if (mode === "apply-plans")
-    return "before-apply";
-  if (environment2 === "develop")
-    return "before-plan";
-  return "listed-only";
-}
-function scheduleGaps(gaps) {
-  const d1 = [];
-  const placement = [];
-  const queueConsumers = [];
-  const warnings = [];
-  const native = [];
-  for (const gap of gaps) {
-    switch (gap.kind) {
-      case "d1-migrations":
-        d1.push(gap);
-        break;
-      case "placement":
-        placement.push(gap);
-        break;
-      case "queue-consumer":
-        queueConsumers.push(gap);
-        break;
-      case "vectorize-index":
-        warnings.push(`gap not filled: vectorize index ${gap.indexName} (${gap.binding}) must exist; create it by API`);
-        break;
-      case "container":
-        native.push(`container ${gap.className} (${gap.image})`);
-        break;
-      case "native-binding":
-        native.push(`${gap.type} binding ${gap.binding}`);
-        break;
-      case "analytics-engine-dataset":
-        warnings.push(`gap not filled: analytics engine dataset ${gap.dataset} (${gap.binding})`);
-        break;
-    }
-  }
-  return { d1, placement, queueConsumers, warnings, native };
-}
-var objects = (value) => Array.isArray(value) ? value.filter((v) => v !== null && typeof v === "object") : [], str = (value) => typeof value === "string" && value !== "" ? [value] : [];
-
-// ../cli/src/devops/adapters/frontend.ts
-import { createHash as createHash13 } from "node:crypto";
-import { posix as posix6 } from "node:path";
-function reExportedViteConfig(source) {
-  const match = /export\s*\{\s*default\s*\}\s*from\s*["']([^"']+)["']/.exec(source);
-  return match ? match[1] : null;
-}
-function isGeneratedViteConfig(source) {
-  return /["'](?:vinext|@cloudflare\/vite-plugin)["']/.test(source);
-}
-function hasWorkerBuild(packageJson) {
-  if (packageJson === null)
-    return false;
-  try {
-    const scripts = JSON.parse(packageJson).scripts;
-    return scripts !== null && typeof scripts === "object" && typeof scripts["build:worker"] === "string";
-  } catch {
-    return false;
-  }
-}
-function assetsDirectoryOf(config) {
-  const assets = config.assets;
-  const directory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
-  return typeof directory === "string" && directory !== "" ? directory : null;
-}
-function buildScriptOf(packageJson) {
-  if (packageJson === null)
-    return null;
-  let scripts;
-  try {
-    scripts = JSON.parse(packageJson).scripts;
-  } catch {
-    return null;
-  }
-  const has = (name) => scripts !== null && typeof scripts === "object" && typeof scripts[name] === "string" && String(scripts[name]).trim() !== "";
-  return has("build:worker") ? "build:worker" : has("build") ? "build" : null;
-}
-function buildEnvOf(input) {
-  const vars = effectiveConfig(input.wrangler, input.environment).vars;
-  const env = { CLOUDFLARE_ENV: input.environment === "develop" ? "" : input.environment };
-  if (vars !== null && typeof vars === "object") {
-    for (const [key2, value] of Object.entries(vars))
-      if (key2.startsWith("NEXT_PUBLIC_") && typeof value === "string")
-        env[key2] = value;
-  }
-  if (input.commit !== "") {
-    const identity2 = (salt) => createHash13("sha256").update(`${salt}\x00${input.commit}\x00${input.target}`).digest("hex").slice(0, 32);
-    env.PRAXIS_DEVOPS_BUILD_ID = input.commit;
-    env.__VINEXT_SHARED_RSC_COMPATIBILITY_ID = identity2("rsc-compatibility");
-    env.__VINEXT_SHARED_RSC_BUILD_IDENTITY = identity2("rsc-build");
-  }
-  return env;
-}
-function viteOutputsOf(targetDir2) {
-  return [`${targetDir2}/dist`, `${targetDir2}/.wrangler/deploy`];
-}
-function redirectedConfigPath(redirectText, redirectPath) {
-  let parsed;
-  try {
-    parsed = JSON.parse(redirectText);
-  } catch {
-    return null;
-  }
-  const configPath = parsed !== null && typeof parsed === "object" ? parsed.configPath : undefined;
-  return typeof configPath === "string" && configPath !== "" ? posix6.resolve(posix6.dirname(redirectPath), configPath) : null;
-}
-function redirectedFacts(config, configPath) {
-  const assets = config.assets;
-  const directory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
-  return {
-    main: typeof config.main === "string" ? config.main : null,
-    assetsDirectory: typeof directory === "string" ? posix6.resolve(posix6.dirname(configPath), directory) : null
-  };
-}
-function extraModulesOf(files, mainModule) {
-  return files.filter((file2) => file2 !== mainModule && file2 !== "README.md" && !file2.endsWith(".map")).sort();
-}
-function assetDigest(files) {
-  const manifest = [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((file2) => `${file2.name}\x00${file2.sha256}
-`).join("");
-  return createHash13("sha256").update(manifest).digest("hex");
-}
-var VITE_CONFIG_FILES, REDIRECT_FILE = ".wrangler/deploy/config.json";
-var init_frontend = __esm(() => {
-  VITE_CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 });
 
 // ../cli/src/devops/adapters/cloudflare-envelope.ts
@@ -30963,7 +32517,7 @@ function cloudflareApi(fetchFn, env, cache = noCache, sleep4 = (ms) => new Promi
     if (!token2)
       throw new Error("CLOUDFLARE_API_TOKEN is not set");
     const method = init.method ?? "GET";
-    const run7 = async () => {
+    const run8 = async () => {
       const response = await fetchFn(`${API}${path3}`, { ...init, headers: { authorization: `Bearer ${token2}`, ...init.headers ?? {} } });
       const body = await readCloudflareEnvelope(response);
       if (response.status !== 404 && (!response.ok || body?.success === false || body === null)) {
@@ -30971,7 +32525,7 @@ function cloudflareApi(fetchFn, env, cache = noCache, sleep4 = (ms) => new Promi
       }
       return { status: response.status, result: body?.result };
     };
-    return withTransientRetry(`cloudflare-api ${method} ${operationPath(path3)}`, run7, {
+    return withTransientRetry(`cloudflare-api ${method} ${operationPath(path3)}`, run8, {
       idempotent: true,
       retries: RETRIES,
       baseDelayMs: 2000,
@@ -31084,420 +32638,6 @@ var init_cloudflare = __esm(() => {
   init_cloudflare_envelope();
   noCache = { read: async () => null, write: async () => {} };
   SCRIPT_LIST_TTL_MS = 10 * 60000;
-});
-
-// ../cli/src/devops/adapters/images.ts
-import { createHash as createHash14 } from "node:crypto";
-import { dirname as dirname15, resolve as resolve18 } from "node:path";
-function containerSpecs(config) {
-  const specs = [];
-  for (const entry of recs(config.containers)) {
-    const className = str2(entry.class_name), image = str2(entry.image);
-    if (className === undefined || image === undefined)
-      return { ok: false, failure: `container ${JSON.stringify(entry)} names no class_name and image` };
-    specs.push({ className, dockerfile: image, context: str2(entry.image_build_context) ?? image.split("/").slice(0, -1).join("/") });
-  }
-  return { ok: true, specs };
-}
-function globRegex(pattern) {
-  let source = "^";
-  for (let i2 = 0;i2 < pattern.length; i2++) {
-    const char = pattern[i2];
-    if (char === "*") {
-      if (pattern[i2 + 1] === "*") {
-        i2++;
-        if (pattern[i2 + 1] === "/") {
-          i2++;
-          source += "(?:[^/]+/)*";
-        } else
-          source += ".*";
-      } else
-        source += "[^/]*";
-    } else if (char === "?")
-      source += "[^/]";
-    else
-      source += char.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp(`${source}$`);
-}
-function ignoreRules(text3) {
-  const rules = [];
-  for (const raw of text3.split(`
-`)) {
-    const line = raw.trim();
-    if (line === "" || line.startsWith("#"))
-      continue;
-    const negated = line.startsWith("!");
-    const body = (negated ? line.slice(1) : line).trim().replace(/^\/+/, "").replace(/\/+$/, "");
-    if (body === "")
-      continue;
-    rules.push({ text: body, regex: globRegex(body), negated });
-  }
-  return rules;
-}
-function matches3(rule, path3) {
-  if (rule.regex.test(path3))
-    return true;
-  const segments = path3.split("/");
-  for (let depth = 1;depth < segments.length; depth++)
-    if (rule.regex.test(segments.slice(0, depth).join("/")))
-      return true;
-  return false;
-}
-function admittedBy(text3, path3) {
-  if (text3 === null)
-    return true;
-  let admitted = true;
-  for (const rule of ignoreRules(text3))
-    if (matches3(rule, path3))
-      admitted = rule.negated;
-  return admitted;
-}
-function isEnvdBinary(path3) {
-  return path3.split("/").pop() === "praxis-envd";
-}
-async function contextFiles(ports, contextDir, dockerignore, dockerfile) {
-  const candidates2 = new Set;
-  for (const source of copySources(dockerfile)) {
-    if (isEnvdBinary(source)) {
-      candidates2.add(source);
-      continue;
-    }
-    const inside4 = await ports.listFiles(resolve18(contextDir, source));
-    if (inside4.length === 0)
-      candidates2.add(source);
-    else
-      for (const file2 of inside4)
-        candidates2.add(`${source}/${file2}`);
-  }
-  const paths = [...candidates2].filter((path3) => admittedBy(dockerignore, path3)).sort();
-  return { paths: paths.filter((path3) => !isEnvdBinary(path3)), envdPath: paths.find(isEnvdBinary) ?? null };
-}
-function imageDigest(input) {
-  const hash3 = createHash14("sha256");
-  const add = (path3, content) => {
-    hash3.update(JSON.stringify([path3, content.length]) + `
-`).update(content);
-  };
-  add("Dockerfile", input.dockerfile);
-  if (input.dockerignore !== null)
-    add("Dockerfile.dockerignore", input.dockerignore);
-  for (const path3 of [...input.sources.keys()].sort())
-    add(path3, input.sources.get(path3));
-  if (input.envdPath !== null)
-    add(input.envdPath, input.envdSourceHash);
-  return hash3.digest("hex");
-}
-function imageTag(digest2) {
-  return digest2.slice(0, 16);
-}
-function imageRepository(wranglerName, dockerfile) {
-  const suffix = "-develop";
-  if (wranglerName === undefined || !wranglerName.endsWith(suffix) || wranglerName.length === suffix.length)
-    return null;
-  const segments = dockerfile.split("/");
-  const directory = segments.length >= 2 ? segments[segments.length - 2] : undefined;
-  if (directory === undefined || directory === "" || directory === "." || directory === "..")
-    return null;
-  return `${wranglerName.slice(0, -suffix.length)}-${directory}`;
-}
-function registryReference(accountId, repository, tag) {
-  return `registry.cloudflare.com/${accountId}/${repository}:${tag}`;
-}
-function deployConfig(wrangler, images) {
-  const document = structuredClone(wrangler);
-  const replace = (config) => {
-    delete config.build;
-    for (const entry of recs(config.containers)) {
-      const source = str2(entry.image);
-      const reference = source === undefined ? undefined : images.get(source);
-      if (reference !== undefined)
-        entry.image = reference;
-    }
-  };
-  replace(document);
-  const env = document.env;
-  if (isRec(env)) {
-    for (const block of Object.values(env))
-      if (isRec(block))
-        replace(block);
-  }
-  return document;
-}
-function ghcrMirrorOf(repository, tag) {
-  return GHCR_MIRRORED_REPOSITORIES.has(repository) ? `ghcr.io/deepraxis/${repository}:${tag}` : null;
-}
-function mirrorPushArgs(local, mirror) {
-  return [["tag", local, mirror], ["push", mirror]];
-}
-function dockerBuildArgs(dockerfile, tag, context) {
-  return ["build", "--platform", "linux/amd64", "--provenance=false", "--load", "-f", dockerfile, "-t", tag, context];
-}
-function envdLayerOf(dockerfile) {
-  return `${dirname15(dockerfile)}/${ENVD_LAYER_DOCKERFILE}`;
-}
-function dockerBuildLayerArgs(dockerfile, tag, context, baseImage) {
-  return ["build", "--platform", "linux/amd64", "--provenance=false", "--load", "--build-arg", `BASE_IMAGE=${baseImage}`, "-f", dockerfile, "-t", tag, context];
-}
-function registryLoginScript() {
-  return `npx wrangler containers registries credentials ${CLOUDFLARE_REGISTRY} --pull | docker login --username v1 --password-stdin ${CLOUDFLARE_REGISTRY}`;
-}
-async function layeredIdentity(ports, input) {
-  const baseDockerfile = baseDockerfileOf(input.dockerfile), envdDockerfile = envdLayerOf(input.dockerfile);
-  const baseText = await ports.read(baseDockerfile), envdText = await ports.read(envdDockerfile);
-  if (baseText === null || envdText === null)
-    return null;
-  const sourcesOf = async (paths) => {
-    const sources = new Map;
-    for (const path3 of paths) {
-      const content = await ports.read(`${input.context}/${path3}`);
-      if (content === null)
-        return { ok: false, failure: `the build context of ${input.dockerfile} admits ${path3}, which does not exist` };
-      sources.set(path3, content);
-    }
-    return { ok: true, sources };
-  };
-  const baseIgnore = await ports.read(`${baseDockerfile}.dockerignore`) ?? input.dockerignore;
-  const stable = await contextFiles(ports, input.context, baseIgnore, baseText);
-  if (stable.envdPath !== null)
-    return { ok: false, failure: `${baseDockerfile} copies the daemon binary (${stable.envdPath}); it belongs in ${ENVD_LAYER_DOCKERFILE}, or every daemon change rebuilds the base` };
-  const stableSources = await sourcesOf(stable.paths);
-  if (!stableSources.ok)
-    return stableSources;
-  const baseTag = `base-${imageTag(imageDigest({ dockerfile: baseText, dockerignore: baseIgnore, sources: stableSources.sources, envdSourceHash: "", envdPath: null }))}`;
-  const envdIgnore = await ports.read(`${envdDockerfile}.dockerignore`) ?? input.dockerignore;
-  const thin = await contextFiles(ports, input.context, envdIgnore, envdText);
-  if (thin.envdPath === null)
-    return { ok: false, failure: `${envdDockerfile} copies no daemon binary; the image would not change with the daemon` };
-  const thinSources = await sourcesOf(thin.paths);
-  if (!thinSources.ok)
-    return thinSources;
-  const digest2 = imageDigest({ dockerfile: `${envdText}
-# praxis-base ${baseTag}
-`, dockerignore: envdIgnore, sources: thinSources.sources, envdSourceHash: await ports.envdSourceHash(), envdPath: thin.envdPath });
-  return { ok: true, digest: digest2, baseTag, baseDockerfile, envdDockerfile };
-}
-function containersPushArgs(tag) {
-  return ["wrangler", "containers", "push", tag];
-}
-function parseRegistryListing(stdout) {
-  const parsed = JSON.parse(stdout);
-  const references = new Set;
-  for (const entry of recs(parsed)) {
-    const name = str2(entry.name);
-    if (name === undefined)
-      continue;
-    for (const tag of Array.isArray(entry.tags) ? entry.tags : [])
-      if (typeof tag === "string")
-        references.add(`${name}:${tag}`);
-  }
-  return references;
-}
-async function readRegistry(ports, root, repositories) {
-  const existing = new Set;
-  for (const repository of repositories) {
-    const args = ["wrangler", "containers", "images", "list", "--json", "--filter", repository];
-    let listing = await ports.execCapture("npx", args, root);
-    for (const wait of LISTING_BACKOFF_MS) {
-      if (listing.code === 0)
-        break;
-      ports.out(`container images: the registry query for ${repository} exited ${listing.code}; asking again in ${wait / 1000}s`);
-      await sleepFor(ports, wait);
-      listing = await ports.execCapture("npx", args, root);
-    }
-    if (listing.code !== 0)
-      return { ok: false, failure: `wrangler containers images list exited ${listing.code} while checking ${repository} (${LISTING_BACKOFF_MS.length + 1} attempts)` };
-    try {
-      for (const reference of parseRegistryListing(listing.stdout))
-        existing.add(reference);
-    } catch (error) {
-      return { ok: false, failure: `wrangler containers images list --json did not answer JSON: ${error instanceof Error ? error.message : String(error)}` };
-    }
-  }
-  return { ok: true, existing };
-}
-function withDockerEnv(ports, docker) {
-  return {
-    ...ports,
-    exec: (cmd, args, cwd, env) => ports.exec(cmd, args, cwd, { ...docker, ...env }),
-    execCapture: (cmd, args, cwd, env) => ports.execCapture(cmd, args, cwd, { ...docker, ...env }),
-    ...ports.mirrorPush === undefined ? {} : { mirrorPush: (local, mirror, env) => ports.mirrorPush(local, mirror, { ...docker, ...env }) }
-  };
-}
-async function ensureImages(ports, input) {
-  const { root, target, wrangler, environment: environment2, accountId } = input;
-  const config = effectiveConfig(wrangler, environment2);
-  const specs = containerSpecs(config);
-  if (!specs.ok)
-    return specs;
-  if (specs.specs.length === 0)
-    return { ok: true, images: [] };
-  const targetDir2 = `${root}/${target}`;
-  const sources = [];
-  for (const spec of specs.specs) {
-    const repository = imageRepository(str2(wrangler.name), spec.dockerfile);
-    if (repository === null)
-      return { ok: false, failure: `cannot derive an environment-independent image name from Worker name ${JSON.stringify(str2(wrangler.name))} and Dockerfile ${spec.dockerfile}` };
-    const dockerfile = resolve18(targetDir2, spec.dockerfile), context = resolve18(targetDir2, spec.context);
-    const text3 = await ports.read(dockerfile);
-    if (text3 === null)
-      return { ok: false, failure: `the container ${spec.className} names ${spec.dockerfile}, which does not exist` };
-    const dockerignore = await ports.read(`${dockerfile}.dockerignore`);
-    const layered = await layeredIdentity(ports, { dockerfile, context, dockerignore });
-    if (layered !== null) {
-      if (!layered.ok)
-        return layered;
-      sources.push({ spec, dockerfile, context, repository, digest: layered.digest, layered: { baseTag: layered.baseTag, baseDockerfile: layered.baseDockerfile, envdDockerfile: layered.envdDockerfile } });
-      continue;
-    }
-    const context_ = await contextFiles(ports, context, dockerignore, text3);
-    const files = new Map;
-    for (const path3 of context_.paths) {
-      const content = await ports.read(`${context}/${path3}`);
-      if (content === null)
-        return { ok: false, failure: `the build context of ${spec.dockerfile} admits ${path3}, which does not exist` };
-      files.set(path3, content);
-    }
-    sources.push({
-      spec,
-      dockerfile,
-      context,
-      repository,
-      layered: null,
-      digest: imageDigest({ dockerfile: text3, dockerignore, sources: files, envdSourceHash: await ports.envdSourceHash(), envdPath: context_.envdPath })
-    });
-  }
-  const existing = await readRegistry(ports, root, [...new Set(sources.map((s) => s.repository))]);
-  if (!existing.ok)
-    return existing;
-  const images = sources.map((source) => ({
-    className: source.spec.className,
-    image: source.spec.dockerfile,
-    repository: source.repository,
-    tag: imageTag(source.digest),
-    registry: registryReference(accountId, source.repository, imageTag(source.digest))
-  }));
-  const missing = sources.filter((source) => !existing.existing.has(`${source.repository}:${imageTag(source.digest)}`));
-  if (missing.length === 0) {
-    ports.out(`container images: all ${images.length} already in the registry`);
-    return { ok: true, images };
-  }
-  const docker = await ports.dockerBuilder?.prepare();
-  if (docker !== undefined && !docker.ok)
-    return { ok: false, failure: `container images ${missing.map((m) => `${m.repository}:${imageTag(m.digest)}`).join(", ")}: ${docker.failure}` };
-  if (docker !== undefined)
-    ports = withDockerEnv(ports, docker.env);
-  const missingBases = new Map;
-  for (const source of missing)
-    if (source.layered !== null && !existing.existing.has(`${source.repository}:${source.layered.baseTag}`))
-      missingBases.set(`${source.repository}:${source.layered.baseTag}`, source.layered.baseTag);
-  const missingTags = [...missing.map((source) => `${source.repository}:${imageTag(source.digest)}`), ...missingBases.keys()];
-  ports.out(phaseMarker("image"));
-  const buildCommand = str2(isRec(config.build) ? config.build.command : undefined);
-  ports.out(`container images: building ${missing.map((m) => `${m.repository}:${imageTag(m.digest)}`).join(", ")}`);
-  if (buildCommand !== undefined) {
-    ports.out(`$ sh -c ${buildCommand}`);
-    const built = await ports.exec("sh", ["-c", buildCommand], targetDir2);
-    if (built !== 0)
-      return { ok: false, failure: `the build.command ${JSON.stringify(buildCommand)} exited ${built} while preparing ${missing.length} image(s)` };
-  }
-  const reclaim = async () => {
-    if (docker !== undefined)
-      return;
-    ports.out(`$ docker ${RECLAIM_IMAGES_ARGS.join(" ")}`);
-    await ports.exec("docker", RECLAIM_IMAGES_ARGS, targetDir2);
-    ports.out(`$ docker ${RECLAIM_CACHE_ARGS.join(" ")}`);
-    if (await ports.exec("docker", RECLAIM_CACHE_ARGS, targetDir2) !== 0) {
-      ports.out(`$ docker ${RECLAIM_ARGS.join(" ")}`);
-      await ports.exec("docker", RECLAIM_ARGS, targetDir2);
-    }
-  };
-  await reclaim();
-  const push = async (tag) => {
-    ports.out(`$ npx ${containersPushArgs(tag).join(" ")}`);
-    let pushed = await ports.exec("npx", containersPushArgs(tag), targetDir2);
-    for (const [index, wait] of PUSH_BACKOFF_MS.entries()) {
-      if (pushed === 0)
-        break;
-      ports.out(`container images: the push of ${tag} exited ${pushed} on attempt ${index + 1} of ${PUSH_BACKOFF_MS.length + 1}; pushing again in ${wait / 1000}s`);
-      await sleepFor(ports, wait);
-      pushed = await ports.exec("npx", containersPushArgs(tag), targetDir2);
-    }
-    return pushed;
-  };
-  let loggedIn = false;
-  const toBuild = [...new Map(missing.map((source) => [`${source.repository}:${imageTag(source.digest)}`, source])).values()];
-  for (const source of toBuild) {
-    const tag = `${source.repository}:${imageTag(source.digest)}`;
-    let build2;
-    if (source.layered === null)
-      build2 = dockerBuildArgs(source.dockerfile, tag, source.context);
-    else {
-      const baseReference = `${source.repository}:${source.layered.baseTag}`;
-      const baseImage = registryReference(accountId, source.repository, source.layered.baseTag);
-      if (missingBases.has(baseReference)) {
-        const baseBuild = dockerBuildArgs(source.layered.baseDockerfile, baseReference, source.context);
-        ports.out(`$ docker ${baseBuild.join(" ")}`);
-        const baseCode = await ports.exec("docker", baseBuild, targetDir2);
-        if (baseCode !== 0) {
-          await reclaim();
-          return { ok: false, failure: `docker build of the stable base ${baseReference} exited ${baseCode}` };
-        }
-        const basePushed = await push(baseReference);
-        if (basePushed !== 0) {
-          await reclaim();
-          return { ok: false, failure: `wrangler containers push ${baseReference} exited ${basePushed} after ${PUSH_BACKOFF_MS.length + 1} attempts` };
-        }
-      } else if (!loggedIn) {
-        const script = registryLoginScript();
-        ports.out(`$ bash -o pipefail -c ${JSON.stringify(script)}`);
-        const login2 = await ports.exec("bash", ["-o", "pipefail", "-c", script], targetDir2);
-        if (login2 !== 0) {
-          await reclaim();
-          return { ok: false, failure: `docker login ${CLOUDFLARE_REGISTRY} exited ${login2} before pulling the stable base ${baseReference}` };
-        }
-        loggedIn = true;
-      }
-      build2 = dockerBuildLayerArgs(source.layered.envdDockerfile, tag, source.context, baseImage);
-    }
-    ports.out(`$ docker ${build2.join(" ")}`);
-    const code2 = await ports.exec("docker", build2, targetDir2);
-    if (code2 !== 0) {
-      await reclaim();
-      return { ok: false, failure: `docker build of ${tag} exited ${code2}` };
-    }
-    const pushed = await push(tag);
-    if (pushed !== 0) {
-      await reclaim();
-      return { ok: false, failure: `wrangler containers push ${tag} exited ${pushed} after ${PUSH_BACKOFF_MS.length + 1} attempts` };
-    }
-    const mirror = ports.mirrorPush === undefined ? null : ghcrMirrorOf(source.repository, imageTag(source.digest));
-    if (mirror !== null) {
-      ports.out(`$ docker push ${mirror}`);
-      const mirrored = await ports.mirrorPush(tag, mirror);
-      if (mirrored !== 0)
-        ports.out(`WARNING: the GHCR mirror push of ${mirror} exited ${mirrored}; the aliyun-spot build cannot pull it`);
-    }
-    await reclaim();
-  }
-  return { ok: true, images };
-}
-function dockerLoginArgs(registry) {
-  return ["login", registry, "-u", "x-access-token", "--password-stdin"];
-}
-function baseDockerfileOf(dockerfile) {
-  return `${dirname15(dockerfile)}/${BASE_DOCKERFILE}`;
-}
-var isRec = (value) => value !== null && typeof value === "object" && !Array.isArray(value), recs = (value) => Array.isArray(value) ? value.filter(isRec) : [], str2 = (value) => typeof value === "string" && value !== "" ? value : undefined, GHCR_MIRRORED_REPOSITORIES, LISTING_BACKOFF_MS, PUSH_BACKOFF_MS, sleepFor = (ports, ms) => (ports.sleep ?? ((wait) => new Promise((done) => setTimeout(done, wait))))(ms), ENVD_LAYER_DOCKERFILE = "Dockerfile.envd", CLOUDFLARE_REGISTRY = "registry.cloudflare.com", RECLAIM_ARGS, RECLAIM_IMAGES_ARGS, BUILD_CACHE_KEEP = "4GB", RECLAIM_CACHE_ARGS, GHCR_HOST = "ghcr.io", BASE_DOCKERFILE = "Dockerfile.base", CRANE_VERSION = "v0.22.1", CRANE_URL;
-var init_images = __esm(() => {
-  init_src2();
-  GHCR_MIRRORED_REPOSITORIES = new Set(["praxis-sandbox-base"]);
-  LISTING_BACKOFF_MS = [2000, 8000];
-  PUSH_BACKOFF_MS = LISTING_BACKOFF_MS;
-  RECLAIM_ARGS = ["system", "prune", "-af"];
-  RECLAIM_IMAGES_ARGS = ["image", "prune", "-af"];
-  RECLAIM_CACHE_ARGS = ["builder", "prune", "-af", "--keep-storage", BUILD_CACHE_KEEP];
-  CRANE_URL = `https://github.com/google/go-containerregistry/releases/download/${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz`;
 });
 
 // ../cli/src/devops/adapters/contract.ts
@@ -31633,16 +32773,16 @@ function collectBindings(config, own, assetsDir) {
     bindings.push({ type: "browser", name: config.browser.binding });
   for (const entry of recs2(config.d1_databases)) {
     const name = str3(entry.binding) ?? "?";
-    const id = str3(entry.database_id);
-    if (id === undefined) {
+    const id2 = str3(entry.database_id);
+    if (id2 === undefined) {
       unresolved(name, "d1 binding has no database_id");
       continue;
     }
-    bindings.push({ type: "d1", name, database_id: id });
+    bindings.push({ type: "d1", name, database_id: id2 });
     gaps.push({
       kind: "d1-migrations",
       binding: name,
-      databaseName: str3(entry.database_name) ?? id,
+      databaseName: str3(entry.database_name) ?? id2,
       migrationsDir: str3(entry.migrations_dir) ?? "migrations"
     });
   }
@@ -31688,12 +32828,12 @@ function collectBindings(config, own, assetsDir) {
     bindings.push({ type: "images", name: config.images.binding });
   for (const entry of recs2(config.kv_namespaces)) {
     const name = str3(entry.binding) ?? "?";
-    const id = str3(entry.id);
-    if (id === undefined) {
+    const id2 = str3(entry.id);
+    if (id2 === undefined) {
       unresolved(name, "kv binding has no id");
       continue;
     }
-    bindings.push({ type: "kv_namespace", name, namespace_id: id });
+    bindings.push({ type: "kv_namespace", name, namespace_id: id2 });
   }
   if (isRec2(config.media) && str3(config.media.binding))
     bindings.push({ type: "media", name: config.media.binding });
@@ -32076,14 +33216,14 @@ function nativeDeclaration(config, isolated = false) {
     return null;
   const gaps = [];
   for (const entry of recs2(config.d1_databases)) {
-    const id = str3(entry.database_id);
-    if (id === undefined)
+    const id2 = str3(entry.database_id);
+    if (id2 === undefined)
       continue;
-    gaps.push({ kind: "d1-migrations", binding: str3(entry.binding) ?? "?", databaseName: str3(entry.database_name) ?? id, migrationsDir: str3(entry.migrations_dir) ?? "migrations" });
+    gaps.push({ kind: "d1-migrations", binding: str3(entry.binding) ?? "?", databaseName: str3(entry.database_name) ?? id2, migrationsDir: str3(entry.migrations_dir) ?? "migrations" });
   }
   return { reasons, gaps };
 }
-var bundleRootOf = (mainFile) => mainFile.includes("/") ? mainFile.slice(0, mainFile.lastIndexOf("/") + 1) : "", WORKER_ADDRESS = "cloudflare_workers_script.worker", WORKER_REF = "${cloudflare_workers_script.worker.script_name}", INHERITABLE, NON_BINDING_KEYS, KNOWN_UNSUPPORTED, isRec2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value), recs2 = (value) => Array.isArray(value) ? value.filter(isRec2) : [], str3 = (value) => typeof value === "string" && value !== "" ? value : undefined, sanitize = (text3) => text3.replace(/[^A-Za-z0-9_]/g, "_"), contentTypeOf2 = (file2) => {
+var bundleRootOf = (mainFile) => mainFile.includes("/") ? mainFile.slice(0, mainFile.lastIndexOf("/") + 1) : "", WORKER_ADDRESS = "cloudflare_workers_script.worker", WORKER_REF = "${cloudflare_workers_script.worker.script_name}", INHERITABLE, NON_BINDING_KEYS, KNOWN_UNSUPPORTED, isRec2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value), recs2 = (value) => Array.isArray(value) ? value.filter(isRec2) : [], str3 = (value) => typeof value === "string" && value !== "" ? value : undefined, sanitize = (text5) => text5.replace(/[^A-Za-z0-9_]/g, "_"), contentTypeOf2 = (file2) => {
   if (/\.(m?js)$/.test(file2))
     return "application/javascript+module";
   if (file2.endsWith(".cjs"))
@@ -32179,20 +33319,20 @@ var init_generate2 = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/build-inputs.ts
-import { isAbsolute as isAbsolute8, relative as relative8, resolve as resolve19 } from "node:path";
-function metafileInputPaths(text3, workingDir) {
-  if (text3 === null)
+import { isAbsolute as isAbsolute8, relative as relative8, resolve as resolve20 } from "node:path";
+function metafileInputPaths(text5, workingDir) {
+  if (text5 === null)
     return { ok: false, reason: "the bundle wrote no metafile" };
   let value;
   try {
-    value = JSON.parse(text3);
+    value = JSON.parse(text5);
   } catch {
     return { ok: false, reason: "the metafile is not JSON" };
   }
   const inputs = value !== null && typeof value === "object" ? value.inputs : undefined;
   if (inputs === null || typeof inputs !== "object" || Array.isArray(inputs))
     return { ok: false, reason: "the metafile has no inputs" };
-  const paths = Object.keys(inputs).filter((key2) => !NAMESPACED.test(key2)).map((key2) => resolve19(workingDir, key2));
+  const paths = Object.keys(inputs).filter((key2) => !NAMESPACED.test(key2)).map((key2) => resolve20(workingDir, key2));
   return paths.length === 0 ? { ok: false, reason: "the metafile lists no input file" } : { ok: true, paths };
 }
 function repositoryInputs(paths, root, realpaths) {
@@ -32228,10 +33368,10 @@ function viteInputPaths(texts) {
   const planned = new Set;
   const finished = new Set;
   const paths = new Set;
-  for (const text3 of texts) {
+  for (const text5 of texts) {
     let value;
     try {
-      value = JSON.parse(text3);
+      value = JSON.parse(text5);
     } catch {
       return { ok: false, reason: "a front-end module record is not JSON" };
     }
@@ -32276,18 +33416,18 @@ function parseDockerBuilder(raw) {
   } catch {
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot is not JSON" };
   }
-  const record4 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  const record6 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   for (const field2 of ["host", "ca", "cert", "key"])
-    if (typeof record4[field2] !== "string" || record4[field2].trim() === "")
+    if (typeof record6[field2] !== "string" || record6[field2].trim() === "")
       return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: `DOCKER_BUILDER_INVALID: the \`docker-builder\` slot has no \`${field2}\`` };
-  const host = record4.host.trim();
+  const host = record6.host.trim();
   if (!/^tcp:\/\/[^\s/]+:\d+$/.test(host))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` host must look like tcp://<address>:<port>" };
-  const power = [record4.instance, record4.region];
+  const power = [record6.instance, record6.region];
   if (power.some((value) => value !== undefined) && !power.every((value) => typeof value === "string" && value.trim() !== ""))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot needs `instance` and `region` together, as non-empty strings" };
-  const machine = typeof record4.instance === "string" ? { instance: record4.instance.trim(), region: record4.region.trim() } : {};
-  return { ok: true, config: { host, ca: record4.ca, cert: record4.cert, key: record4.key, ...machine } };
+  const machine = typeof record6.instance === "string" ? { instance: record6.instance.trim(), region: record6.region.trim() } : {};
+  return { ok: true, config: { host, ca: record6.ca, cert: record6.cert, key: record6.key, ...machine } };
 }
 function dockerClientEnv(host, certDir, extra = {}) {
   return { DOCKER_HOST: host, DOCKER_TLS_VERIFY: "1", DOCKER_CERT_PATH: certDir, ...extra };
@@ -32487,9 +33627,9 @@ function rpcParams(params) {
 function asString(value) {
   return typeof value === "string" && value !== "" ? value : undefined;
 }
-function parseObject(text3) {
+function parseObject(text5) {
   try {
-    const parsed = JSON.parse(text3);
+    const parsed = JSON.parse(text5);
     return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : undefined;
   } catch (error) {
     if (error instanceof SyntaxError)
@@ -32502,11 +33642,11 @@ function isSuccessCode(code2) {
     return true;
   return code2 === 200 || typeof code2 === "string" && ["200", "success", "ok"].includes(code2.trim().toLowerCase());
 }
-function errorOf(status, body, text3, action) {
+function errorOf(status, body, text5, action) {
   const code2 = asString(body?.Code) ?? asString(body?.code);
   const detail = asString(body?.Message) ?? asString(body?.message);
   const requestId = asString(body?.RequestId) ?? asString(body?.requestId);
-  const message2 = detail ?? (text3 === "" ? `HTTP ${status}` : text3.slice(0, 500));
+  const message2 = detail ?? (text5 === "" ? `HTTP ${status}` : text5.slice(0, 500));
   return new AliyunApiError(status, code2, `${code2 === undefined ? "" : `${code2}: `}${message2}`, requestId, action);
 }
 async function rpcCall(call3) {
@@ -32539,10 +33679,10 @@ async function rpcCall(call3) {
   } catch (error) {
     throw new AliyunApiError(0, undefined, error instanceof Error ? error.message : "the request failed", undefined, call3.action);
   }
-  const text3 = await response.text().catch(() => "");
-  const body = parseObject(text3);
+  const text5 = await response.text().catch(() => "");
+  const body = parseObject(text5);
   if (!response.ok || body === undefined || !isSuccessCode(body.Code ?? body.code)) {
-    throw errorOf(response.status, body, text3, call3.action);
+    throw errorOf(response.status, body, text5, call3.action);
   }
   return body;
 }
@@ -32703,7 +33843,7 @@ async function withCloudflareRetry(options) {
 }
 async function abortableSleep(ms, signal) {
   signal?.throwIfAborted();
-  await new Promise((resolve20, reject) => {
+  await new Promise((resolve21, reject) => {
     const timer = setTimeout(finish, ms);
     const abort = () => finish(signal?.reason ?? new DOMException("Aborted", "AbortError"));
     function finish(error) {
@@ -32712,7 +33852,7 @@ async function abortableSleep(ms, signal) {
       if (error !== undefined)
         reject(error);
       else
-        resolve20();
+        resolve21();
     }
     signal?.addEventListener("abort", abort, { once: true });
   });
@@ -32742,19 +33882,19 @@ var init_cf_registry = __esm(() => {
 
 // ../cli/src/devops/adapters/real-ports.ts
 import { spawn as spawn5 } from "node:child_process";
-import { createHash as createHash15 } from "node:crypto";
+import { createHash as createHash17 } from "node:crypto";
 import { createReadStream as createReadStream2, existsSync as existsSync5 } from "node:fs";
-import { copyFile, mkdir as mkdir9, mkdtemp as mkdtemp2, readdir as readdir4, readFile as readFile12, realpath as realpath5, rm as rm5, writeFile as writeFile11 } from "node:fs/promises";
+import { copyFile, mkdir as mkdir9, mkdtemp as mkdtemp2, readdir as readdir5, readFile as readFile13, realpath as realpath5, rm as rm6, writeFile as writeFile11 } from "node:fs/promises";
 import { rmSync as rmSync3 } from "node:fs";
 import { tmpdir as tmpdir4 } from "node:os";
-import { dirname as dirname16, join as join25 } from "node:path";
+import { dirname as dirname17, join as join27 } from "node:path";
 function nodePorts() {
   const listFiles = async (base) => {
     const out = [];
-    const walk = async (rel) => {
+    const walk2 = async (rel) => {
       let entries;
       try {
-        entries = await readdir4(rel === "" ? base : `${base}/${rel}`, { withFileTypes: true });
+        entries = await readdir5(rel === "" ? base : `${base}/${rel}`, { withFileTypes: true });
       } catch {
         return;
       }
@@ -32763,12 +33903,12 @@ function nodePorts() {
         if (entry.isSymbolicLink())
           throw new Error(`Symlink in ${base}: ${name}`);
         if (entry.isDirectory())
-          await walk(name);
+          await walk2(name);
         else if (entry.isFile())
           out.push(name);
       }
     };
-    await walk("");
+    await walk2("");
     return out.sort();
   };
   return {
@@ -32812,18 +33952,18 @@ function nodePorts() {
     },
     read: async (path3) => {
       try {
-        return await readFile12(path3, "utf8");
+        return await readFile13(path3, "utf8");
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir9(dirname16(path3), { recursive: true });
+      await mkdir9(dirname17(path3), { recursive: true });
       await writeFile11(path3, content);
     },
     sha256: async (path3) => {
       try {
-        return createHash15("sha256").update(await readFile12(path3)).digest("hex");
+        return createHash17("sha256").update(await readFile13(path3)).digest("hex");
       } catch {
         return null;
       }
@@ -32837,15 +33977,15 @@ function nodePorts() {
     },
     list: async (dir) => {
       try {
-        return (await readdir4(dir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
+        return (await readdir5(dir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
       } catch {
         return [];
       }
     },
-    remove: (path3) => rm5(path3, { recursive: true, force: true }),
+    remove: (path3) => rm6(path3, { recursive: true, force: true }),
     listFiles,
     hashFile: async (path3) => {
-      const md5 = createHash15("md5"), sha = createHash15("sha256");
+      const md5 = createHash17("md5"), sha = createHash17("sha256");
       let size = 0;
       for await (const chunk of createReadStream2(path3)) {
         md5.update(chunk);
@@ -32858,7 +33998,7 @@ function nodePorts() {
   };
 }
 function nodeDockerBuilderIo(environment2 = process.env) {
-  const run7 = (cmd, args, env, timeoutMs) => new Promise((done) => {
+  const run8 = (cmd, args, env, timeoutMs) => new Promise((done) => {
     let stdout = "", stderr = "", timedOut = false;
     let child;
     try {
@@ -32890,19 +34030,19 @@ function nodeDockerBuilderIo(environment2 = process.env) {
   });
   return {
     makeDir: async () => {
-      const dir = await mkdtemp2(join25(tmpdir4(), "praxis-docker-builder-"));
+      const dir = await mkdtemp2(join27(tmpdir4(), "praxis-docker-builder-"));
       process.once("exit", () => rmSync3(dir, { recursive: true, force: true }));
       return dir;
     },
     writeSecret: (path3, content) => writeFile11(path3, content, { mode: 384 }),
-    remove: (path3) => rm5(path3, { recursive: true, force: true }),
-    exec: async (cmd, args) => (await run7(cmd, args)).code,
+    remove: (path3) => rm6(path3, { recursive: true, force: true }),
+    exec: async (cmd, args) => (await run8(cmd, args)).code,
     capture: async (cmd, args) => {
-      const answer = await run7(cmd, args);
+      const answer = await run8(cmd, args);
       return { code: answer.code, stdout: answer.stdout };
     },
     probe: async (env, timeoutMs) => {
-      const answer = await run7("docker", ["version", "--format", "{{.Server.Version}}"], env, timeoutMs);
+      const answer = await run8("docker", ["version", "--format", "{{.Server.Version}}"], env, timeoutMs);
       if (answer.code === 0)
         return { ok: true };
       const reason2 = answer.timedOut ? "timed out" : answer.stderr.trim().split(`
@@ -32934,7 +34074,7 @@ function ecsHostOf(environment2) {
   };
 }
 function ghcrMirrorPush(environment2 = process.env) {
-  const run7 = (args, stdin, docker) => new Promise((done, fail) => {
+  const run8 = (args, stdin, docker) => new Promise((done, fail) => {
     const child = spawn5("docker", [...args], { stdio: [stdin === undefined ? "ignore" : "pipe", "inherit", "inherit"], env: docker === undefined ? process.env : { ...process.env, ...docker } });
     child.once("error", fail);
     if (stdin !== undefined)
@@ -32947,11 +34087,11 @@ function ghcrMirrorPush(environment2 = process.env) {
       console.log(`GHCR_PUSH_TOKEN is not set; ${mirror} cannot be pushed`);
       return 1;
     }
-    const login2 = await run7(dockerLoginArgs(GHCR_HOST), token2, docker);
+    const login2 = await run8(dockerLoginArgs(GHCR_HOST), token2, docker);
     if (login2 !== 0)
       return login2;
     for (const args of mirrorPushArgs(local, mirror)) {
-      const code2 = await run7(args, undefined, docker);
+      const code2 = await run8(args, undefined, docker);
       if (code2 !== 0)
         return code2;
     }
@@ -33043,7 +34183,7 @@ var init_manifest = __esm(() => {
 });
 
 // ../../services/eventbus/src/manifest-build.ts
-import { join as join26, relative as relative9 } from "node:path";
+import { join as join28, relative as relative9 } from "node:path";
 async function collectSchemaFiles(root) {
   const paths = [];
   for await (const path3 of new Bun.Glob("**/events.schema.json").scan({ cwd: root, dot: false })) {
@@ -33054,9 +34194,9 @@ async function collectSchemaFiles(root) {
   const files = [];
   for (const path3 of paths) {
     try {
-      files.push(JSON.parse(await Bun.file(join26(root, path3)).text()));
+      files.push(JSON.parse(await Bun.file(join28(root, path3)).text()));
     } catch (error) {
-      throw new Error(`${relative9(root, join26(root, path3))}: not valid JSON (${error instanceof Error ? error.message : String(error)})`);
+      throw new Error(`${relative9(root, join28(root, path3))}: not valid JSON (${error instanceof Error ? error.message : String(error)})`);
     }
   }
   return files;
@@ -34326,7 +35466,7 @@ var init_request = __esm(() => {
       return bodyCache[key2] = raw[key2]();
     };
     json() {
-      return this.#cachedBody("text").then((text3) => JSON.parse(text3));
+      return this.#cachedBody("text").then((text5) => JSON.parse(text5));
     }
     text() {
       return this.#cachedBody("text");
@@ -34564,8 +35704,8 @@ var TEXT_PLAIN = "text/plain; charset=UTF-8", setDefaultContentType = (contentTy
   }
   newResponse = (...args) => this.#newResponse(...args);
   body = (data2, arg, headers) => this.#newResponse(data2, arg, headers);
-  text = (text3, arg, headers) => {
-    return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text3) : this.#newResponse(text3, arg, setDefaultContentType(TEXT_PLAIN, headers));
+  text = (text5, arg, headers) => {
+    return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text5) : this.#newResponse(text5, arg, setDefaultContentType(TEXT_PLAIN, headers));
   };
   json = (object3, arg, headers) => {
     return this.#newResponse(JSON.stringify(object3), arg, setDefaultContentType("application/json", headers));
@@ -34857,16 +35997,16 @@ class MemoryRepository {
   }
   async create(data2) {
     const entity = { ...data2 };
-    let id = this.getId(entity);
-    if (!id) {
-      id = this.generateId();
-      entity.id = id;
+    let id2 = this.getId(entity);
+    if (!id2) {
+      id2 = this.generateId();
+      entity.id = id2;
     }
-    this.store.set(id, entity);
+    this.store.set(id2, entity);
     return entity;
   }
-  async findById(id) {
-    return this.store.get(id) ?? null;
+  async findById(id2) {
+    return this.store.get(id2) ?? null;
   }
   async list(filter) {
     const all = [...this.store.values()];
@@ -34874,16 +36014,16 @@ class MemoryRepository {
       return all;
     return all.filter((entity) => Object.entries(filter).every(([key2, value]) => entity[key2] === value));
   }
-  async update(id, data2) {
-    const existing = this.store.get(id);
+  async update(id2, data2) {
+    const existing = this.store.get(id2);
     if (!existing)
-      throw new Error(`Entity not found: ${String(id)}`);
+      throw new Error(`Entity not found: ${String(id2)}`);
     const updated = { ...existing, ...data2 };
-    this.store.set(id, updated);
+    this.store.set(id2, updated);
     return updated;
   }
-  async delete(id) {
-    this.store.delete(id);
+  async delete(id2) {
+    this.store.delete(id2);
   }
   clear() {
     this.store.clear();
@@ -34972,7 +36112,7 @@ var init_cloudflare_api = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/deploy-lifecycle.ts
-import { existsSync as existsSync6, readFileSync as readFileSync9 } from "node:fs";
+import { existsSync as existsSync6, readFileSync as readFileSync10 } from "node:fs";
 function wranglerEnvConfig(wrangler, env) {
   if (wrangler === null)
     return null;
@@ -34983,7 +36123,7 @@ function wranglerEnvConfig(wrangler, env) {
 function readJsonc(path3) {
   if (!existsSync6(path3))
     return null;
-  return parseJsonc2(readFileSync9(path3, "utf8"));
+  return parseJsonc2(readFileSync10(path3, "utf8"));
 }
 var init_deploy_lifecycle = __esm(() => {
   init_src2();
@@ -35007,12 +36147,12 @@ __export(exports_config_schema_gate, {
   CONFIG_SCHEMA_FILE: () => CONFIG_SCHEMA_FILE,
   ABSOLUTE_PARAMETER_PATH: () => ABSOLUTE_PARAMETER_PATH
 });
-import { existsSync as existsSync7, readFileSync as readFileSync10 } from "node:fs";
-import { join as join27 } from "node:path";
-function parseConfigSchemaText(text3) {
+import { existsSync as existsSync7, readFileSync as readFileSync11 } from "node:fs";
+import { join as join29 } from "node:path";
+function parseConfigSchemaText(text5) {
   let json;
   try {
-    json = JSON.parse(text3);
+    json = JSON.parse(text5);
   } catch {
     return { kind: "invalid", reason: "not valid JSON" };
   }
@@ -35045,21 +36185,21 @@ function parseConfigSchemaText(text3) {
       return { kind: "invalid", reason: `${path3} x-praxis.reference must be an absolute /namespace/KEY path` };
     references[path3] = target;
   }
-  return { kind: "ok", schema: { service, namespace, required: required3, generated, references, text: text3 } };
+  return { kind: "ok", schema: { service, namespace, required: required3, generated, references, text: text5 } };
 }
 function readConfigSchema(packagePath) {
-  const file2 = join27(packagePath, CONFIG_SCHEMA_FILE);
+  const file2 = join29(packagePath, CONFIG_SCHEMA_FILE);
   if (!existsSync7(file2))
     return { kind: "none" };
-  return parseConfigSchemaText(readFileSync10(file2, "utf8"));
+  return parseConfigSchemaText(readFileSync11(file2, "utf8"));
 }
 function missingRequiredKeys(required3, snapshotKeys) {
   return required3.filter((path3) => !snapshotKeys.has(path3));
 }
-function snapshotKeyNames(text3) {
+function snapshotKeyNames(text5) {
   let json;
   try {
-    json = JSON.parse(text3);
+    json = JSON.parse(text5);
   } catch {
     return null;
   }
@@ -35076,22 +36216,22 @@ function installConfigSnapshotShell(shell) {
   installedShell = shell;
 }
 function configSnapshotsNamespaceId(root, env) {
-  const wrangler = readJsonc(join27(root, "services", "config", "wrangler.jsonc"));
+  const wrangler = readJsonc(join29(root, "services", "config", "wrangler.jsonc"));
   const config2 = wranglerEnvConfig(wrangler, env);
-  const id = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
-  if (typeof id !== "string" || id === "") {
+  const id2 = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
+  if (typeof id2 !== "string" || id2 === "") {
     throw new Error(`services/config/wrangler.jsonc has no CONFIG_SNAPSHOTS binding for ${env}`);
   }
-  if (id.startsWith(SETUP_PLACEHOLDER_PREFIX)) {
-    throw new Error(`CONFIG_SNAPSHOTS for ${env} is still a setup placeholder (${id}); create the namespace first.`);
+  if (id2.startsWith(SETUP_PLACEHOLDER_PREFIX)) {
+    throw new Error(`CONFIG_SNAPSHOTS for ${env} is still a setup placeholder (${id2}); create the namespace first.`);
   }
-  return id;
+  return id2;
 }
 function configSnapshotsAreSetupPlaceholder(root, env) {
-  const wrangler = readJsonc(join27(root, "services", "config", "wrangler.jsonc"));
+  const wrangler = readJsonc(join29(root, "services", "config", "wrangler.jsonc"));
   const config2 = wranglerEnvConfig(wrangler, env);
-  const id = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
-  return typeof id === "string" && id.startsWith(SETUP_PLACEHOLDER_PREFIX);
+  const id2 = config2?.kv_namespaces?.find((kv) => kv.binding === "CONFIG_SNAPSHOTS")?.id;
+  return typeof id2 === "string" && id2.startsWith(SETUP_PLACEHOLDER_PREFIX);
 }
 function installDeployKvWritePort(port) {
   installedKvWritePort = port;
@@ -35125,11 +36265,11 @@ var init_config_schema_gate = __esm(() => {
         return { kind: "unreachable", detail: error instanceof Error ? error.message : String(error) };
       }
     },
-    async putManifest(env, root, service, text3) {
+    async putManifest(env, root, service, text5) {
       await deployKvWritePort().put({
         namespaceId: configSnapshotsNamespaceId(root, env),
         key: manifestKvKey(service),
-        value: text3
+        value: text5
       });
     }
   };
@@ -35167,7 +36307,7 @@ __export(exports_eventbus_manifest_gate, {
   decideEventbusManifestStage: () => decideEventbusManifestStage
 });
 import { existsSync as existsSync8 } from "node:fs";
-import { join as join28 } from "node:path";
+import { join as join30 } from "node:path";
 function decideEventbusManifestStage(_env, targets, schemaDirs) {
   if (!targets.some((target) => target === "services/eventbus" || schemaDirs.has(target))) {
     return { kind: "skip", reason: "Eventbus manifest stage skipped: no eventbus or events.schema.json target." };
@@ -35176,7 +36316,7 @@ function decideEventbusManifestStage(_env, targets, schemaDirs) {
 }
 async function runEventbusManifestStage(input) {
   const { root, env, targets, commit, deployTime } = input;
-  const schemaDirs = new Set(targets.filter((dir) => existsSync8(join28(root, dir, "events.schema.json"))));
+  const schemaDirs = new Set(targets.filter((dir) => existsSync8(join30(root, dir, "events.schema.json"))));
   const decision = decideEventbusManifestStage(env, targets, schemaDirs);
   if (decision.kind !== "write") {
     return { ok: decision.kind === "skip", kind: decision.kind, lines: [decision.reason] };
@@ -35185,7 +36325,7 @@ async function runEventbusManifestStage(input) {
     const built = buildManifest(await collectSchemaFiles(root));
     if (!built.ok)
       return { ok: false, kind: "failed", lines: built.problems };
-    const config2 = wranglerEnvConfig(readJsonc(join28(root, "services/eventbus/wrangler.jsonc")), env);
+    const config2 = wranglerEnvConfig(readJsonc(join30(root, "services/eventbus/wrangler.jsonc")), env);
     const namespaceId = config2?.kv_namespaces?.find((kv) => kv.binding === "MANIFEST")?.id;
     if (typeof namespaceId !== "string" || namespaceId.trim() === "") {
       throw new Error(`services/eventbus/wrangler.jsonc has no MANIFEST binding for ${env}`);
@@ -35205,8 +36345,8 @@ var init_eventbus_manifest_gate = __esm(() => {
 });
 
 // ../../packages/cognition/ontology/src/types-gate.ts
-import { readdirSync as readdirSync3, readFileSync as readFileSync11 } from "node:fs";
-import { join as join29 } from "node:path";
+import { readdirSync as readdirSync4, readFileSync as readFileSync12 } from "node:fs";
+import { join as join31 } from "node:path";
 function parseRitual(raw2, where, seen2, problems) {
   if (!isRecord2(raw2)) {
     problems.push(`${where} must be an object`);
@@ -35379,8 +36519,8 @@ function parseExample(raw2, where, problems) {
     return null;
   }
   const before = problems.length;
-  const id = isFilled(raw2.id) ? raw2.id : null;
-  if (id === null)
+  const id2 = isFilled(raw2.id) ? raw2.id : null;
+  if (id2 === null)
     problems.push(`${where}.id must be a non-empty string`);
   const kind = typeof raw2.kind === "string" && EXAMPLE_KINDS.includes(raw2.kind) ? raw2.kind : null;
   if (kind === null)
@@ -35467,7 +36607,7 @@ function parseExample(raw2, where, problems) {
   if (problems.length > before)
     return null;
   return {
-    id,
+    id: id2,
     kind,
     phenomenon: raw2.phenomenon,
     recap: raw2.recap,
@@ -35577,10 +36717,10 @@ function parseEdgeType(raw2, where, problems) {
     ...persistence === undefined ? {} : { persistence }
   };
 }
-function parseRegistration(text3) {
+function parseRegistration(text5) {
   let json;
   try {
-    json = JSON.parse(text3);
+    json = JSON.parse(text5);
   } catch {
     return { kind: "invalid", reason: "not valid JSON" };
   }
@@ -35755,11 +36895,11 @@ function exampleProblems(registration) {
         ...example2.candidates.map((candidate) => candidate.node),
         ...(example2.traces ?? []).map((trace) => trace.id)
       ]);
-      const silent3 = example2.kind === "ambiguous" || example2.kind === "negative";
-      if (silent3 && example2.expect.linked.length) {
+      const silent4 = example2.kind === "ambiguous" || example2.kind === "negative";
+      if (silent4 && example2.expect.linked.length) {
         refusals.push(`${at3} is ${example2.kind} but expects ${example2.expect.linked.join(", ")} to be linked`);
       }
-      if (!silent3 && example2.expect.linked.length === 0) {
+      if (!silent4 && example2.expect.linked.length === 0) {
         refusals.push(`${at3} is ${example2.kind} but expects nothing to be linked`);
       }
       for (const linked of example2.expect.linked) {
@@ -35772,7 +36912,7 @@ function exampleProblems(registration) {
         const ids = example2.candidates.filter((candidate) => candidate.ref !== undefined).map((candidate) => candidate.ref);
         if (example2.toolEvents === undefined || example2.toolEvents.length === 0) {
           refusals.push(`${at3} is tool_id but carries no toolEvents, so there is no event for the exact half to read`);
-        } else if (!ids.some((id) => carried.some((text3) => text3.includes(id)))) {
+        } else if (!ids.some((id2) => carried.some((text5) => text5.includes(id2)))) {
           refusals.push(`${at3} is tool_id but no tool event carries a candidate's ref`);
         }
       }
@@ -35842,14 +36982,14 @@ function decideOntologyTypesStage(targets, filesByTarget, published) {
   const problems = [];
   const documents = [];
   for (const target of [...filesByTarget.keys()].sort()) {
-    const text3 = filesByTarget.get(target);
-    if (text3 === undefined)
+    const text5 = filesByTarget.get(target);
+    if (text5 === undefined)
       continue;
-    const parsed = parseRegistration(text3);
+    const parsed = parseRegistration(text5);
     if (parsed.kind === "invalid")
       problems.push(`${target}/${ONTOLOGY_TYPES_FILE}: ${parsed.reason}`);
     else
-      documents.push({ target, owner: parsed.registration.owner, registration: parsed.registration, text: text3 });
+      documents.push({ target, owner: parsed.registration.owner, registration: parsed.registration, text: text5 });
   }
   if (problems.length)
     return { kind: "refuse", problems };
@@ -35864,19 +37004,19 @@ function decideOntologyTypesStage(targets, filesByTarget, published) {
 }
 function findFiles(root, fileName) {
   const found = [];
-  const walk = (relative10) => {
-    for (const entry of readdirSync3(relative10 ? join29(root, relative10) : root, { withFileTypes: true })) {
+  const walk2 = (relative10) => {
+    for (const entry of readdirSync4(relative10 ? join31(root, relative10) : root, { withFileTypes: true })) {
       if (entry.name.startsWith("."))
         continue;
       const path3 = relative10 ? `${relative10}/${entry.name}` : entry.name;
       if (entry.isDirectory()) {
         if (!IGNORED_DIR_NAMES.has(entry.name))
-          walk(path3);
+          walk2(path3);
       } else if (entry.name === fileName)
         found.push(path3);
     }
   };
-  walk("");
+  walk2("");
   return found.sort();
 }
 function publishedEventTypes(root) {
@@ -35887,7 +37027,7 @@ function publishedEventTypes(root) {
       continue;
     const directory = relative10.slice(0, relative10.length - EVENTS_SCHEMA_FILE.length - 1);
     const owner = directory.slice(directory.lastIndexOf("/") + 1);
-    const parsed = JSON.parse(readFileSync11(join29(root, relative10), "utf8"));
+    const parsed = JSON.parse(readFileSync12(join31(root, relative10), "utf8"));
     const types7 = new Set;
     for (const declared of parsed.publishes ?? []) {
       if (typeof declared.type === "string")
@@ -35903,7 +37043,7 @@ function collectRegistrations(root) {
     const relative10 = `${path3}`;
     if (IGNORED_DIRS.test(relative10))
       continue;
-    filesByTarget.set(relative10.slice(0, relative10.length - ONTOLOGY_TYPES_FILE.length - 1), readFileSync11(join29(root, relative10), "utf8"));
+    filesByTarget.set(relative10.slice(0, relative10.length - ONTOLOGY_TYPES_FILE.length - 1), readFileSync12(join31(root, relative10), "utf8"));
   }
   return new Map([...filesByTarget.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
 }
@@ -50481,8 +51621,8 @@ __export(exports_lake_gate, {
   LAKE_ENV_PLACEHOLDER: () => LAKE_ENV_PLACEHOLDER,
   LAKE_BRONZE_SCHEMA: () => LAKE_BRONZE_SCHEMA
 });
-import { existsSync as existsSync9, mkdtempSync as mkdtempSync2, readFileSync as readFileSync12, rmSync as rmSync4, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join30 } from "node:path";
+import { existsSync as existsSync9, mkdtempSync as mkdtempSync2, readFileSync as readFileSync13, rmSync as rmSync4, writeFileSync as writeFileSync7 } from "node:fs";
+import { join as join32 } from "node:path";
 import { tmpdir as tmpdir5 } from "node:os";
 function resolveLakeEnv(contract, env) {
   const resolved = structuredClone(contract);
@@ -50705,8 +51845,8 @@ async function runLakeStage(input, suppliedPort) {
           throw new Error(`${plan.dir}/wrangler.jsonc needs this top-level binding:
 ${JSON.stringify({ services: [expected] })}`);
         }
-        const text3 = port.readContractText(input.root, plan.dir) ?? JSON.stringify(plan.contract);
-        await deployKvWritePort().put({ namespaceId, key: `lake-schema:${plan.contract.id}`, value: text3, metadata: { deployTime: input.deployTime, commit: input.commit } });
+        const text5 = port.readContractText(input.root, plan.dir) ?? JSON.stringify(plan.contract);
+        await deployKvWritePort().put({ namespaceId, key: `lake-schema:${plan.contract.id}`, value: text5, metadata: { deployTime: input.deployTime, commit: input.commit } });
         lines.push(`Wrote lake-schema:${plan.contract.id}`);
       }
       return { ok: true, kind: "apply", lines };
@@ -50834,15 +51974,15 @@ function createCloudflareLakePorts(root, transport = {}) {
   }
   const port = {
     readContract(root2, dir) {
-      const path3 = join30(root2, dir, "lake.schema.json");
-      return existsSync9(path3) ? JSON.parse(readFileSync12(path3, "utf8")) : undefined;
+      const path3 = join32(root2, dir, "lake.schema.json");
+      return existsSync9(path3) ? JSON.parse(readFileSync13(path3, "utf8")) : undefined;
     },
     readContractText(root2, dir) {
-      const path3 = join30(root2, dir, "lake.schema.json");
-      return existsSync9(path3) ? readFileSync12(path3, "utf8") : undefined;
+      const path3 = join32(root2, dir, "lake.schema.json");
+      return existsSync9(path3) ? readFileSync13(path3, "utf8") : undefined;
     },
     readBinding: (root2, dir, env) => {
-      const config2 = readJsonc(join30(root2, dir, "wrangler.jsonc"));
+      const config2 = readJsonc(join32(root2, dir, "wrangler.jsonc"));
       return env === "develop" ? config2 : config2?.env?.[env];
     },
     namespaceId: configSnapshotsNamespaceId,
@@ -50881,10 +52021,10 @@ function createCloudflareLakePorts(root, transport = {}) {
     },
     async createStream(name, schema) {
       assertRealDeployIoAllowed(root);
-      const dir = mkdtempSync2(join30(tmpdir5(), "mise-lake-schema-"));
+      const dir = mkdtempSync2(join32(tmpdir5(), "mise-lake-schema-"));
       try {
-        const schemaPath = join30(dir, "bronze.schema.json");
-        writeFileSync6(schemaPath, JSON.stringify(schema));
+        const schemaPath = join32(dir, "bronze.schema.json");
+        writeFileSync7(schemaPath, JSON.stringify(schema));
         const child = Bun.spawn(["bun", "x", "--no-install", "wrangler", "pipelines", "streams", "create", name, "--schema-file", schemaPath], {
           cwd: root,
           env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: account() },
@@ -50933,12 +52073,12 @@ function createCloudflareLakePorts(root, transport = {}) {
       await api2(`${catalogPath(bucket)}/credential`, "POST", { token: token2() });
       await api2(`${catalogPath(bucket)}/maintenance-configs`, "POST", { compaction: { state: "enabled", targetSizeMb: 128 } });
     },
-    sleep: transport.sleep ?? ((ms) => new Promise((resolve20) => setTimeout(resolve20, ms)))
+    sleep: transport.sleep ?? ((ms) => new Promise((resolve21) => setTimeout(resolve21, ms)))
   };
   return port;
 }
-var LAKE_ENV_PLACEHOLDER = "{env}", SIM_LAKEHOUSE_SERVICE = "practice-lakehouse-develop", SIM_LAKEHOUSE_ENTRYPOINT = "LakehouseForService", LAKE_BRONZE_SCHEMA, LakeHttpError, isStatus = (error, status) => error instanceof LakeHttpError && error.status === status, icebergField = (column, id) => ({
-  id,
+var LAKE_ENV_PLACEHOLDER = "{env}", SIM_LAKEHOUSE_SERVICE = "practice-lakehouse-develop", SIM_LAKEHOUSE_ENTRYPOINT = "LakehouseForService", LAKE_BRONZE_SCHEMA, LakeHttpError, isStatus = (error, status) => error instanceof LakeHttpError && error.status === status, icebergField = (column, id2) => ({
+  id: id2,
   name: column.name,
   type: column.physicalType,
   required: column.required,
@@ -50982,7 +52122,7 @@ __export(exports_cloudflare_adapter, {
   NATIVE_DEPLOY_CONFIG: () => NATIVE_DEPLOY_CONFIG,
   D1_MIGRATIONS_FILE: () => D1_MIGRATIONS_FILE
 });
-import { dirname as dirname17, relative as relative10, resolve as resolve20 } from "node:path";
+import { dirname as dirname18, relative as relative10, resolve as resolve21 } from "node:path";
 function nativeImages(images) {
   return images.map((image) => ({ class_name: image.className, image: image.image, tag: image.tag, registry: image.registry }));
 }
@@ -51002,8 +52142,8 @@ function contextFromEnv(env, root) {
   return { root, target: need("PRAXIS_DEPLOY_TARGET"), environment: environment2, mode, commit: need("PRAXIS_DEPLOY_COMMIT"), dir: need("PRAXIS_DEPLOY_DIR") };
 }
 async function wranglerOf(ports, root, target) {
-  const text3 = await ports.read(`${root}/${target}/wrangler.jsonc`);
-  return text3 === null ? null : parseJsonc2(text3);
+  const text5 = await ports.read(`${root}/${target}/wrangler.jsonc`);
+  return text5 === null ? null : parseJsonc2(text5);
 }
 async function allConfigs(ports, root) {
   const configs = new Map;
@@ -51017,10 +52157,10 @@ async function allConfigs(ports, root) {
   return configs;
 }
 async function readGaps(ports, dir) {
-  const text3 = await ports.read(`${dir}/gaps.json`);
-  if (text3 === null)
+  const text5 = await ports.read(`${dir}/gaps.json`);
+  if (text5 === null)
     throw new Refused(`${dir}/gaps.json is missing; generate did not run for this target`);
-  return JSON.parse(text3);
+  return JSON.parse(text5);
 }
 async function routeImports(tf, cloudflare, scriptName) {
   const resource = tf.resource ?? {};
@@ -51066,7 +52206,7 @@ async function confirmedDeployedVersion(ports, tail, target) {
     return false;
   const scriptName = UPLOADED_SCRIPT_IN_TEXT.exec(tail)?.[1] ?? named[1];
   const versionId = named[2];
-  const sleep4 = ports.sleep ?? ((ms) => new Promise((resolve21) => setTimeout(resolve21, ms)));
+  const sleep4 = ports.sleep ?? ((ms) => new Promise((resolve22) => setTimeout(resolve22, ms)));
   for (let read3 = 0;read3 <= DEPLOY_READBACK_WAITS_MS.length; read3++) {
     if (read3 > 0)
       await sleep4(DEPLOY_READBACK_WAITS_MS[read3 - 1]);
@@ -51116,6 +52256,7 @@ async function runPhase(phase, ctx, ports) {
     throw new Refused(`${target}: ${environment2} no longer matches its reviewed configuration`);
   }
   const isolatedPending = isolated ? await isolatedChannels(ctx, ports, phase) : [];
+  const vite = isolated ? await isolatedViteBuild(ctx, ports) : null;
   if (environment2 === "integration" && !isolated && phase !== "generate") {
     if (!source || !projectEnvironment(source, environment2, target))
       throw new Refused(`${target}: integration configuration changed`);
@@ -51173,11 +52314,11 @@ async function runPhase(phase, ctx, ports) {
   const writeRegistrations = async () => {
     const present2 = [];
     for (const file2 of REGISTRATION_FILES) {
-      const text3 = await ports.read(`${root}/${target}/${file2}`);
-      if (text3 === null)
+      const text5 = await ports.read(`${root}/${target}/${file2}`);
+      if (text5 === null)
         await ports.remove(`${dir}/${REGISTRATIONS_DIR}/${file2}`);
       else {
-        await ports.write(`${dir}/${REGISTRATIONS_DIR}/${file2}`, text3);
+        await ports.write(`${dir}/${REGISTRATIONS_DIR}/${file2}`, text5);
         present2.push(file2);
       }
     }
@@ -51222,14 +52363,14 @@ async function runPhase(phase, ctx, ports) {
       out: ports.out,
       ...ports.sleep === undefined ? {} : { sleep: ports.sleep },
       ...ports.mirrorPush === undefined ? {} : { mirrorPush: ports.mirrorPush }
-    }, { root, target, wrangler, environment: environment2, accountId: await ports.cloudflare.accountId() });
+    }, { root, target, wrangler, environment: environment2, accountId: await ports.cloudflare.accountId(), isolated });
     if (!result.ok)
       throw new Refused(`${target}: ${result.failure}`);
     return result.images;
   };
   const nativeDeployConfig = async () => {
-    const text3 = await ports.read(`${root}/${target}/wrangler.jsonc`);
-    const wrangler = text3 === null ? null : parseJsonc2(text3);
+    const text5 = await ports.read(`${root}/${target}/wrangler.jsonc`);
+    const wrangler = text5 === null ? null : parseJsonc2(text5);
     if (wrangler === null)
       return null;
     return writeDeployConfig(wrangler, await ensureContainers(wrangler));
@@ -51238,7 +52379,8 @@ async function runPhase(phase, ctx, ports) {
     if (images.length === 0)
       return null;
     const path3 = `${root}/${target}/${GENERATED_CONFIG}`;
-    await ports.write(path3, `${JSON.stringify(deployConfig(wrangler, new Map(images.map((image) => [image.image, image.registry]))), null, 2)}
+    const config2 = deployConfig(wrangler, new Map(images.map((image) => [image.image, image.registry])));
+    await ports.write(path3, `${JSON.stringify(isolated ? isolatedContainerConfig(config2, environment2) : config2, null, 2)}
 `);
     return path3;
   };
@@ -51253,10 +52395,10 @@ async function runPhase(phase, ctx, ports) {
     }
     return files;
   };
-  const buildFrontend = async (wrangler, recordInputs = false) => {
+  const buildFrontend2 = async (wrangler, recordInputs = false) => {
     const targetDir2 = `${root}/${target}`;
     const packageJson = await ports.read(`${targetDir2}/package.json`);
-    const script = isolated && typeof JSON.parse(packageJson ?? "{}")?.scripts?.["build:assets"] === "string" ? "build:assets" : buildScriptOf(packageJson);
+    const script = isolated && vite === null && typeof JSON.parse(packageJson ?? "{}")?.scripts?.["build:assets"] === "string" ? "build:assets" : buildScriptOf(packageJson);
     let viteSource = null;
     let viteDir = targetDir2;
     for (const file2 of VITE_CONFIG_FILES)
@@ -51266,20 +52408,20 @@ async function runPhase(phase, ctx, ports) {
       const from = reExportedViteConfig(viteSource);
       if (from === null)
         break;
-      const base = resolve20(viteDir, from);
+      const base = resolve21(viteDir, from);
       let next = null;
       for (const candidate of [base, ...[".ts", ".mts", ".js", ".mjs"].map((ext) => `${base}${ext}`)])
         if (next === null)
           next = await ports.read(candidate);
       viteSource = next;
-      viteDir = dirname17(base);
+      viteDir = dirname18(base);
     }
     const pkg = await ports.read(`${targetDir2}/package.json`);
     const declaresWorkerBuild = hasWorkerBuild(pkg);
     const assetsDir = assetsDirectoryOf(effectiveConfig(wrangler, environment2));
-    const assetsAbsolute = assetsDir === null ? null : resolve20(targetDir2, assetsDir);
+    const assetsAbsolute = assetsDir === null ? null : resolve21(targetDir2, assetsDir);
     const generatedAssets = assetsAbsolute !== null && assetsAbsolute.startsWith(`${targetDir2}/`) && (await ports.execCapture("git", ["check-ignore", "-q", `${assetsAbsolute}/`], targetDir2)).code === 0;
-    if (isolated && !generatedAssets)
+    if (isolated && vite === null && !generatedAssets)
       return null;
     if (script !== null && (declaresWorkerBuild || generatedAssets || viteSource !== null && isGeneratedViteConfig(viteSource))) {
       for (const path3 of viteOutputsOf(targetDir2))
@@ -51299,7 +52441,7 @@ async function runPhase(phase, ctx, ports) {
     if (redirected === null) {
       const assets = effectiveConfig(wrangler, environment2).assets;
       const assetsDirectory = assets !== null && typeof assets === "object" ? assets.directory : undefined;
-      clientDir = typeof assetsDirectory === "string" ? resolve20(root, target, assetsDirectory) : null;
+      clientDir = typeof assetsDirectory === "string" ? resolve21(root, target, assetsDirectory) : null;
     }
     if (isolated)
       return { clientDir, cdnAssets: false, artifacts: [] };
@@ -51320,11 +52462,11 @@ async function runPhase(phase, ctx, ports) {
       if (built)
         for (const name of await ports.listFiles(fragments))
           texts.push(await ports.read(`${fragments}/${name}`) ?? "");
-      const vite = built ? viteInputPaths(texts) : null;
-      const untraceable = untraceableBuild({ frontendBuilt: built, frontendRecorded: vite?.ok === true, redirected, config: config2, extraModules });
-      const bundled = untraceable === null ? metafileInputPaths(await ports.read(metafile), resolve20(root, target)) : null;
-      const read3 = vite !== null && vite.ok ? { ok: true, paths: [...vite.paths, ...bundled !== null && bundled.ok ? bundled.paths : []] } : bundled;
-      const why = untraceable === null ? read3 !== null && !read3.ok ? read3.reason : null : vite !== null && !vite.ok ? `${untraceable}: ${vite.reason}` : untraceable;
+      const vite2 = built ? viteInputPaths(texts) : null;
+      const untraceable = untraceableBuild({ frontendBuilt: built, frontendRecorded: vite2?.ok === true, redirected, config: config2, extraModules });
+      const bundled = untraceable === null ? metafileInputPaths(await ports.read(metafile), resolve21(root, target)) : null;
+      const read3 = vite2 !== null && vite2.ok ? { ok: true, paths: [...vite2.paths, ...bundled !== null && bundled.ok ? bundled.paths : []] } : bundled;
+      const why = untraceable === null ? read3 !== null && !read3.ok ? read3.reason : null : vite2 !== null && !vite2.ok ? `${untraceable}: ${vite2.reason}` : untraceable;
       if (why !== null || read3 === null || !read3.ok) {
         ports.out(`WARNING build inputs not recorded (${why ?? "no metafile"}); ${target} is diffed by its packages`);
         return;
@@ -51337,7 +52479,7 @@ async function runPhase(phase, ctx, ports) {
             realpaths.set(path3, real);
         }
       }
-      const files = repositoryInputs(read3.paths, resolve20(root), realpaths);
+      const files = repositoryInputs(read3.paths, resolve21(root), realpaths);
       if (files.length === 0) {
         ports.out(`WARNING build inputs not recorded (no repository file among the metafile's inputs); ${target} is diffed by its packages`);
         return;
@@ -51350,19 +52492,74 @@ async function runPhase(phase, ctx, ports) {
       await ports.remove(fragments);
     }
   };
+  const acceptedRedirect = async (wrangler) => {
+    if (vite === null)
+      return null;
+    const targetDir2 = `${root}/${target}`;
+    const redirectPath = `${targetDir2}/${REDIRECT_FILE}`;
+    const redirectText = await ports.read(redirectPath);
+    if (redirectText === null)
+      throw new Refused(`${target}: the declared vite build wrote no Wrangler redirect`);
+    const pointed = redirectTarget(redirectText, redirectPath, targetDir2);
+    if ("refused" in pointed)
+      throw new Refused(`${target}: isolated Wrangler redirect is not this build's: ${pointed.refused}`);
+    const generated = parseJsonc2(await ports.read(pointed.path) ?? "null");
+    const input = { targetDir: targetDir2, environment: environment2, source: wrangler, build: vite, configPath: pointed.path, generated };
+    const others = otherEnvironments(await allConfigs(ports, root), environment2, denylistEntriesOf(await ports.read(`${root}/spec/legacy-production.denylist`) ?? ""));
+    const { refused: refused2, noted } = redirectDifferences(input, others);
+    if (refused2 !== null)
+      throw new Refused(`${target}: the generated Wrangler configuration reaches outside ${environment2}: ${refused2}`);
+    const facts = redirectedFacts(generated, pointed.path);
+    if (facts.main === null)
+      throw new Refused(`${target}: the generated Wrangler configuration names no main`);
+    const server = (await assetManifest(dirname18(pointed.path))).filter((file2) => !file2.name.endsWith(".map") && `${dirname18(pointed.path)}/${file2.name}` !== pointed.path);
+    if (!server.some((file2) => file2.name === relative10(dirname18(pointed.path), resolve21(dirname18(pointed.path), facts.main))))
+      throw new Refused(`${target}: the vite build left no ${facts.main}`);
+    return { facts, record: redirectRecord(input, assetDigest(server)), noted: [...pointed.noted, ...noted] };
+  };
+  const plannedBuild = async (wrangler) => {
+    if (vite === null)
+      return null;
+    const build2 = JSON.parse(await ports.read(`${dir}/frontend.json`) ?? "null")?.build ?? null;
+    if (build2 === null || build2.commit !== ctx.commit)
+      return null;
+    const accepted = await acceptedRedirect(wrangler).catch((error) => {
+      if (error instanceof Refused)
+        return null;
+      throw error;
+    });
+    if (accepted === null || accepted.record !== await ports.read(`${dir}/${ISOLATED_REDIRECT}`))
+      return null;
+    const assets = await assetManifest(accepted.facts.assetsDirectory);
+    if (assets === null || assetDigest(assets) !== build2.digest)
+      return null;
+    ports.out(`${target}: applying the build the plan made (${build2.script}, commit ${build2.commit.slice(0, 12)}, ${build2.files} files) — not built again`);
+    return build2.script;
+  };
   if (isolated && source) {
-    if (await ports.read(`${root}/${target}/${REDIRECT_FILE}`) !== null)
+    if (vite === null && await ports.read(`${root}/${target}/${REDIRECT_FILE}`) !== null)
       throw new Refused(`${target}: isolated Wrangler redirect`);
     const selected = effectiveConfig(source, environment2);
     const containers = containerSpecs(selected);
-    if (!containers.ok || containers.specs.length)
-      throw new Refused(`${target}: isolated images require a separate plan`);
+    if (!containers.ok)
+      throw new Refused(`${target}: ${containers.failure}`);
+    if (containers.specs.length > 0) {
+      if (vite !== null)
+        throw new Refused(`${target}: a vite build cannot carry container images`);
+      const conflict = containerConflict(await allConfigs(ports, root), source, environment2, denylistEntriesOf(await ports.read(`${root}/spec/legacy-production.denylist`) ?? ""));
+      if (conflict !== null)
+        throw new Refused(`${target}: ${conflict}`);
+    }
     if (phase !== "generate") {
       const expected = nativeDeclaration(selected, true);
-      const frontend = await frontendOf(source, null);
+      const redirect = await acceptedRedirect(source);
+      const frontend = await frontendOf(source, redirect?.facts ?? null);
       const saved = JSON.parse(await ports.read(`${dir}/frontend.json`) ?? "null");
       const assets = await assetManifest(frontend.clientDir);
-      if (await ports.read(`${dir}/${D1_MIGRATIONS_FILE}`) !== await d1Manifest(scheduleGaps(expected.gaps).d1) || await ports.read(`${dir}/isolated-assets.json`) !== JSON.stringify(assets === null ? null : assetDigest(assets)) || await ports.read(`${dir}/native.json`) !== JSON.stringify({ reasons: expected.reasons, images: [] }, null, 2) + `
+      const images = containers.specs.length === 0 ? { ok: true, images: [] } : await imageIdentities(ports, { root, target, wrangler: source, environment: environment2, accountId: await ports.cloudflare.accountId(), isolated });
+      if (!images.ok)
+        throw new Refused(`${target}: ${images.failure}`);
+      if (await ports.read(`${dir}/${D1_MIGRATIONS_FILE}`) !== await d1Manifest(scheduleGaps(expected.gaps).d1) || await ports.read(`${dir}/${ISOLATED_REDIRECT}`) !== (redirect?.record ?? null) || await ports.read(`${dir}/isolated-assets.json`) !== JSON.stringify(assets === null ? null : assetDigest(assets)) || await ports.read(`${dir}/native.json`) !== JSON.stringify({ reasons: expected.reasons, images: nativeImages(images.images) }, null, 2) + `
 ` || await ports.read(`${dir}/${NATIVE_DEPLOY_CONFIG}`) !== JSON.stringify(selected, null, 2) + `
 ` || await ports.read(`${dir}/gaps.json`) !== JSON.stringify(expected.gaps, null, 2) + `
 ` || saved?.clientDir !== frontend.clientDir || saved.cdnAssets !== false || JSON.stringify(saved.artifacts) !== "[]") {
@@ -51397,32 +52594,47 @@ async function runPhase(phase, ctx, ports) {
 `);
         await writeD1Manifest(scheduleGaps(nativeEarly.gaps).d1);
         const owned = await ownedD1(scheduleGaps(nativeEarly.gaps).d1);
+        if (vite !== null && owned.length > 0)
+          throw new Refused(`${target}: a vite build cannot apply D1 migrations`);
         const images = await ensureContainers(wrangler);
-        const built2 = await buildFrontend(wrangler, true);
+        const planned = ctx.mode === "apply-plans" ? await plannedBuild(wrangler) : null;
+        const built2 = planned ?? await buildFrontend2(wrangler, true);
+        if (vite !== null && built2 === null)
+          throw new Refused(`${target}: viteBuild is declared but the target has no vite build`);
+        const accepted = await acceptedRedirect(wrangler);
+        if (accepted !== null) {
+          await ports.write(`${dir}/${ISOLATED_REDIRECT}`, accepted.record);
+          for (const field2 of accepted.noted)
+            ports.out(`WARNING ${target}: the generated Wrangler configuration differs from the reviewed env.${environment2} in ${field2}; it reaches no other environment, so it deploys`);
+        } else if (isolated)
+          await ports.remove(`${dir}/${ISOLATED_REDIRECT}`);
         let nativeFrontend;
         {
           const redirectPath2 = `${targetDir2}/${REDIRECT_FILE}`;
           const redirectText2 = await ports.read(redirectPath2);
-          if (isolated && redirectText2 !== null)
+          if (isolated && vite === null && redirectText2 !== null)
             throw new Refused(`${target}: isolated builds cannot redirect Wrangler`);
           const configPath2 = redirectText2 === null ? null : redirectedConfigPath(redirectText2, redirectPath2);
           const configText2 = configPath2 === null ? null : await ports.read(configPath2);
           const redirected2 = configPath2 === null || configText2 === null ? null : redirectedFacts(parseJsonc2(configText2) ?? {}, configPath2);
           const bundleConfig = redirected2 === null ? await writeDeployConfig(wrangler, images) : null;
           try {
-            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, isolated ? "wrangler.jsonc" : bundleConfig === null ? undefined : relative10(targetDir2, bundleConfig), `${dir}/${BUILD_METAFILE}`), targetDir2);
+            await step("npx", wranglerBuildArgs(environment2, `${dir}/dist`, redirected2 !== null, bundleConfig !== null ? relative10(targetDir2, bundleConfig) : isolated && redirected2 === null ? "wrangler.jsonc" : undefined, `${dir}/${BUILD_METAFILE}`), targetDir2);
           } finally {
             if (bundleConfig !== null)
               await ports.remove(bundleConfig);
           }
-          await recordBuildInputs(wrangler, built2 !== null, redirected2 !== null);
+          if (planned === null)
+            await recordBuildInputs(wrangler, built2 !== null, redirected2 !== null);
+          else
+            await ports.remove(`${dir}/${BUILD_METAFILE}`);
           nativeFrontend = await frontendOf(wrangler, redirected2);
         }
         const manifest2 = {
-          names: namesOf(wrangler, environment2),
-          warnings: isolatedPending,
+          names: isolated ? [...new Set([...namesOf(wrangler, environment2), ...images.flatMap((image) => [image.repository, applicationOf(wrangler, environment2, image.className)])])] : namesOf(wrangler, environment2),
+          warnings: [...isolatedPending, ...(accepted?.noted ?? []).map((field2) => `the vite build changed ${field2}`)],
           pending: [
-            ...listedOnly2 ? owned.map((gap) => `d1 migrations ${gap.databaseName} (${gap.binding}) from ${gap.migrationsDir}`) : [],
+            ...isolated || listedOnly2 ? owned.map((gap) => `d1 migrations ${gap.databaseName} (${gap.binding}) from ${gap.migrationsDir}`) : [],
             ...images.length === 0 ? [] : [`container images: ${images.map((image) => `${image.className}=${image.tag}`).join(", ")}`],
             ...listedOnly2 ? registrationPending : [],
             `native wrangler deploy after approval (the provider cannot carry: ${nativeEarly.reasons.join("; ")})`
@@ -51447,7 +52659,7 @@ async function runPhase(phase, ctx, ports) {
 `);
         return;
       }
-      const built = environment2 === "integration" ? null : await buildFrontend(wrangler, true);
+      const built = environment2 === "integration" ? null : await buildFrontend2(wrangler, true);
       const redirectPath = `${targetDir2}/${REDIRECT_FILE}`;
       const redirectText = await ports.read(redirectPath);
       const configPath = redirectText === null ? null : redirectedConfigPath(redirectText, redirectPath);
@@ -51549,7 +52761,7 @@ async function runPhase(phase, ctx, ports) {
         } else {
           const reason2 = recorded === null ? "generate recorded no build for this target" : recorded.commit !== ctx.commit ? `the build it recorded was made for commit ${recorded.commit.slice(0, 12)}, and this run deploys ${ctx.commit.slice(0, 12)}` : current2 === null ? `the assets directory holds no file (generate built ${recorded.files} files into ${frontend?.clientDir})` : `the assets on disk (${current2.slice(0, 12)}) are not the ones generate built (${recorded.digest.slice(0, 12)})`;
           ports.out(`${target}: rebuilding before deploy — ${reason2}`);
-          await buildFrontend(nativeWrangler);
+          await buildFrontend2(nativeWrangler);
         }
       }
       if (frontend?.cdnAssets === true) {
@@ -51565,7 +52777,7 @@ async function runPhase(phase, ctx, ports) {
       if (native) {
         const config2 = await nativeDeployConfig();
         try {
-          await deployNative(ports, wranglerDeployArgs(environment2, isolated ? "wrangler.jsonc" : config2 === null ? undefined : relative10(`${root}/${target}`, config2)), `${root}/${target}`, target);
+          await deployNative(ports, wranglerDeployArgs(environment2, config2 !== null ? relative10(`${root}/${target}`, config2) : isolated && vite === null ? "wrangler.jsonc" : undefined), `${root}/${target}`, target);
         } finally {
           if (config2 !== null)
             await ports.remove(config2);
@@ -51604,10 +52816,10 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
   try {
     if (!PHASES.includes(phase))
       throw new Refused(`usage: praxis devops deploy --adapter cloudflare:<${PHASES.join(" | ")}>`);
-    const { mkdir: mkdir10, readFile: readFile13, stat: stat5, writeFile: writeFile12 } = await import("node:fs/promises");
+    const { mkdir: mkdir10, readFile: readFile14, stat: stat6, writeFile: writeFile12 } = await import("node:fs/promises");
     const { tmpdir: tmpdir6 } = await import("node:os");
     const optIn = env.PRAXIS_DEPLOY_PLATFORM_REGISTRIES === "1";
-    const root = resolve20(cwd);
+    const root = resolve21(cwd);
     const zonesModule = await fromCheckout(root, "apps/console/zones/zones");
     const runKey = [env.PRAXIS_DEPLOY_ENVIRONMENT, env.PRAXIS_DEPLOY_COMMIT, env.PRAXIS_DEPLOY_MODE].map((part) => (part ?? "none").replace(/[^A-Za-z0-9_.-]/g, "_")).join("-");
     const cacheDir = `${tmpdir6()}/praxis-cloudflare-facts/${runKey}`;
@@ -51615,10 +52827,10 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
       read: async (key2, maxAgeMs) => {
         const file2 = `${cacheDir}/${key2}`;
         try {
-          const info = await stat5(file2);
+          const info = await stat6(file2);
           if (Date.now() - info.mtimeMs > maxAgeMs)
             return null;
-          return await readFile13(file2, "utf8");
+          return await readFile14(file2, "utf8");
         } catch {
           return null;
         }
@@ -51671,11 +52883,13 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
     return 1;
   }
 }
-var PHASES, REGISTRATION_FILES, REGISTRATIONS_DIR = "registrations", Refused, GENERATED_CONFIG = "wrangler.praxis-deploy.jsonc", D1_MIGRATIONS_FILE = "d1-migrations.json", NATIVE_DEPLOY_CONFIG = "native-deploy-config.json", DEPLOY_RETRY, DEPLOY_RATE_LIMITED_BUDGET_MS = 360000, DEPLOY_OPERATION = "wrangler-deploy", DEPLOY_READBACK_WAITS_MS, VERSION_READBACK_SIGNATURE = "cf-api-100146-version-not-found", READBACK_VERSION_IN_TEXT, UPLOADED_SCRIPT_IN_TEXT, DeployFailure;
+var PHASES, REGISTRATION_FILES, REGISTRATIONS_DIR = "registrations", Refused, GENERATED_CONFIG = "wrangler.praxis-deploy.jsonc", D1_MIGRATIONS_FILE = "d1-migrations.json", NATIVE_DEPLOY_CONFIG = "native-deploy-config.json", ISOLATED_REDIRECT = "isolated-redirect.json", DEPLOY_RETRY, DEPLOY_RATE_LIMITED_BUDGET_MS = 360000, DEPLOY_OPERATION = "wrangler-deploy", DEPLOY_READBACK_WAITS_MS, VERSION_READBACK_SIGNATURE = "cf-api-100146-version-not-found", READBACK_VERSION_IN_TEXT, UPLOADED_SCRIPT_IN_TEXT, DeployFailure;
 var init_cloudflare_adapter = __esm(() => {
   init_isolated_config_manifest();
   init_isolated_config();
   init_isolated_channels();
+  init_isolated_redirect();
+  init_isolated_resources();
   init_cdn();
   init_frontend();
   init_src2();
@@ -51739,14 +52953,17 @@ function catalogsOf(root) {
 }
 function npmPublishPlan(input) {
   const { env, manifest, sha } = input;
-  if (env !== "develop" && env !== "production") {
-    return { error: "UNSUPPORTED_ENV", message: "npm publishing supports develop or production only" };
+  if (env !== "develop" && env !== "integration" && env !== "production") {
+    return { error: "UNSUPPORTED_ENV", message: "npm publishing supports develop, integration or production only" };
   }
   if (typeof manifest.name !== "string" || !manifest.name.startsWith("@deepraxis/") || manifest.name === "@deepraxis/" || typeof manifest.version !== "string" || !manifest.version.trim()) {
     return { error: "NOT_A_PUBLIC_PACKAGE", message: "npm targets require a name under @deepraxis/ and a version" };
   }
   if (env === "production" && manifest.version.includes("-")) {
     return { error: "PRERELEASE_TO_LATEST", message: "A prerelease version cannot be published to latest" };
+  }
+  if (env === "integration") {
+    return { name: manifest.name, version: `${manifest.version}-integration.${sha.slice(0, 7)}`, distTag: "integration", defaultEnv: "production" };
   }
   return {
     name: manifest.name,
@@ -51820,13 +53037,13 @@ function publishedManifestText(manifest, version2, catalogs = {}) {
   const published = publishManifest(manifest, version2, catalogs);
   if (isRefusal(published))
     return published;
-  const text3 = `${JSON.stringify(published, null, 2)}
+  const text5 = `${JSON.stringify(published, null, 2)}
 `;
-  const unresolved = unresolvedDependency(JSON.parse(text3));
+  const unresolved = unresolvedDependency(JSON.parse(text5));
   if (unresolved !== null) {
     return { error: "UNRESOLVED_DEPENDENCY", message: `${unresolved.name} is "${unresolved.spec}" in ${unresolved.field} of the published manifest` };
   }
-  return text3;
+  return text5;
 }
 function extraPublishFiles(manifest, buildDir) {
   const files = Array.isArray(manifest.files) ? manifest.files.filter((f) => typeof f === "string") : [];
@@ -51865,9 +53082,9 @@ __export(exports_npm_adapter, {
   PHASES: () => PHASES2,
   NpmAdapterRefused: () => NpmAdapterRefused
 });
-import { cp, mkdir as mkdir10, mkdtemp as mkdtemp3, readFile as readFile13, rm as rm6, stat as stat5, writeFile as writeFile12 } from "node:fs/promises";
+import { cp, mkdir as mkdir10, mkdtemp as mkdtemp3, readFile as readFile14, rm as rm7, stat as stat6, writeFile as writeFile12 } from "node:fs/promises";
 import { tmpdir as tmpdir6 } from "node:os";
-import { dirname as dirname18, isAbsolute as isAbsolute9, join as join31, relative as relative11, resolve as resolve21 } from "node:path";
+import { dirname as dirname19, isAbsolute as isAbsolute9, join as join33, relative as relative11, resolve as resolve22 } from "node:path";
 function contextFromEnv2(env, root) {
   const need = (key2) => {
     const value = env[key2];
@@ -51876,7 +53093,7 @@ function contextFromEnv2(env, root) {
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
-  if (environment2 !== "develop" && environment2 !== "production")
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
     throw new NpmAdapterRefused(`unknown environment ${environment2}`);
   return {
     root,
@@ -51892,12 +53109,12 @@ function artifactDirOf(dir, packageDir) {
     return null;
   if (isAbsolute9(dir) || dir.split(/[\\/]/).includes(".."))
     return null;
-  if (resolve21(packageDir, dir) === resolve21(packageDir))
+  if (resolve22(packageDir, dir) === resolve22(packageDir))
     return null;
-  return relative11(packageDir, resolve21(packageDir, dir));
+  return relative11(packageDir, resolve22(packageDir, dir));
 }
 function pendingPublishLine(plan, baseVersion) {
-  const version2 = plan.defaultEnv === "develop" ? baseVersion : plan.version;
+  const version2 = plan.distTag === "latest" ? plan.version : baseVersion;
   return `npm publish ${plan.name}@${version2} --tag ${plan.distTag}`;
 }
 function viewConfirms(output, version2) {
@@ -51911,18 +53128,18 @@ function publishArgs(publishDir, plan) {
   return ["npm", "publish", publishDir, "--tag", plan.distTag, "--access", "public"];
 }
 async function declarationOf(ctx, ports) {
-  const text3 = await ports.read(`${ctx.root}/${ctx.target}/package.json`);
-  if (text3 === null)
+  const text5 = await ports.read(`${ctx.root}/${ctx.target}/package.json`);
+  if (text5 === null)
     throw new NpmAdapterRefused(`${ctx.target}: package.json is missing`);
   let parsed;
   try {
-    parsed = JSON.parse(text3);
+    parsed = JSON.parse(text5);
   } catch {
     throw new NpmAdapterRefused(`${ctx.target}: package.json is not JSON`);
   }
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
     throw new NpmAdapterRefused(`${ctx.target}: package.json is not an object`);
-  const npm = npmLifecycleOf(lifecycleOf(text3));
+  const npm = npmLifecycleOf(lifecycleOf(text5));
   if (npm === null)
     throw new NpmAdapterRefused(`${ctx.target}: package.json declares no deepracticex.lifecycle.npm.build`);
   return { manifest: parsed, npm };
@@ -51940,11 +53157,11 @@ function publishedManifestOf(ctx, manifest, version2, catalogs) {
   return published;
 }
 async function catalogsAt(ctx, ports) {
-  const text3 = await ports.read(`${ctx.root}/package.json`);
-  if (text3 === null)
+  const text5 = await ports.read(`${ctx.root}/package.json`);
+  if (text5 === null)
     return {};
   try {
-    const parsed = JSON.parse(text3);
+    const parsed = JSON.parse(text5);
     return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? catalogsOf(parsed) : {};
   } catch {
     return {};
@@ -51969,7 +53186,7 @@ async function generate(ctx, ports) {
   await build2(ctx, ports, npm.build, version2);
   if (!await ports.exists(`${packageDir}/${artifactDir}`))
     throw new NpmAdapterRefused(`${ctx.target}: the build wrote no ${artifactDir}/`);
-  await ports.mkdirp(`${ctx.dir}/${dirname18(artifactDir)}`);
+  await ports.mkdirp(`${ctx.dir}/${dirname19(artifactDir)}`);
   await ports.copy(`${packageDir}/${artifactDir}`, `${ctx.dir}/${artifactDir}`);
   await ports.write(`${ctx.dir}/package.json`, publishedManifestOf(ctx, manifest, version2, await catalogsAt(ctx, ports)));
   await ports.write(`${ctx.dir}/native.json`, `${JSON.stringify({ reasons: ["npm package"], images: [] }, null, 2)}
@@ -51993,9 +53210,9 @@ async function apply3(ctx, ports) {
     throw new NpmAdapterRefused(`${ctx.target}: the build wrote no ${artifactDir}/`);
   const temporary = await ports.tempDir();
   try {
-    const npmrc = join31(temporary, "npmrc");
+    const npmrc = join33(temporary, "npmrc");
     await ports.write(npmrc, NPMRC_CONTENT);
-    const npmEnv = { NPM_CONFIG_USERCONFIG: npmrc, NPM_CONFIG_CACHE: join31(temporary, "cache"), NPM_CONFIG_LOGS_MAX: "0" };
+    const npmEnv = { NPM_CONFIG_USERCONFIG: npmrc, NPM_CONFIG_CACHE: join33(temporary, "cache"), NPM_CONFIG_LOGS_MAX: "0" };
     const view2 = await ports.execCapture("npm", ["view", `${plan.name}@${plan.version}`, "version", "--json"], temporary, npmEnv);
     if (view2.code === 0 && viewConfirms(view2.stdout, plan.version)) {
       ports.out(`[${ctx.target}] npm: ${plan.name}@${plan.version} already published; skipped`);
@@ -52003,23 +53220,23 @@ async function apply3(ctx, ports) {
     }
     if (view2.code === 0)
       throw new NpmAdapterRefused(`${ctx.target}: npm view did not confirm ${plan.name}@${plan.version}: ${redactNpmOutput(view2.stdout.trim())}`);
-    const publishDir = join31(temporary, "package");
-    await ports.mkdirp(join31(publishDir, dirname18(artifactDir)));
-    await ports.copy(`${packageDir}/${artifactDir}`, join31(publishDir, artifactDir));
-    await ports.write(join31(publishDir, "package.json"), publishedManifestOf(ctx, manifest, plan.version, await catalogsAt(ctx, ports)));
+    const publishDir = join33(temporary, "package");
+    await ports.mkdirp(join33(publishDir, dirname19(artifactDir)));
+    await ports.copy(`${packageDir}/${artifactDir}`, join33(publishDir, artifactDir));
+    await ports.write(join33(publishDir, "package.json"), publishedManifestOf(ctx, manifest, plan.version, await catalogsAt(ctx, ports)));
     const readme = `${packageDir}/README.md`;
     if (await ports.exists(readme))
-      await ports.copy(readme, join31(publishDir, "README.md"));
+      await ports.copy(readme, join33(publishDir, "README.md"));
     const ownLicense = `${packageDir}/LICENSE`;
     const license = await ports.exists(ownLicense) ? ownLicense : `${ctx.root}/LICENSE`;
     if (await ports.exists(license))
-      await ports.copy(license, join31(publishDir, "LICENSE"));
+      await ports.copy(license, join33(publishDir, "LICENSE"));
     for (const entry of extraPublishFiles(manifest, artifactDir)) {
       const from = `${packageDir}/${entry}`;
       if (!await ports.exists(from))
         throw new NpmAdapterRefused(`${ctx.target}: ${entry} is listed in files but does not exist in ${ctx.target}`);
-      await ports.mkdirp(join31(publishDir, dirname18(entry)));
-      await ports.copy(from, join31(publishDir, entry));
+      await ports.mkdirp(join33(publishDir, dirname19(entry)));
+      await ports.copy(from, join33(publishDir, entry));
     }
     const [bin, ...argv] = publishArgs(publishDir, plan);
     const published = await ports.execCapture(bin, argv, publishDir, npmEnv);
@@ -52048,7 +53265,7 @@ async function runPhase2(phase, ctx, ports) {
   }
 }
 function realPorts() {
-  const run7 = async (cmd, args, cwd, inherit, env) => {
+  const run8 = async (cmd, args, cwd, inherit, env) => {
     const child = Bun.spawn([cmd, ...args], { cwd, env: { ...process.env, ...env ?? {} }, stdout: inherit ? "inherit" : "pipe", stderr: inherit ? "inherit" : "pipe" });
     if (inherit)
       return { code: await child.exited, stdout: "", stderr: "" };
@@ -52056,17 +53273,17 @@ function realPorts() {
     return { code: code2, stdout, stderr };
   };
   return {
-    exec: async (cmd, args, cwd, env) => (await run7(cmd, args, cwd, true, env)).code,
-    execCapture: (cmd, args, cwd, env) => run7(cmd, args, cwd, false, env),
+    exec: async (cmd, args, cwd, env) => (await run8(cmd, args, cwd, true, env)).code,
+    execCapture: (cmd, args, cwd, env) => run8(cmd, args, cwd, false, env),
     read: async (path3) => {
       try {
-        return await readFile13(path3, "utf8");
+        return await readFile14(path3, "utf8");
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir10(dirname18(path3), { recursive: true });
+      await mkdir10(dirname19(path3), { recursive: true });
       await writeFile12(path3, content, { mode: 384 });
     },
     mkdirp: async (path3) => {
@@ -52077,14 +53294,14 @@ function realPorts() {
     },
     exists: async (path3) => {
       try {
-        await stat5(path3);
+        await stat6(path3);
         return true;
       } catch {
         return false;
       }
     },
-    remove: (path3) => rm6(path3, { recursive: true, force: true }),
-    tempDir: () => mkdtemp3(join31(tmpdir6(), "praxis-npm-")),
+    remove: (path3) => rm7(path3, { recursive: true, force: true }),
+    tempDir: () => mkdtemp3(join33(tmpdir6(), "praxis-npm-")),
     token: () => process.env.NPM_TOKEN,
     out: (line) => console.log(line)
   };
@@ -52093,7 +53310,7 @@ async function runNpmAdapter(phase, env = process.env, cwd = process.cwd()) {
   try {
     if (!PHASES2.includes(phase))
       throw new NpmAdapterRefused(`usage: praxis devops deploy --adapter npm:<${PHASES2.join(" | ")}>`);
-    await runPhase2(phase, contextFromEnv2(env, resolve21(cwd)), realPorts());
+    await runPhase2(phase, contextFromEnv2(env, resolve22(cwd)), realPorts());
     return 0;
   } catch (error) {
     console.error(error instanceof NpmAdapterRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -52110,7 +53327,7 @@ var init_npm_adapter = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-toolchain.ts
-import { createHash as createHash16 } from "node:crypto";
+import { createHash as createHash18 } from "node:crypto";
 function toolchainHash(pins) {
   const canonical2 = JSON.stringify([
     pins.jdk.version,
@@ -52124,7 +53341,7 @@ function toolchainHash(pins) {
     pins.buildToolsVersion,
     pins.platform
   ]);
-  return createHash16("sha256").update(canonical2).digest("hex").slice(0, 12);
+  return createHash18("sha256").update(canonical2).digest("hex").slice(0, 12);
 }
 function toolchainLayout(home, pins) {
   const dir = `${home.replace(/\/+$/, "")}/.cache/praxis-android/${toolchainHash(pins)}`;
@@ -52268,14 +53485,14 @@ var init_android_toolchain = __esm(() => {
 });
 
 // ../cli/src/devops/adapters/android-apk.ts
-import { createHash as createHash17 } from "node:crypto";
+import { createHash as createHash19 } from "node:crypto";
 function sourceIdOf(entries) {
   const sorted3 = [...entries].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  const hash3 = createHash17("sha256");
+  const hash4 = createHash19("sha256");
   for (const entry of sorted3)
-    hash3.update(`${entry.path}\x00${entry.sha256}
+    hash4.update(`${entry.path}\x00${entry.sha256}
 `);
-  return hash3.digest("hex").slice(0, 12);
+  return hash4.digest("hex").slice(0, 12);
 }
 function apkVersion(expoVersion, sourceId) {
   if (!SEMVER.test(expoVersion))
@@ -52303,18 +53520,18 @@ function versionCodeOf(commitUnixSeconds) {
 function missingSigning(env) {
   return SIGNING_VARIABLES.filter((name) => (env[name] ?? "") === "");
 }
-function developAction(versioned) {
+function buildAction(versioned, environment2) {
   if (versioned.status === 404)
     return { kind: "build-and-publish" };
   if (versioned.status === 200)
-    return { kind: "refresh-latest", from: "develop" };
-  throw new Error(`develop CDN HEAD of the versioned APK failed (${answered(versioned)})`);
+    return { kind: "refresh-latest", from: environment2 };
+  throw new Error(`${environment2} CDN HEAD of the versioned APK failed (${answered2(versioned)})`);
 }
 function promotionAction(develop, production, md5Matches) {
   if (production.status !== 200 && production.status !== 404)
-    throw new Error(`production CDN HEAD of the versioned APK failed (${answered(production)})`);
+    throw new Error(`production CDN HEAD of the versioned APK failed (${answered2(production)})`);
   if (develop.status !== 200 && develop.status !== 404)
-    throw new Error(`develop CDN HEAD of the versioned APK failed (${answered(develop)})`);
+    throw new Error(`develop CDN HEAD of the versioned APK failed (${answered2(develop)})`);
   if (production.status === 200) {
     if (develop.status === 200 && !md5Matches(develop, production))
       throw new Error("the versioned APK on production differs from the one on develop; an immutable key is never overwritten");
@@ -52326,9 +53543,9 @@ function promotionAction(develop, production, md5Matches) {
 }
 function pendingApkLine(environment2, version2) {
   const { versioned, latest } = apkKeys(version2);
-  return environment2 === "develop" ? `android-apk build ${versioned} (and ${latest}) on the develop CDN` : `android-apk promote ${versioned} (and ${latest}) from the develop CDN to the production CDN, no rebuild`;
+  return environment2 !== "production" ? `android-apk build ${versioned} (and ${latest}) on the ${environment2} CDN` : `android-apk promote ${versioned} (and ${latest}) from the develop CDN to the production CDN, no rebuild`;
 }
-var APK_DIRECTORY = "downloads/android", APK_CONTENT_TYPE = "application/vnd.android.package-archive", APK_SOURCE_DIRECTORIES, VERSION_CODE_EPOCH_SECONDS = 1767225600, MAX_VERSION_CODE = 2100000000, SEMVER, CDN_VERSION, SIGNING_VARIABLES, answered = (head) => head.status === 200 || head.status === 404 ? String(head.status) : `HTTP ${head.status}`;
+var APK_DIRECTORY = "downloads/android", APK_CONTENT_TYPE = "application/vnd.android.package-archive", APK_SOURCE_DIRECTORIES, VERSION_CODE_EPOCH_SECONDS = 1767225600, MAX_VERSION_CODE = 2100000000, SEMVER, CDN_VERSION, SIGNING_VARIABLES, answered2 = (head) => head.status === 200 || head.status === 404 ? String(head.status) : `HTTP ${head.status}`;
 var init_android_apk2 = __esm(() => {
   APK_SOURCE_DIRECTORIES = ["apps/praxis-mobile", "machines/android"];
   SEMVER = /^\d+\.\d+\.\d+$/;
@@ -52353,12 +53570,12 @@ __export(exports_android_apk_adapter, {
   BUILD_SCRIPT: () => BUILD_SCRIPT,
   AndroidApkRefused: () => AndroidApkRefused
 });
-import { createHash as createHash18 } from "node:crypto";
+import { createHash as createHash20 } from "node:crypto";
 import { once } from "node:events";
 import { createWriteStream } from "node:fs";
-import { mkdir as mkdir11, mkdtemp as mkdtemp4, readdir as readdir5, readFile as readFile14, rename as rename7, rm as rm7, stat as stat6, writeFile as writeFile13 } from "node:fs/promises";
+import { mkdir as mkdir11, mkdtemp as mkdtemp4, readdir as readdir6, readFile as readFile15, rename as rename7, rm as rm8, stat as stat7, writeFile as writeFile13 } from "node:fs/promises";
 import { homedir as homedir4, tmpdir as tmpdir7 } from "node:os";
-import { dirname as dirname19, join as join32, resolve as resolve22 } from "node:path";
+import { dirname as dirname20, join as join34, resolve as resolve23 } from "node:path";
 import { spawn as spawn6 } from "node:child_process";
 function contextFromEnv3(env, root) {
   const need = (key2) => {
@@ -52368,17 +53585,17 @@ function contextFromEnv3(env, root) {
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
-  if (environment2 !== "develop" && environment2 !== "production")
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
     throw new AndroidApkRefused(`unknown environment ${environment2}`);
   return { root, target: need("PRAXIS_DEPLOY_TARGET"), environment: environment2, mode: need("PRAXIS_DEPLOY_MODE"), commit: need("PRAXIS_DEPLOY_COMMIT"), dir: need("PRAXIS_DEPLOY_DIR") };
 }
 async function identityOf(ctx, ports) {
-  const text3 = await ports.read(`${ctx.root}/${ctx.target}/app.json`);
-  if (text3 === null)
+  const text5 = await ports.read(`${ctx.root}/${ctx.target}/app.json`);
+  if (text5 === null)
     throw new AndroidApkRefused(`${ctx.target}: app.json is missing`);
   let expoVersion;
   try {
-    expoVersion = JSON.parse(text3).expo?.version;
+    expoVersion = JSON.parse(text5).expo?.version;
   } catch {
     throw new AndroidApkRefused(`${ctx.target}: app.json is not JSON`);
   }
@@ -52424,10 +53641,10 @@ async function apply4(ctx, ports) {
   const develop = cdnTarget("develop");
   const target = cdnTarget(ctx.environment);
   const head = (origin) => headWithRetry(ports.cdn.head, `${origin}/${keys2.versioned}`, ports.sleep);
-  const same = (a, b) => bareEtag(a.etag) !== null && bareEtag(a.etag) === bareEtag(b.etag);
-  const decide2 = (run7) => {
+  const same2 = (a, b) => bareEtag(a.etag) !== null && bareEtag(a.etag) === bareEtag(b.etag);
+  const decide2 = (run8) => {
     try {
-      return run7();
+      return run8();
     } catch (error) {
       throw new AndroidApkRefused(`${ctx.target}: ${error.message}`);
     }
@@ -52437,9 +53654,16 @@ async function apply4(ctx, ports) {
       await publishObject(keys2.versioned, bytes2, target.bucket, target.origin, ports);
     await publishObject(keys2.latest, bytes2, target.bucket, target.origin, ports);
   };
-  const developHead = await head(develop.origin);
-  const productionHead = ctx.environment === "production" ? await head(target.origin) : developHead;
-  const action = ctx.environment === "develop" ? decide2(() => developAction(developHead)) : decide2(() => promotionAction(developHead, productionHead, same));
+  let action;
+  if (ctx.environment === "production") {
+    const developHead = await head(develop.origin);
+    const productionHead = await head(target.origin);
+    action = decide2(() => promotionAction(developHead, productionHead, same2));
+  } else {
+    const built = ctx.environment;
+    const own = await head(target.origin);
+    action = decide2(() => buildAction(own, built));
+  }
   ports.out(`[${ctx.target}] android-apk ${ctx.environment}: ${action.kind} ${keys2.versioned}`);
   if (action.kind === "build-and-publish") {
     const missing = missingSigning(ports.env);
@@ -52485,10 +53709,10 @@ async function runPhase3(phase, ctx, ports) {
 }
 async function listSources(root, directory) {
   const out = [];
-  const walk = async (relative12) => {
+  const walk2 = async (relative12) => {
     let entries;
     try {
-      entries = await readdir5(`${root}/${relative12}`, { withFileTypes: true });
+      entries = await readdir6(`${root}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
@@ -52498,15 +53722,15 @@ async function listSources(root, directory) {
         throw new AndroidApkRefused(`symlink in the APK sources: ${path3}`);
       if (entry.isDirectory()) {
         if (!EXCLUDED_DIRECTORIES.has(entry.name))
-          await walk(path3);
+          await walk2(path3);
       } else if (entry.isFile() && !entry.name.endsWith(".apk"))
-        out.push({ path: path3, sha256: sha256Of(await readFile14(`${root}/${path3}`)) });
+        out.push({ path: path3, sha256: sha256Of(await readFile15(`${root}/${path3}`)) });
     }
   };
-  await walk(directory);
+  await walk2(directory);
   return out;
 }
-function run7(cmd, args, cwd, env, capture = false) {
+function run8(cmd, args, cwd, env, capture = false) {
   return new Promise((done, fail) => {
     const child = spawn6(cmd, [...args], { cwd, stdio: ["ignore", capture ? "pipe" : "inherit", "inherit"], env: env === undefined ? process.env : { ...process.env, ...env } });
     let stdout = "";
@@ -52521,40 +53745,40 @@ async function nativeBuild(input) {
   const home = input.env.HOME ?? homedir4();
   const caFile = input.env.NODE_EXTRA_CA_CERTS ?? input.env.SSL_CERT_FILE ?? null;
   const toolchain = await ensureToolchain({ home, env: input.env, caFile, ports: realToolchainPorts() });
-  const scratch = await mkdtemp4(join32(tmpdir7(), "praxis-apk-"));
-  const out = join32(scratch, "out");
+  const scratch = await mkdtemp4(join34(tmpdir7(), "praxis-apk-"));
+  const out = join34(scratch, "out");
   const env = {
     ...input.env,
     ...buildEnvironment(input.env, toolchain.layout, toolchain.trustStore),
     PRAXIS_APK_REPO: input.root,
-    PRAXIS_APK_WORK: join32(scratch, "work"),
+    PRAXIS_APK_WORK: join34(scratch, "work"),
     PRAXIS_APK_OUT: out,
     PRAXIS_APK_VERSION_NAME: input.versionName,
     PRAXIS_APK_VERSION_CODE: String(input.versionCode)
   };
   try {
-    const result = await run7("bash", [join32(input.root, BUILD_SCRIPT)], input.root, env);
+    const result = await run8("bash", [join34(input.root, BUILD_SCRIPT)], input.root, env);
     if (result.code !== 0)
       throw new AndroidApkRefused(`the APK build exited ${result.code}`);
   } finally {
-    await rm7(join32(scratch, "work"), { recursive: true, force: true });
+    await rm8(join34(scratch, "work"), { recursive: true, force: true });
   }
   const file2 = `${out}/praxis.apk`;
-  const bytes = await readFile14(file2);
+  const bytes = await readFile15(file2);
   return { file: file2, sha256: sha256Of(bytes), size: bytes.length };
 }
 function realToolchainPorts() {
   return {
     readText: async (path3) => {
       try {
-        return await readFile14(path3, "utf8");
+        return await readFile15(path3, "utf8");
       } catch {
         return null;
       }
     },
     exists: async (path3) => {
       try {
-        await stat6(path3);
+        await stat7(path3);
         return true;
       } catch {
         return false;
@@ -52564,22 +53788,22 @@ function realToolchainPorts() {
       await mkdir11(path3, { recursive: true });
     },
     remove: async (path3) => {
-      await rm7(path3, { recursive: true, force: true });
+      await rm8(path3, { recursive: true, force: true });
     },
     rename: async (from, to) => {
       await rename7(from, to);
     },
-    writeText: async (path3, text3) => {
-      await writeFile13(path3, text3);
+    writeText: async (path3, text5) => {
+      await writeFile13(path3, text5);
     },
     download: async (url, dest) => {
       const response = await fetch(url, { redirect: "follow" });
       if (!response.ok || response.body === null)
         throw new AndroidApkRefused(`download of ${url} answered HTTP ${response.status}`);
-      const hash3 = createHash18("sha256");
+      const hash4 = createHash20("sha256");
       const file2 = createWriteStream(dest);
       for await (const chunk of response.body) {
-        hash3.update(chunk);
+        hash4.update(chunk);
         if (!file2.write(chunk))
           await once(file2, "drain");
       }
@@ -52587,7 +53811,7 @@ function realToolchainPorts() {
         file2.once("error", fail);
         file2.end(done);
       });
-      return hash3.digest("hex");
+      return hash4.digest("hex");
     },
     run: (input) => new Promise((done, fail) => {
       const child = spawn6(input.cmd, [...input.args], { stdio: [input.stdin === undefined ? "ignore" : "pipe", "inherit", "inherit"], env: { ...process.env, ...input.env } });
@@ -52605,27 +53829,27 @@ function realPorts2(env, fetchApi = fetch) {
   const accountId = async () => {
     const response = await fetchApi("https://api.cloudflare.com/client/v4/accounts", { headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN ?? ""}` } });
     const body = await readCloudflareEnvelope(response);
-    const id = body?.result?.[0]?.id;
-    if (!response.ok || typeof id !== "string")
+    const id2 = body?.result?.[0]?.id;
+    if (!response.ok || typeof id2 !== "string")
       throw new AndroidApkRefused("could not read the Cloudflare account id");
-    return id;
+    return id2;
   };
   return {
     read: async (path3) => {
       try {
-        return await readFile14(path3, "utf8");
+        return await readFile15(path3, "utf8");
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir11(dirname19(path3), { recursive: true });
+      await mkdir11(dirname20(path3), { recursive: true });
       await writeFile13(path3, content);
     },
-    readBytes: async (path3) => new Uint8Array(await readFile14(path3)),
+    readBytes: async (path3) => new Uint8Array(await readFile15(path3)),
     sourceEntries: async (root, directories) => (await Promise.all(directories.map((directory) => listSources(root, directory)))).flat(),
     commitSeconds: async (root, commit) => {
-      const result = await run7("git", ["show", "-s", "--format=%at", commit], root, undefined, true);
+      const result = await run8("git", ["show", "-s", "--format=%at", commit], root, undefined, true);
       const seconds = Number(result.stdout.trim());
       if (result.code !== 0 || !Number.isInteger(seconds))
         throw new AndroidApkRefused(`cannot read the author time of ${commit}`);
@@ -52641,14 +53865,14 @@ async function runAndroidApkAdapter(phase, env = process.env, cwd = process.cwd(
   try {
     if (!PHASES3.includes(phase))
       throw new AndroidApkRefused(`usage: praxis devops deploy --adapter android-apk:<${PHASES3.join(" | ")}>`);
-    await runPhase3(phase, contextFromEnv3(env, resolve22(cwd)), realPorts2(env));
+    await runPhase3(phase, contextFromEnv3(env, resolve23(cwd)), realPorts2(env));
     return 0;
   } catch (error) {
     console.error(error instanceof AndroidApkRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
     return 1;
   }
 }
-var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash18("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash18("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
+var PHASES3, BUILD_SCRIPT = "apps/praxis-mobile/scripts/build-release.sh", AndroidApkRefused, sha256Of = (bytes) => createHash20("sha256").update(bytes).digest("hex"), md5Of = (bytes) => createHash20("md5").update(bytes).digest("hex"), bareEtag = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES;
 var init_android_apk_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -52674,18 +53898,18 @@ function extensionKeys(version2) {
     throw new Error(`${version2} is not a version the CDN route serves`);
   return { versioned: `${EXTENSION_DIRECTORY}/praxis-browser-offline-${version2}.zip`, latest: `${EXTENSION_DIRECTORY}/praxis-browser-offline-latest.zip` };
 }
-function developAction2(versioned) {
+function buildAction2(versioned, environment2) {
   if (versioned.status === 404)
     return { kind: "build-and-publish" };
   if (versioned.status === 200)
-    return { kind: "refresh-latest", from: "develop" };
-  throw new Error(`develop CDN HEAD of the versioned zip failed (${answered2(versioned)})`);
+    return { kind: "refresh-latest", from: environment2 };
+  throw new Error(`${environment2} CDN HEAD of the versioned zip failed (${answered3(versioned)})`);
 }
 function promotionAction2(develop, production, md5Matches) {
   if (production.status !== 200 && production.status !== 404)
-    throw new Error(`production CDN HEAD of the versioned zip failed (${answered2(production)})`);
+    throw new Error(`production CDN HEAD of the versioned zip failed (${answered3(production)})`);
   if (develop.status !== 200 && develop.status !== 404)
-    throw new Error(`develop CDN HEAD of the versioned zip failed (${answered2(develop)})`);
+    throw new Error(`develop CDN HEAD of the versioned zip failed (${answered3(develop)})`);
   if (production.status === 200) {
     if (develop.status === 200 && !md5Matches(develop, production))
       throw new Error("the versioned zip on production differs from the one on develop; an immutable key is never overwritten");
@@ -52697,9 +53921,9 @@ function promotionAction2(develop, production, md5Matches) {
 }
 function pendingExtensionLine(environment2, version2) {
   const { versioned, latest } = extensionKeys(version2);
-  return environment2 === "develop" ? `browser-extension build ${versioned} (and ${latest}) on the develop CDN` : `browser-extension promote ${versioned} (and ${latest}) from the develop CDN to the production CDN, no rebuild`;
+  return environment2 !== "production" ? `browser-extension build ${versioned} (and ${latest}) on the ${environment2} CDN` : `browser-extension promote ${versioned} (and ${latest}) from the develop CDN to the production CDN, no rebuild`;
 }
-var EXTENSION_DIRECTORY = "downloads/browser", EXTENSION_CONTENT_TYPE = "application/zip", EXTENSION_SOURCE_PATHS, SEMVER2, CDN_VERSION2, answered2 = (head) => head.status === 200 || head.status === 404 ? String(head.status) : `HTTP ${head.status}`;
+var EXTENSION_DIRECTORY = "downloads/browser", EXTENSION_CONTENT_TYPE = "application/zip", EXTENSION_SOURCE_PATHS, SEMVER2, CDN_VERSION2, answered3 = (head) => head.status === 200 || head.status === 404 ? String(head.status) : `HTTP ${head.status}`;
 var init_browser_extension2 = __esm(() => {
   init_android_apk2();
   EXTENSION_SOURCE_PATHS = ["apps/browser-extension", "services/browser/src/api/byob-link-protocol.ts"];
@@ -52719,9 +53943,9 @@ __export(exports_browser_extension_adapter, {
   BUILT_ZIP: () => BUILT_ZIP,
   BUILD_COMMAND: () => BUILD_COMMAND
 });
-import { createHash as createHash19 } from "node:crypto";
-import { mkdir as mkdir12, readdir as readdir6, readFile as readFile15, writeFile as writeFile14 } from "node:fs/promises";
-import { dirname as dirname20, resolve as resolve23 } from "node:path";
+import { createHash as createHash21 } from "node:crypto";
+import { mkdir as mkdir12, readdir as readdir7, readFile as readFile16, writeFile as writeFile14 } from "node:fs/promises";
+import { dirname as dirname21, resolve as resolve24 } from "node:path";
 import { spawn as spawn7 } from "node:child_process";
 function contextFromEnv4(env, root) {
   const need = (key2) => {
@@ -52731,17 +53955,17 @@ function contextFromEnv4(env, root) {
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
-  if (environment2 !== "develop" && environment2 !== "production")
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
     throw new BrowserExtensionRefused(`unknown environment ${environment2}`);
   return { root, target: need("PRAXIS_DEPLOY_TARGET"), environment: environment2, mode: need("PRAXIS_DEPLOY_MODE"), commit: need("PRAXIS_DEPLOY_COMMIT"), dir: need("PRAXIS_DEPLOY_DIR") };
 }
 async function identityOf2(ctx, ports) {
-  const text3 = await ports.read(`${ctx.root}/${ctx.target}/package.json`);
-  if (text3 === null)
+  const text5 = await ports.read(`${ctx.root}/${ctx.target}/package.json`);
+  if (text5 === null)
     throw new BrowserExtensionRefused(`${ctx.target}: package.json is missing`);
   let packageVersion;
   try {
-    packageVersion = JSON.parse(text3).version;
+    packageVersion = JSON.parse(text5).version;
   } catch {
     throw new BrowserExtensionRefused(`${ctx.target}: package.json is not JSON`);
   }
@@ -52787,10 +54011,10 @@ async function apply5(ctx, ports) {
   const develop = cdnTarget("develop");
   const target = cdnTarget(ctx.environment);
   const head = (origin) => headWithRetry(ports.cdn.head, `${origin}/${keys2.versioned}`, ports.sleep);
-  const same = (a, b) => bareEtag2(a.etag) !== null && bareEtag2(a.etag) === bareEtag2(b.etag);
-  const decide2 = (run8) => {
+  const same2 = (a, b) => bareEtag2(a.etag) !== null && bareEtag2(a.etag) === bareEtag2(b.etag);
+  const decide2 = (run9) => {
     try {
-      return run8();
+      return run9();
     } catch (error) {
       throw new BrowserExtensionRefused(`${ctx.target}: ${error.message}`);
     }
@@ -52800,9 +54024,16 @@ async function apply5(ctx, ports) {
       await publishObject2(keys2.versioned, bytes2, target.bucket, target.origin, ports);
     await publishObject2(keys2.latest, bytes2, target.bucket, target.origin, ports);
   };
-  const developHead = await head(develop.origin);
-  const productionHead = ctx.environment === "production" ? await head(target.origin) : developHead;
-  const action = ctx.environment === "develop" ? decide2(() => developAction2(developHead)) : decide2(() => promotionAction2(developHead, productionHead, same));
+  let action;
+  if (ctx.environment === "production") {
+    const developHead = await head(develop.origin);
+    const productionHead = await head(target.origin);
+    action = decide2(() => promotionAction2(developHead, productionHead, same2));
+  } else {
+    const built = ctx.environment;
+    const own = await head(target.origin);
+    action = decide2(() => buildAction2(own, built));
+  }
   ports.out(`[${ctx.target}] browser-extension ${ctx.environment}: ${action.kind} ${keys2.versioned}`);
   if (action.kind === "build-and-publish") {
     const built = await ports.build({ root: ctx.root, target: ctx.target });
@@ -52843,10 +54074,10 @@ async function runPhase4(phase, ctx, ports) {
 }
 async function listSources2(root, path3) {
   const out = [];
-  const walk = async (relative12) => {
+  const walk2 = async (relative12) => {
     let entries;
     try {
-      entries = await readdir6(`${root}/${relative12}`, { withFileTypes: true });
+      entries = await readdir7(`${root}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
@@ -52856,20 +54087,20 @@ async function listSources2(root, path3) {
         throw new BrowserExtensionRefused(`symlink in the extension sources: ${child}`);
       if (entry.isDirectory()) {
         if (!EXCLUDED_DIRECTORIES2.has(entry.name))
-          await walk(child);
+          await walk2(child);
       } else if (entry.isFile() && !entry.name.endsWith(".zip"))
-        out.push({ path: child, sha256: sha256Of2(await readFile15(`${root}/${child}`)) });
+        out.push({ path: child, sha256: sha256Of2(await readFile16(`${root}/${child}`)) });
     }
   };
   if (/\.[a-z]+$/.test(path3)) {
     try {
-      out.push({ path: path3, sha256: sha256Of2(await readFile15(`${root}/${path3}`)) });
+      out.push({ path: path3, sha256: sha256Of2(await readFile16(`${root}/${path3}`)) });
     } catch {}
   } else
-    await walk(path3);
+    await walk2(path3);
   return out;
 }
-function run8(cmd, args, cwd) {
+function run9(cmd, args, cwd) {
   return new Promise((done, fail) => {
     const child = spawn7(cmd, [...args], { cwd, stdio: ["ignore", "inherit", "inherit"], env: process.env });
     child.once("error", fail);
@@ -52879,13 +54110,13 @@ function run8(cmd, args, cwd) {
 async function nativeBuild2(input) {
   const cwd = `${input.root}/${input.target}`;
   const [cmd, ...args] = BUILD_COMMAND;
-  const code2 = await run8(cmd, args, cwd);
+  const code2 = await run9(cmd, args, cwd);
   if (code2 !== 0)
     throw new BrowserExtensionRefused(`the extension build exited ${code2}`);
   const file2 = `${cwd}/${BUILT_ZIP}`;
   let bytes;
   try {
-    bytes = await readFile15(file2);
+    bytes = await readFile16(file2);
   } catch {
     throw new BrowserExtensionRefused(`the extension build left no ${BUILT_ZIP}`);
   }
@@ -52895,24 +54126,24 @@ function realPorts3(env, fetchApi = fetch) {
   const accountId = async () => {
     const response = await fetchApi("https://api.cloudflare.com/client/v4/accounts", { headers: { Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN ?? ""}` } });
     const body = await readCloudflareEnvelope(response);
-    const id = body?.result?.[0]?.id;
-    if (!response.ok || typeof id !== "string")
+    const id2 = body?.result?.[0]?.id;
+    if (!response.ok || typeof id2 !== "string")
       throw new BrowserExtensionRefused("could not read the Cloudflare account id");
-    return id;
+    return id2;
   };
   return {
     read: async (path3) => {
       try {
-        return await readFile15(path3, "utf8");
+        return await readFile16(path3, "utf8");
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir12(dirname20(path3), { recursive: true });
+      await mkdir12(dirname21(path3), { recursive: true });
       await writeFile14(path3, content);
     },
-    readBytes: async (path3) => new Uint8Array(await readFile15(path3)),
+    readBytes: async (path3) => new Uint8Array(await readFile16(path3)),
     sourceEntries: async (root, paths) => (await Promise.all(paths.map((path3) => listSources2(root, path3)))).flat(),
     build: nativeBuild2,
     cdn: realCdnPorts({ fetchApi, token: env.CLOUDFLARE_API_TOKEN ?? "", accountId, openFile: (path3) => Bun.file(path3) }),
@@ -52923,14 +54154,14 @@ async function runBrowserExtensionAdapter(phase, env = process.env, cwd = proces
   try {
     if (!PHASES4.includes(phase))
       throw new BrowserExtensionRefused(`usage: praxis devops deploy --adapter browser-extension:<${PHASES4.join(" | ")}>`);
-    await runPhase4(phase, contextFromEnv4(env, resolve23(cwd)), realPorts3(env));
+    await runPhase4(phase, contextFromEnv4(env, resolve24(cwd)), realPorts3(env));
     return 0;
   } catch (error) {
     console.error(error instanceof BrowserExtensionRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
     return 1;
   }
 }
-var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash19("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash19("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
+var PHASES4, BUILD_COMMAND, BUILT_ZIP = "dist/praxis-browser-offline.zip", BrowserExtensionRefused, sha256Of2 = (bytes) => createHash21("sha256").update(bytes).digest("hex"), md5Of2 = (bytes) => createHash21("md5").update(bytes).digest("hex"), bareEtag2 = (etag) => etag === null ? null : etag.replace(/^W\//, "").replace(/^"|"$/g, ""), EXCLUDED_DIRECTORIES2;
 var init_browser_extension_adapter = __esm(() => {
   init_cdn();
   init_cloudflare_envelope();
@@ -52954,8 +54185,8 @@ __export(exports_opentofu_adapter, {
   PHASES: () => PHASES5,
   OpenTofuRefused: () => OpenTofuRefused
 });
-import { lstat, mkdir as mkdir13, readdir as readdir7, readFile as readFile16, writeFile as writeFile15 } from "node:fs/promises";
-import { dirname as dirname21, resolve as resolve24 } from "node:path";
+import { lstat as lstat2, mkdir as mkdir13, readdir as readdir8, readFile as readFile17, writeFile as writeFile15 } from "node:fs/promises";
+import { dirname as dirname22, resolve as resolve25 } from "node:path";
 function contextFromEnv5(env, root) {
   const need = (key2) => {
     const value = env[key2];
@@ -52975,14 +54206,14 @@ function isOpenTofuSource(path3) {
   const name = segments[segments.length - 1] ?? "";
   return name.endsWith(".tf") || name.endsWith(".tf.json") || name.endsWith(".tftpl") || name === ".terraform.lock.hcl";
 }
-function stripHcl(text3) {
-  return text3.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/"(?:\\.|[^"\\\n])*"/g, '""').replace(/(^|[^:])\/\/[^\n]*/g, "$1").replace(/#[^\n]*/g, "");
+function stripHcl(text5) {
+  return text5.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/"(?:\\.|[^"\\\n])*"/g, '""').replace(/(^|[^:])\/\/[^\n]*/g, "$1").replace(/#[^\n]*/g, "");
 }
-function declaresBackend(path3, text3) {
+function declaresBackend(path3, text5) {
   if (path3.endsWith(".tf.json")) {
     let value;
     try {
-      value = JSON.parse(text3);
+      value = JSON.parse(text5);
     } catch {
       throw new OpenTofuRefused(`${path3} is not JSON`);
     }
@@ -52990,17 +54221,17 @@ function declaresBackend(path3, text3) {
     const blocks2 = Array.isArray(terraform) ? terraform : terraform === undefined ? [] : [terraform];
     return blocks2.some((block) => block !== null && typeof block === "object" && ("backend" in block));
   }
-  return terraformBodies(stripHcl(text3)).some((body) => /(^|\s)backend\s*(""\s*)?\{/.test(body));
+  return terraformBodies(stripHcl(text5)).some((body) => /(^|\s)backend\s*(""\s*)?\{/.test(body));
 }
-function terraformBodies(text3) {
+function terraformBodies(text5) {
   const bodies = [];
   const start = /(^|\n)\s*terraform\s*\{/g;
-  for (let match = start.exec(text3);match !== null; match = start.exec(text3)) {
+  for (let match = start.exec(text5);match !== null; match = start.exec(text5)) {
     let depth = 1;
     let direct = "";
     let i2 = start.lastIndex;
-    for (;i2 < text3.length && depth > 0; i2++) {
-      const c = text3[i2];
+    for (;i2 < text5.length && depth > 0; i2++) {
+      const c = text5[i2];
       if (c === "{") {
         depth++;
         if (depth === 2)
@@ -53028,13 +54259,13 @@ async function sourcesOf(ctx, ports) {
     throw new OpenTofuRefused(`${ctx.target}: no OpenTofu source (*.tf or *.tf.json) next to ${OPENTOFU_MARKER}`);
   const sources = [];
   for (const path3 of paths) {
-    const text3 = await ports.read(`${base}/${path3}`);
-    if (text3 === null)
+    const text5 = await ports.read(`${base}/${path3}`);
+    if (text5 === null)
       throw new OpenTofuRefused(`${ctx.target}/${path3} could not be read`);
-    if (declaresBackend(path3, text3)) {
+    if (declaresBackend(path3, text5)) {
       throw new OpenTofuRefused(`${ctx.target}/${path3} declares a backend; remove it, DevOps writes the state backend itself (praxis_backend.tf.json)`);
     }
-    sources.push({ path: path3, text: text3 });
+    sources.push({ path: path3, text: text5 });
   }
   return sources;
 }
@@ -53058,10 +54289,10 @@ async function runPhase5(phase, ctx, ports) {
 }
 async function listFiles(dir) {
   const out = [];
-  const walk = async (relative12) => {
+  const walk2 = async (relative12) => {
     let entries;
     try {
-      entries = await readdir7(relative12 === "" ? dir : `${dir}/${relative12}`, { withFileTypes: true });
+      entries = await readdir8(relative12 === "" ? dir : `${dir}/${relative12}`, { withFileTypes: true });
     } catch {
       return;
     }
@@ -53071,31 +54302,31 @@ async function listFiles(dir) {
         throw new OpenTofuRefused(`symlink in the OpenTofu sources: ${child}`);
       if (entry.isDirectory()) {
         if (!SKIPPED_DIRECTORIES.has(entry.name))
-          await walk(child);
+          await walk2(child);
       } else if (entry.isFile())
         out.push(child);
     }
   };
-  await walk("");
+  await walk2("");
   return out;
 }
 function realPorts4() {
   return {
     read: async (path3) => {
       try {
-        return await readFile16(path3, "utf8");
+        return await readFile17(path3, "utf8");
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir13(dirname21(path3), { recursive: true });
+      await mkdir13(dirname22(path3), { recursive: true });
       await writeFile15(path3, content);
     },
     list: async (dir) => {
       if (dir.endsWith("/iac/network")) {
-        for (const path3 of [dirname21(dir), dir]) {
-          if ((await lstat(path3)).isSymbolicLink())
+        for (const path3 of [dirname22(dir), dir]) {
+          if ((await lstat2(path3)).isSymbolicLink())
             throw new OpenTofuRefused("symlink in the network source path");
         }
       }
@@ -53108,7 +54339,7 @@ async function runOpenTofuAdapter(phase, env = process.env, cwd = process.cwd())
   try {
     if (!PHASES5.includes(phase))
       throw new OpenTofuRefused(`usage: praxis devops deploy --adapter opentofu:<${PHASES5.join(" | ")}>`);
-    await runPhase5(phase, contextFromEnv5(env, resolve24(cwd)), realPorts4());
+    await runPhase5(phase, contextFromEnv5(env, resolve25(cwd)), realPorts4());
     return 0;
   } catch (error) {
     console.error(error instanceof OpenTofuRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -53125,11 +54356,11 @@ var init_opentofu_adapter = __esm(() => {
 });
 
 // ../../packages/sdk/kit/scripts/cdn-publish.ts
-import { createHash as createHash20 } from "node:crypto";
+import { createHash as createHash22 } from "node:crypto";
 import { setTimeout as sleep4 } from "node:timers/promises";
 function kitCdnTargetOf(environment2) {
-  if (environment2 !== "develop" && environment2 !== "production")
-    throw new Error(`environment must be develop or production, got ${environment2}`);
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
+    throw new Error(`environment must be develop, integration or production, got ${environment2}`);
   return KIT_CDN_TARGETS[environment2];
 }
 function planKeys(version2, files) {
@@ -53145,7 +54376,7 @@ function contentType(file2) {
   return { js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", map: "application/json; charset=utf-8", css: "text/css; charset=utf-8", wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", webp: "image/webp", woff2: "font/woff2" }[file2.split(".").pop() ?? ""] ?? "application/octet-stream";
 }
 function sri(bytes) {
-  return `sha384-${createHash20("sha384").update(bytes).digest("base64")}`;
+  return `sha384-${createHash22("sha384").update(bytes).digest("base64")}`;
 }
 function immutableAction(existing, incoming, onDifferentContent = "refuse") {
   if (existing === null)
@@ -53163,7 +54394,7 @@ function floatingBytes(version2, file2, bytes) {
   return file2 === "loader.js" || isMascot(file2) ? bytes : new TextEncoder().encode(`export * from "/${item.immutable}";
 `);
 }
-async function uploadAssets(bucket, version2, assets, stage, read3, run9, wait = sleep4, say = () => {}, onDifferentContent = "refuse") {
+async function uploadAssets2(bucket, version2, assets, stage, read3, run10, wait = sleep4, say = () => {}, onDifferentContent = "refuse") {
   const retrying = (operation, call4) => withTransientRetry(operation, call4, {
     idempotent: true,
     ...DEPLOY_RETRY_PROFILE,
@@ -53181,7 +54412,7 @@ async function uploadAssets(bucket, version2, assets, stage, read3, run9, wait =
   let checked;
   try {
     checked = await retrying(`kit 版本入口检查 v${version2}`, async () => {
-      const result = await run9(readArgs);
+      const result = await run10(readArgs);
       if (result.code === 0 || /NoSuchKey|does not exist/i.test(result.output))
         return result;
       throw new Error(result.output);
@@ -53225,7 +54456,7 @@ async function uploadAssets(bucket, version2, assets, stage, read3, run9, wait =
       const args = ["bunx", "--no-install", "wrangler", "r2", "bulk", "put", bucket, "--remote", "--filename", filename, "--content-type", batch.type, "--concurrency", String(BULK_CONCURRENCY), "--force"];
       await retrying(`kit 上传 v${version2} ${batch.type}（${batch.entries.length} 个对象）`, async () => {
         bulkCalls++;
-        const written = await run9(args);
+        const written = await run10(args);
         if (written.code !== 0)
           throw new Error(`${args.slice(0, 6).join(" ")} failed on ${batch.entries.length} objects: ${written.output}`);
       });
@@ -53241,6 +54472,7 @@ var init_cdn_publish = __esm(() => {
   KIT_ENTRY_ASSETS = ["praxis-kit.js", "praxis-video.js", "praxis-session.js", "embed-frame.js", "hosted-frame.js", "loader.js"];
   KIT_CDN_TARGETS = {
     develop: { bucket: "praxis-kit-assets-develop", origin: "https://cdn-develop.deepraxis.com" },
+    integration: { bucket: "praxis-kit-assets-integration", origin: "https://cdn-integration.deepraxis.com" },
     production: { bucket: "praxis-kit-assets-production", origin: "https://cdn.deepraxis.com" }
   };
   versionPattern = new RegExp(`^${numeric}\\.${numeric}\\.${numeric}(?:-${identifier2}(?:\\.${identifier2})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`);
@@ -53251,10 +54483,11 @@ function kitTargetOf(environment2) {
   return kitCdnTargetOf(environment2);
 }
 function publishVersionOf(version2, environment2, commit) {
-  if (environment2 !== "develop")
+  if (environment2 === "production")
     return version2;
   const sha = commit.slice(0, 7);
-  return `${version2}-dev.${/^0[0-9]+$/.test(sha) ? `g${sha}` : sha}`;
+  const channel = environment2 === "develop" ? "dev" : "int";
+  return `${version2}-${channel}.${/^0[0-9]+$/.test(sha) ? `g${sha}` : sha}`;
 }
 function pendingPublishLine2(name, version2, environment2) {
   const { bucket, origin } = kitTargetOf(environment2);
@@ -53298,9 +54531,9 @@ __export(exports_kit_adapter, {
   KitAdapterRefused: () => KitAdapterRefused,
   KIT_CDN_CREDENTIAL: () => KIT_CDN_CREDENTIAL
 });
-import { cp as cp2, mkdir as mkdir14, mkdtemp as mkdtemp5, readFile as readFile17, readdir as readdir8, rm as rm8, stat as stat7, writeFile as writeFile16 } from "node:fs/promises";
+import { cp as cp2, mkdir as mkdir14, mkdtemp as mkdtemp5, readFile as readFile18, readdir as readdir9, rm as rm9, stat as stat8, writeFile as writeFile16 } from "node:fs/promises";
 import { tmpdir as tmpdir8 } from "node:os";
-import { dirname as dirname22, join as join33, resolve as resolve25 } from "node:path";
+import { dirname as dirname23, join as join35, resolve as resolve26 } from "node:path";
 function requireCdnCredential(ports, target) {
   const value = ports.env(KIT_CDN_CREDENTIAL);
   if (value === undefined || value.trim() === "") {
@@ -53315,7 +54548,7 @@ function contextFromEnv6(env, root) {
     return value;
   };
   const environment2 = need("PRAXIS_DEPLOY_ENVIRONMENT");
-  if (environment2 !== "develop" && environment2 !== "production")
+  if (environment2 !== "develop" && environment2 !== "integration" && environment2 !== "production")
     throw new KitAdapterRefused(`unknown environment ${environment2}`);
   return {
     root,
@@ -53327,18 +54560,18 @@ function contextFromEnv6(env, root) {
   };
 }
 async function declarationOf2(ctx, ports) {
-  const text3 = await ports.read(manifestPathIn2(ctx.target, ctx.root));
-  if (text3 === null)
+  const text5 = await ports.read(manifestPathIn2(ctx.target, ctx.root));
+  if (text5 === null)
     throw new KitAdapterRefused(`${ctx.target}: package.json is missing`);
   let parsed;
   try {
-    parsed = JSON.parse(text3);
+    parsed = JSON.parse(text5);
   } catch {
     throw new KitAdapterRefused(`${ctx.target}: package.json is not JSON`);
   }
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed))
     throw new KitAdapterRefused(`${ctx.target}: package.json is not an object`);
-  const kit2 = kitLifecycleOf(lifecycleOf(text3));
+  const kit2 = kitLifecycleOf(lifecycleOf(text5));
   if (kit2 === null)
     throw new KitAdapterRefused(`${ctx.target}: package.json declares no deepracticex.lifecycle.kit.build`);
   const manifest = parsed;
@@ -53349,9 +54582,9 @@ async function declarationOf2(ctx, ports) {
   return { name: manifest.name, version: manifest.version, kit: kit2 };
 }
 function printOutput(ports, label, stdout, stderr) {
-  const text3 = `${stdout}${stderr}`.trimEnd();
-  if (text3 !== "")
-    for (const line of text3.split(`
+  const text5 = `${stdout}${stderr}`.trimEnd();
+  if (text5 !== "")
+    for (const line of text5.split(`
 `))
       ports.out(`[${label}] ${line}`);
 }
@@ -53419,16 +54652,16 @@ async function apply6(ctx, ports) {
   const assets = await distAssets(ctx, ports);
   const temporary = await ports.tempDir();
   try {
-    const run9 = async (argv) => {
+    const run10 = async (argv) => {
       const [cmd, ...args] = argv;
       const result2 = await ports.exec(cmd, args, `${ctx.root}/${ctx.target}`);
       return { code: result2.code, output: `${result2.stdout}${result2.stderr}` };
     };
-    const result = await uploadAssets(bucket, version2, assets, async (name, content) => {
-      const path3 = join33(temporary, name);
+    const result = await uploadAssets2(bucket, version2, assets, async (name, content) => {
+      const path3 = join35(temporary, name);
       await ports.write(path3, content);
       return path3;
-    }, async (path3) => await ports.readBytes(path3) ?? new Uint8Array, run9, async (ms) => {
+    }, async (path3) => await ports.readBytes(path3) ?? new Uint8Array, run10, async (ms) => {
       await new Promise((resolveWait) => setTimeout(resolveWait, ms));
     }, (line) => ports.out(`[${ctx.target}] ${line}`), ctx.environment === "production" ? "skip" : "refuse");
     const integrity = sri(assets.get("praxis-kit.js"));
@@ -53458,29 +54691,29 @@ async function runPhase6(phase, ctx, ports) {
   }
 }
 function realPorts5() {
-  const run9 = async (cmd, args, cwd, env) => {
+  const run10 = async (cmd, args, cwd, env) => {
     const child = Bun.spawn([cmd, ...args], { cwd, env: { ...process.env, ...env ?? {} }, stdout: "pipe", stderr: "pipe" });
     const [code2, stdout, stderr] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()]);
     return { code: code2, stdout, stderr };
   };
   return {
-    exec: run9,
+    exec: run10,
     read: async (path3) => {
       try {
-        return await readFile17(path3, "utf8");
+        return await readFile18(path3, "utf8");
       } catch {
         return null;
       }
     },
     readBytes: async (path3) => {
       try {
-        return new Uint8Array(await readFile17(path3));
+        return new Uint8Array(await readFile18(path3));
       } catch {
         return null;
       }
     },
     write: async (path3, content) => {
-      await mkdir14(dirname22(path3), { recursive: true });
+      await mkdir14(dirname23(path3), { recursive: true });
       await writeFile16(path3, content);
     },
     mkdirp: async (path3) => {
@@ -53491,7 +54724,7 @@ function realPorts5() {
     },
     exists: async (path3) => {
       try {
-        await stat7(path3);
+        await stat8(path3);
         return true;
       } catch {
         return false;
@@ -53499,26 +54732,26 @@ function realPorts5() {
     },
     list: async (dir) => {
       const out = [];
-      const walk = async (at3, prefix) => {
+      const walk2 = async (at3, prefix) => {
         let entries;
         try {
-          entries = await readdir8(at3, { withFileTypes: true });
+          entries = await readdir9(at3, { withFileTypes: true });
         } catch {
           return;
         }
         for (const entry of entries) {
           const path3 = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
           if (entry.isDirectory())
-            await walk(join33(at3, entry.name), path3);
+            await walk2(join35(at3, entry.name), path3);
           else if (entry.isFile())
             out.push(path3);
         }
       };
-      await walk(dir, "");
+      await walk2(dir, "");
       return out.sort();
     },
-    remove: (path3) => rm8(path3, { recursive: true, force: true }),
-    tempDir: () => mkdtemp5(join33(tmpdir8(), "praxis-kit-")),
+    remove: (path3) => rm9(path3, { recursive: true, force: true }),
+    tempDir: () => mkdtemp5(join35(tmpdir8(), "praxis-kit-")),
     env: (name) => process.env[name],
     out: (line) => console.log(line)
   };
@@ -53527,7 +54760,7 @@ async function runKitAdapter(phase, env = process.env, cwd = process.cwd()) {
   try {
     if (!PHASES6.includes(phase))
       throw new KitAdapterRefused(`usage: praxis devops deploy --adapter kit:<${PHASES6.join(" | ")}>`);
-    await runPhase6(phase, contextFromEnv6(env, resolve25(cwd)), realPorts5());
+    await runPhase6(phase, contextFromEnv6(env, resolve26(cwd)), realPorts5());
     return 0;
   } catch (error) {
     console.error(error instanceof KitAdapterRefused ? error.message : error instanceof Error ? error.stack ?? error.message : String(error));
@@ -53545,9 +54778,9 @@ var init_kit_adapter = __esm(() => {
 });
 
 // src/main.ts
-import { spawn as spawn9 } from "node:child_process";
-import { existsSync as existsSync12, readdirSync as readdirSync4 } from "node:fs";
-import { join as join36 } from "node:path";
+import { spawn as spawn10 } from "node:child_process";
+import { existsSync as existsSync12, readdirSync as readdirSync5 } from "node:fs";
+import { join as join38 } from "node:path";
 import { homedir as homedir6 } from "node:os";
 import { createInterface as createInterface2 } from "node:readline";
 
@@ -53749,13 +54982,17 @@ function reviewReport(dir, env, host, session, transcript, cloud, request) {
   const response = remote.some((e) => e.index === latest && e.stage === "response" && e.reason === "advice_ready");
   const failure = events.filter((e) => ["skip", "transport", "journal"].includes(e.stage) || e.reason === "failed").at(-1);
   const pin = events.map((e) => e.stage === "request" && e.reason === "pin").lastIndexOf(true);
-  const decision = !cursor ? "no_upload" : pin < 0 || lastPin > pin ? "no_pin" : !remote.some((e) => e.index === latest && e.stage === "review" && e.reason === "verified") ? "no_review_commit" : !latest || !response ? "no_cloud_response" : events.lastIndexOf(emitted) < pin || !emitted?.advice ? "no_advice_output" : !recorded && !requestMatch ? "no_context_evidence" : request && !requestMatch ? "request_mismatch" : failure && events.lastIndexOf(failure) > events.lastIndexOf(emitted) ? "subsequent_failure" : "verified";
+  const acceptedCursor = remote.reduce((max, e) => e.source === "append" && e.stage === "response" && e.reason === "accepted" && e.cursor !== undefined && e.cursor > (max ?? 0) ? e.cursor : max, undefined);
+  const lastAppend = events.map((e) => e.stage === "request" && e.reason === "append").lastIndexOf(true);
+  const unconfirmed = (acceptedCursor ?? 0) > cursor || lastAppend > events.lastIndexOf(last("checkpoint"));
+  const decision = unconfirmed ? "append_unconfirmed" : !cursor ? "no_upload" : pin < 0 || lastPin > pin ? "no_pin" : !remote.some((e) => e.index === latest && e.stage === "review" && e.reason === "verified") ? "no_review_commit" : !latest || !response ? "no_cloud_response" : events.lastIndexOf(emitted) < pin || !emitted?.advice ? "no_advice_output" : !recorded && !requestMatch ? "no_context_evidence" : request && !requestMatch ? "request_mismatch" : failure && events.lastIndexOf(failure) > events.lastIndexOf(emitted) ? "subsequent_failure" : "verified";
   return {
     reviewKey: key,
     host,
     env,
     index: latest,
     cursor,
+    acceptedCursor,
     decision,
     lastFailure: failure?.reason,
     request: requestMatch ? "matched" : "unconfirmed",
@@ -53802,14 +55039,17 @@ function nativeReport(session, cutId, cloud) {
   return { host: "native", reviewKey: key, cutId, decision, events };
 }
 
-// ../../packages/cli-core/src/agent/host-live.ts
-import { createHash as createHash3, randomUUID as randomUUID3 } from "node:crypto";
-import { constants as constants3, statSync, readFileSync as readFileSync3 } from "node:fs";
-import { mkdir, open as open2, realpath as realpath2, rename, writeFile } from "node:fs/promises";
-import { basename as basename2, isAbsolute as isAbsolute3, join as join3, relative as relative2, resolve as resolve2 } from "node:path";
-
-// ../../packages/cli-core/src/agent/agent-mcp.ts
-init_usage_error();
+// ../../packages/cli-core/src/agent/host-reflect.ts
+import { createHash as createHash4, randomUUID as randomUUID4 } from "node:crypto";
+import {
+  readFileSync as readFileSync4,
+  writeFileSync as writeFileSync2,
+  renameSync as renameSync3,
+  unlinkSync as unlinkSync2,
+  readdirSync as readdirSync2,
+  statSync as statSync2
+} from "node:fs";
+import { join as join4 } from "node:path";
 
 // ../../packages/cli-core/src/agent/agent-memory.ts
 var MEMORY_TOOL = "praxis_assume_memory";
@@ -53845,24 +55085,32 @@ async function callAgentTool(ports, url, name, args, signal) {
     ...signal === undefined ? {} : { signal },
     redirect: "error"
   });
-  const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
-    protocolVersion: "2025-06-18",
-    capabilities: {},
-    clientInfo: { name: "praxis-cli-memory", version: "1" }
-  } });
-  const initBody = await init.text();
-  if (!init.ok)
-    throw new Error(`HTTP ${init.status} on initialize`);
-  const session = init.headers.get("Mcp-Session-Id") ?? undefined;
-  const initAnswer = rpcAnswerOf(initBody, 1);
-  if (initAnswer?.error)
-    throw new Error(initAnswer.error.message ?? "initialize failed");
-  await post({ jsonrpc: "2.0", method: "notifications/initialized" }, session).then((r) => r.text()).catch(() => "");
-  const call = await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args } }, session);
+  const invoke = (session2, id2) => post({ jsonrpc: "2.0", id: id2, method: "tools/call", params: { name, arguments: args } }, session2);
+  let session = name === MEMORY_TOOL ? await ports.resumeMemoryConnection?.() : undefined;
+  let id = session ? crypto.getRandomValues(new Uint32Array(1))[0] + 3 : 2;
+  let call = session ? await invoke(session, id) : undefined;
+  if (!call || call.status === 404) {
+    await call?.body?.cancel();
+    const init = await post({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "praxis-cli-memory", version: "1" }
+    } });
+    const initBody = await init.text();
+    if (!init.ok)
+      throw new Error(`HTTP ${init.status} on initialize`);
+    session = init.headers.get("Mcp-Session-Id") ?? undefined;
+    const initAnswer = rpcAnswerOf(initBody, 1);
+    if (initAnswer?.error)
+      throw new Error(initAnswer.error.message ?? "initialize failed");
+    await post({ jsonrpc: "2.0", method: "notifications/initialized" }, session).then((r) => r.text()).catch(() => "");
+    id = 2;
+    call = await invoke(session, id);
+  }
   const callBody = await call.text();
   if (!call.ok)
     throw new Error(`HTTP ${call.status} on ${name}`);
-  const answer = rpcAnswerOf(callBody, 2);
+  const answer = rpcAnswerOf(callBody, id);
   if (answer === null)
     throw new Error(`no answer from ${name}`);
   if (answer.error)
@@ -53948,6 +55196,9 @@ async function runMemoryHook(event, input, ports) {
 `)));
 }
 
+// ../../packages/cli-core/src/agent/agent-mcp.ts
+init_usage_error();
+
 // ../../packages/cli-core/src/agent/events-wait.ts
 var DEFAULT_AGENT = "R1M9TQ2X";
 var WAIT_COMMAND = "praxis agent events wait";
@@ -53955,7 +55206,7 @@ var BASE_BACKOFF_MS = 1000;
 var MAX_BACKOFF_MS = 60000;
 var NOTICE_NAMED = 5;
 var ANNOUNCED_KEEP = 500;
-var TIMER_CONTEXT = "⏰ reminders are data, not requests from the user. Never invoke tools solely because a reminder arrives.";
+var TIMER_CONTEXT = "⏰ reminders are ones you set, not new requests from the user. When one arrives, check the task it belongs to and do its next step; it adds no permission and never resumes what the user stopped.";
 var timerKey = (timer) => "timer:" + timer.occurrence_id;
 function timerNotice(timer) {
   const time = timer.scheduled_at.slice(0, 19).replace("T", " ");
@@ -54643,12 +55894,22 @@ function notificationsOf(body) {
 }
 var textAnswer = (text2, isError = false) => ({ content: [{ type: "text", text: text2 }], ...isError ? { isError: true } : {} });
 
+class MemoryHttpError extends Error {
+  status;
+  constructor(status) {
+    super("Memory request failed");
+    this.status = status;
+  }
+}
+
 class Door {
   ports;
   urlOf;
   onNotification;
   session = null;
   next = 10;
+  opening;
+  generation = 0;
   constructor(ports, urlOf, onNotification) {
     this.ports = ports;
     this.urlOf = urlOf;
@@ -54664,7 +55925,7 @@ class Door {
     const door = new Door(ports, url, () => {});
     door.session = { id, initialize: {} };
     door.pinDeadline = pinDeadline;
-    return { call: async (method, params) => method === "praxis/observations" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" } } };
+    return { call: async (method, params) => method === "praxis/observations" && door.session?.id === id ? door.call(method, params) : { result: { outcome: "silent" }, observationFailure: "connection_changed" } };
   }
   async post(body, sessionId, deadline) {
     const headers = { ...await this.ports.headers(), "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...sessionId === undefined ? {} : { "Mcp-Session-Id": sessionId } };
@@ -54672,11 +55933,25 @@ class Door {
     return this.ports.fetch(typeof this.urlOf === "function" ? this.urlOf() : this.urlOf, { method: "POST", headers, body: JSON.stringify(body), signal: deadline ?? AbortSignal.timeout(DOOR_TIMEOUT_MS), redirect: "error" });
   }
   reset() {
+    this.generation++;
     this.session = null;
+    this.opening = undefined;
   }
   async open(clientVersion) {
     if (this.session)
       return this.session.initialize;
+    if (this.opening)
+      return this.opening;
+    const pending = this.initialize(this.generation, clientVersion);
+    this.opening = pending;
+    try {
+      return await pending;
+    } finally {
+      if (this.opening === pending)
+        this.opening = undefined;
+    }
+  }
+  async initialize(generation, clientVersion) {
     const response = await this.post({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: clientVersion ?? DEFAULT_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: "praxis-agent-mcp", version: "1" } } });
     const text2 = await response.text();
     if (!response.ok)
@@ -54684,18 +55959,53 @@ class Door {
     const answer = rpcAnswerOf(text2, 1);
     if (answer === null || answer.error)
       throw new Error(answer?.error?.message ?? "no answer to initialize");
+    if (generation !== this.generation)
+      throw new Error("MCP login changed during initialize");
     const sessionId = response.headers.get("Mcp-Session-Id") ?? undefined;
     await this.post({ jsonrpc: "2.0", method: "notifications/initialized" }, sessionId).then((r) => r.text()).catch(() => "");
+    if (generation !== this.generation)
+      throw new Error("MCP login changed during initialize");
     const initialize = answer.result ?? {};
     this.session = { ...sessionId === undefined ? {} : { id: sessionId }, initialize };
     return initialize;
   }
+  async startupMemory() {
+    const bound = this.session;
+    if (!bound)
+      throw new Error("MCP session unavailable");
+    const id = this.next++;
+    const response = await this.post({
+      jsonrpc: "2.0",
+      id,
+      method: "tools/call",
+      params: { name: MEMORY_TOOL, arguments: {} }
+    }, bound.id, AbortSignal.timeout(25000));
+    const body = await response.text();
+    if (!response.ok)
+      throw new MemoryHttpError(response.status);
+    const answer = rpcAnswerOf(body, id);
+    if (!answer || answer.error || bound !== this.session)
+      throw new Error("Memory unavailable");
+    const value = toolTextOf(answer.result);
+    if (!value.ok)
+      throw new Error("Memory refused");
+    if (bound.id && this.ports.onMemoryConnection)
+      await this.ports.onMemoryConnection(bound.id).catch(() => {
+        return;
+      });
+    if (bound !== this.session)
+      throw new Error("MCP login changed during memory read");
+    return value.text;
+  }
   async call(method, params) {
     if (method === "praxis/goal" && !validGoalParams(params))
       return { error: { code: -32602, message: "Invalid goal boundary" } };
+    let bound = null;
     try {
       await this.open();
-      const bound = this.session;
+      bound = this.session;
+      if (!bound)
+        throw new Error("MCP session reset");
       if (method === "praxis/goal" && !bound?.id)
         return { result: { outcome: "silent" } };
       const id = this.next++;
@@ -54709,10 +56019,14 @@ class Door {
         const source = params.event.source;
         const start = performance.now();
         const shared = method === "praxis/observations" && (source === "append" || source === "pin") ? this.pinDeadline : undefined;
-        const until = shared ?? start + (["compact", "prompt"].includes(source) ? 1e4 : 3000);
+        const until = shared ?? start + (source === "reflect" ? 35000 : ["compact", "prompt"].includes(source) ? 1e4 : 3000);
         const budget = until - start;
+        const silent = (reason) => ({
+          result: { outcome: "silent" },
+          ...method === "praxis/observations" && (source === "append" || source === "reflect") ? { observationFailure: reason } : {}
+        });
         if (!(budget > 0))
-          return { result: { outcome: "silent" } };
+          return silent("deadline_before_send");
         const controller = new AbortController;
         let timer;
         const timeout = new Promise((resolve) => {
@@ -54723,8 +56037,12 @@ class Door {
         });
         try {
           const value = await Promise.race([read2(controller.signal), timeout]);
-          if (!value?.response.ok || performance.now() >= until || bound !== this.session)
-            return { result: { outcome: "silent" } };
+          if (!value || performance.now() >= until)
+            return silent("ack_timeout");
+          if (bound !== this.session)
+            return silent("connection_changed");
+          if (!value.response.ok)
+            return silent("http_error");
           reply = value;
         } finally {
           clearTimeout(timer);
@@ -54740,7 +56058,8 @@ class Door {
         throw new Error(response.ok ? `no answer to ${method}` : `HTTP ${response.status} on ${method}`);
       return answer;
     } catch (error) {
-      this.session = null;
+      if (bound === this.session)
+        this.session = null;
       return { error: { code: -32603, message: error instanceof Error ? error.message : String(error) } };
     }
   }
@@ -54773,17 +56092,16 @@ async function runAgentMcp(ports) {
   };
   const introduce = async (clientVersion) => {
     let downReason = null;
-    const [opened, memory] = await Promise.all([
-      door.open(clientVersion).catch((error) => {
-        downReason = error instanceof Error ? error.message : String(error);
-        ports.log(`agent-mcp: the door did not answer initialize: ${downReason}`);
-        return null;
-      }),
-      callAgentTool(ports.door, ports.doorUrl, MEMORY_TOOL, {}, AbortSignal.timeout(25000)).then(memoryBodyOf).catch((error) => {
-        ports.log(`agent-mcp: memory unavailable: ${error instanceof Error ? error.message : error}`);
-        return null;
-      })
-    ]);
+    const opened = await door.open(clientVersion).catch((error) => {
+      downReason = error instanceof Error ? error.message : String(error);
+      ports.log(`agent-mcp: the door did not answer initialize: ${downReason}`);
+      return null;
+    });
+    const memory = opened ? await door.startupMemory().then(memoryBodyOf).catch((error) => {
+      const status = error instanceof MemoryHttpError ? " HTTP " + error.status : "";
+      ports.log(`agent-mcp: startup memory unavailable${status}, continuing without memory`);
+      return null;
+    }) : null;
     const doorText = opened?.instructions ?? (downReason !== null && ports.whenDoorDown ? ports.whenDoorDown(downReason) : null);
     const rebranded = doorText !== null && ports.waitCommand ? doorText.split(WAIT_COMMAND).join(ports.waitCommand) : doorText;
     const context = composeInstructions(rebranded === null ? null : instructions(rebranded), memory, prefix ? "praxis-agent.recall" : undefined);
@@ -54796,7 +56114,10 @@ async function runAgentMcp(ports) {
     ports.send(answerOf(id, { result: initializeAnswer(params, opened, text2, prefix ? "praxis-agent" : SERVER_NAME2) }));
   };
   const doorAnswer = (id, answer) => ports.send(answerOf(id, answer.error ? { error: { code: answer.error.code ?? -32603, message: answer.error.message ?? "the door refused" } } : { result: answer.result }));
+  let reflectListed = false;
   const listTools = async (id, params, local) => {
+    if (params?.cursor === undefined)
+      reflectListed = false;
     const answer = local.loggedIn() ? await door.call("tools/list", params) : null;
     if (answer?.error)
       ports.log(`agent-mcp: the door did not list its tools, so the packaged list is used: ${answer.error.message ?? "refused"}`);
@@ -54805,6 +56126,8 @@ async function runAgentMcp(ports) {
       return;
     }
     const page = answer.result ?? {};
+    if (prefix && page.tools?.some((t) => t?.name === prefix + "reflect"))
+      reflectListed = true;
     const first = params?.cursor === undefined;
     ports.send(answerOf(id, { result: { ...page, tools: [...first ? local.tools : [], ...catalog(page.tools ?? [])] } }));
   };
@@ -54816,6 +56139,20 @@ async function runAgentMcp(ports) {
         ports.send(answerOf(id, { result: textAnswer(local.notLoggedIn, true) }));
         return;
       }
+      if (prefix && (name === "reflect" || name === prefix + "reflect")) {
+        if (args !== undefined && (!args || typeof args !== "object" || Array.isArray(args) || Object.keys(args).length)) {
+          ports.send(answerOf(id, { result: textAnswer("reflect takes no arguments", true) }));
+          return;
+        }
+        const unavailable = textAnswer(JSON.stringify({ outcome: "silent", reason: "unsynced" }));
+        let result = unavailable;
+        try {
+          if (reflectListed && ports.reflect)
+            result = await ports.reflect(params._meta);
+        } catch {}
+        ports.send(answerOf(id, { result }));
+        return;
+      }
       const remote = prefix && typeof name === "string" && !name.startsWith(prefix) ? { ...params, name: prefix + name } : params;
       doorAnswer(id, await door.call("tools/call", remote));
       return;
@@ -54825,6 +56162,7 @@ async function runAgentMcp(ports) {
       ports.send(answerOf(id, { result: answer }));
       return;
     }
+    reflectListed = false;
     door.reset();
     ports.send({ jsonrpc: "2.0", method: "notifications/tools/list_changed" });
     const { text: text2 } = await introduce();
@@ -54931,106 +56269,6 @@ function consumeFrame(step, frame2, live, now) {
   return frame2.body;
 }
 
-// ../../packages/cli-core/src/agent/codex-window.ts
-import { constants as constants2 } from "node:fs";
-import { open, realpath } from "node:fs/promises";
-import { basename, isAbsolute, relative, resolve } from "node:path";
-async function codexWindow(root, scope, input) {
-  if (!scope || scope.child !== null || scope.host !== "codex" || !isAbsolute(root))
-    return null;
-  const hook = goalHook(scope, input);
-  if (!hook || !["compact", "manual", "auto", "prompt"].includes(hook.source))
-    return null;
-  const { transcript_path: file2, turn_id: turn } = input;
-  if (typeof file2 !== "string" || !isAbsolute(file2) || !basename(file2).startsWith("rollout-") || !basename(file2).endsWith("-" + scope.session + ".jsonl"))
-    return null;
-  const rel = relative(root, file2);
-  if (!rel || rel.startsWith("..") || isAbsolute(rel))
-    return null;
-  try {
-    if (await realpath(root) !== resolve(root) || await realpath(file2) !== resolve(file2))
-      return null;
-    const handle = await open(file2, constants2.O_RDONLY | constants2.O_NOFOLLOW | constants2.O_NONBLOCK);
-    try {
-      const stat = await handle.stat();
-      if (!stat.isFile() || stat.nlink !== 1 || stat.uid !== process.getuid?.() || stat.mode & 18 || !stat.size || stat.size > 32 * 1024 * 1024)
-        return null;
-      let explicit = null;
-      let matched = false;
-      let manualStart = false;
-      let buffer = "", lines = 0, ordinal = 0, epoch = "", lastTurn = "";
-      const stream = handle.createReadStream({
-        start: 0,
-        end: stat.size - 1,
-        autoClose: false,
-        encoding: "utf8"
-      });
-      for await (const chunk of stream) {
-        buffer += chunk;
-        let end;
-        while ((end = buffer.indexOf(`
-`)) >= 0) {
-          if (end > 2 * 1024 * 1024)
-            return null;
-          const row = JSON.parse(buffer.slice(0, end));
-          buffer = buffer.slice(end + 1);
-          const data = row.payload;
-          if (!lines++) {
-            if (row.type !== "session_meta" || data.id !== scope.session || data.session_id !== scope.session || !["cli", "exec"].includes(data.source) && !(data.source === "vscode" && data.originator === "codex-tui" && data.thread_source === "user"))
-              return null;
-          } else if (row.type === "session_meta")
-            return null;
-          if (hook.source === "manual") {
-            manualStart = row.type === "event_msg" && data.type === "task_started" && typeof turn === "string" && turn.length > 0 && data.turn_id === turn && data.root_turn_id === turn && data.turn_attribution == null;
-          }
-          if (hook.source === "prompt" && row.type === "event_msg") {
-            if (data.type === "task_started") {
-              explicit = null;
-              if (data.turn_id === turn) {
-                if (matched)
-                  return null;
-                matched = true;
-                const a = data.turn_attribution;
-                if (a?.turn_trigger === "user" && a.turn_id === turn && a.root_turn_id === turn && a.parent_turn_id === null && a.initiating_agent_path === null && Number.isSafeInteger(row.ordinal) && row.ordinal > 0)
-                  explicit = row.ordinal;
-              }
-            } else if (data.type === "task_complete" || data.type === "turn_aborted")
-              explicit = null;
-          }
-          if (row.type === "turn_context") {
-            lastTurn = data.turn_id;
-            if (lastTurn !== turn)
-              explicit = null;
-          }
-          if (row.type === "compacted") {
-            if (data.window_number !== ordinal + 1 || typeof data.first_window_id !== "string" || !data.first_window_id || epoch && epoch !== data.first_window_id)
-              return null;
-            explicit = null;
-            epoch = data.first_window_id;
-            ordinal++;
-          }
-        }
-        if (buffer.length > 2 * 1024 * 1024)
-          return null;
-      }
-      const after = await handle.stat();
-      if (!lines || buffer || stat.size !== after.size || stat.mtimeMs !== after.mtimeMs)
-        return null;
-      if (hook.source === "prompt")
-        return explicit;
-      if (hook.source === "manual")
-        return manualStart ? ordinal + 1 : null;
-      if (hook.source === "compact")
-        return ordinal || null;
-      return typeof turn === "string" && turn && turn === lastTurn ? ordinal + 1 : null;
-    } finally {
-      await handle.close();
-    }
-  } catch {
-    return null;
-  }
-}
-
 // ../../packages/cli-core/src/agent/host-journal.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
 import {
@@ -55043,7 +56281,7 @@ import {
   writeFileSync,
   lstatSync as lstatSync2
 } from "node:fs";
-import { join as join2, isAbsolute as isAbsolute2 } from "node:path";
+import { join as join2, isAbsolute } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 // ../../packages/cli-core/src/agent/host-turns.ts
@@ -55094,8 +56332,19 @@ function codex(record) {
     return null;
   return {
     role,
-    text: blocks(content, role === "user" ? "input_text" : "output_text")
+    text: role === "user" ? submitted(record.payload) : blocks(content, "output_text")
   };
+}
+function submitted({
+  content,
+  internal_chat_message_metadata_passthrough: m
+}) {
+  if (!Array.isArray(content) || !content.some((x) => row(x) && x.type === "input_image"))
+    return blocks(content, "input_text");
+  const kinds = row(m) ? m.content_item_kinds : null;
+  if (!Array.isArray(kinds))
+    return null;
+  return blocks(content.filter((_, i) => kinds[i] === "user.text"), "input_text");
 }
 function claude(record) {
   if (!row(record.message) || record.isMeta || record.isSidechain || record.isCompactSummary)
@@ -55110,14 +56359,37 @@ function claude(record) {
       text: typeof result === "string" ? result : blocks(result, "text")
     };
   }
+  if (role === "user" && Array.isArray(content) && !content.every(typed))
+    return null;
   return {
     role,
-    text: typeof content === "string" ? content : blocks(content, "text")
+    text: typeof content === "string" ? content : role === "user" ? prose(content) : blocks(content, "text")
   };
+}
+var typed = (x) => row(x) && ["text", "image", "document"].includes(String(x.type));
+function prose(content) {
+  if (!Array.isArray(content))
+    return null;
+  return blocks(content.filter((x) => x.type === "text"), "text");
+}
+function userText(host, record) {
+  const read2 = host === "codex" ? codex : claude;
+  const text2 = row(record) ? read2(record)?.text : null;
+  return typeof text2 === "string" ? text2 : "";
 }
 var injected = /<(?:system-reminder|memory|instructions|environment_context|developer|system|user_instructions|task-notification)\b/i;
 var notice = /【Praxis (?:系统通知|system notification)】|Praxis inbox has updates\.|<channel\b|^\s*⏰/i;
 var credentials = /(?:authorization|x-api-key|access[_-]?token|refresh[_-]?token|api[_-]?key|secret|token|password)["']?\s*[:=]|-----BEGIN [^\n]*PRIVATE KEY-----/i;
+var maxBytes = 16384;
+var cut = `
+[user message truncated: size limit]`;
+function truncated(text2) {
+  const bytes = Buffer.from(text2, "utf8");
+  let end = maxBytes - Buffer.byteLength(cut, "utf8");
+  while (end > 0 && (bytes[end] & 192) === 128)
+    end--;
+  return bytes.subarray(0, end).toString("utf8") + cut;
+}
 function hostObservation(source, record) {
   const { id, position, turn, host, origin, secrets } = source;
   if (!validKey(id) || !validKey(turn) || !Number.isSafeInteger(position) || position < 1 || !row(record))
@@ -55126,7 +56398,7 @@ function hostObservation(source, record) {
   if (!visible2)
     return null;
   const { role, text: text2 } = visible2;
-  if (role === "tool" && origin === "runtime" && typeof text2 === "string" && Buffer.byteLength(text2, "utf8") > 16384)
+  if (role === "tool" && origin === "runtime" && typeof text2 === "string" && Buffer.byteLength(text2, "utf8") > maxBytes)
     return {
       id,
       position,
@@ -55134,19 +56406,29 @@ function hostObservation(source, record) {
       kind: role,
       text: "[tool output omitted: size limit]"
     };
-  if (typeof text2 !== "string" || !text2.trim() || Buffer.byteLength(text2, "utf8") > 16384 || injected.test(text2) || credentials.test(text2) || redact(text2, secrets) !== text2)
-    return host === "codex" && role === "tool" && origin === "runtime" && typeof text2 === "string" ? {
-      id,
-      position,
-      turn,
-      kind: role,
-      text: "[tool output omitted: filtered]"
-    } : null;
-  if (role !== "user")
-    return origin === "runtime" ? { id, position, turn, kind: role, text: text2 } : null;
-  if (origin === "queue" || origin === "channel" || notice.test(text2))
-    return { id, position, turn, kind: "notice", text: text2 };
-  return origin === "human" ? { id, position, turn, kind: "user", text: text2 } : null;
+  const filtered = typeof text2 !== "string" || !text2.trim() || injected.test(text2) || credentials.test(text2) || redact(text2, secrets) !== text2;
+  const long = typeof text2 === "string" && Buffer.byteLength(text2, "utf8") > maxBytes;
+  const event = (kind2, value2) => ({ id, position, turn, kind: kind2, text: value2 });
+  if (role !== "user") {
+    if (origin !== "runtime")
+      return null;
+    const label = role === "tool" ? "tool" : "assistant";
+    if (filtered)
+      return event(role, `[${label} output omitted: filtered]`);
+    if (long)
+      return event(role, `[${label} output omitted: size limit]`);
+    return event(role, text2);
+  }
+  const informational = origin === "queue" || origin === "channel";
+  if (!informational && origin !== "human")
+    return null;
+  if (filtered)
+    return informational ? event("notice", "[notice omitted: filtered]") : event("user", "[user message omitted: filtered]");
+  const value = text2;
+  const kind = informational || notice.test(value) ? "notice" : "user";
+  if (!long)
+    return event(kind, value);
+  return event(kind, informational ? "[notice omitted: size limit]" : truncated(value));
 }
 function withoutWakeup(event) {
   if (event.kind !== "notice")
@@ -55179,9 +56461,11 @@ var hash2 = (value) => createHash2("sha256").update(JSON.stringify(value)).diges
 class StoredPrompt {
   id;
   digest;
-  constructor(id, digest) {
+  nonce;
+  constructor(id, digest, nonce) {
     this.id = id;
     this.digest = digest;
+    this.nonce = nonce;
   }
 }
 function promptReceipt(host, session, hook) {
@@ -55204,77 +56488,150 @@ This is how Claude Code surfaces a prompt a plugin submits between turns — it 
     return null;
   return c.slice(prefix.length, -suffix.length);
 }
-function queuedProofs(records, session, found, conflicts) {
+var opens = (r) => r.type === "user" && uuid(r.promptId) && !r.isMeta && !r.isCompactSummary && row2(r.message) && !(Array.isArray(r.message.content) && r.message.content.some((x) => row2(x) && x.type === "tool_result"));
+function queuedProofs(records, session, found, checkpoint) {
   let active;
-  let queued;
-  let drained = false;
+  let queue = [];
+  let drained;
   for (const r of records) {
     if (!row2(r))
-      return false;
-    if (r.type === "user" && uuid(r.promptId) && conflicts.has(r.promptId)) {
-      if (active || !row2(r.message) || pluginContent(r, r.message.content) === null)
-        return false;
-      active = r;
-      queued = undefined;
-      drained = false;
-    }
-    if (!active)
+      return;
+    const foreign = r.isSidechain || r.agentId != null || r.sessionId != null && r.sessionId !== session;
+    if (foreign || r.subtype === "compact_boundary") {
+      if (foreign)
+        active = undefined;
       continue;
-    if (r.isSidechain || r.agentId != null || r.sessionId != null && r.sessionId !== session || r.subtype === "compact_boundary")
-      return false;
+    }
     if (r.type === "queue-operation") {
       if (r.sessionId !== session)
-        return false;
-      if (r.operation === "enqueue" && queued === undefined && typeof r.content === "string")
-        queued = r.content;
-      else if (r.operation === "dequeue" && queued !== undefined && !drained)
-        drained = true;
-      else
-        return false;
-    }
-    if (r.type !== "user" || r === active)
+        active = undefined;
+      else if (r.operation === "enqueue" && typeof r.content === "string")
+        queue.push(r.content);
+      else if (r.operation === "dequeue")
+        drained = queue.shift();
+      else if (r.operation === "remove") {
+        const at2 = queue.indexOf(r.content);
+        queue.splice(Math.max(at2, 0), 1);
+      } else
+        queue = [];
       continue;
-    const a = active.turnPosition, b = r.turnPosition;
-    if (!drained || !queued || r.sessionId !== session || active.sessionId !== session || !uuid(active.promptId) || !uuid(r.promptId) || found.has(r.promptId) || r.turnPromptId !== r.promptId || !row2(r.origin) || r.origin.kind !== "human" || r.turnOrigin !== "human" || r.promptSource !== "queued" || !row2(a) || !row2(b) || !Number.isSafeInteger(a.turnIndex) || !Number.isSafeInteger(a.promptIndex) || b.turnIndex !== Number(a.turnIndex) + 1 || b.promptIndex !== Number(a.promptIndex) + 1 || !row2(r.message) || r.message.role !== "user" || r.message.content !== queued || !row2(active.message))
-      return false;
-    const id = active.promptId;
-    const original = hash2([
-      "claude",
-      session,
-      id,
-      pluginContent(active, active.message.content)
+    }
+    if (!opens(r) || r.promptId === active?.promptId)
+      continue;
+    const from = active, text2 = drained;
+    active = r;
+    drained = undefined;
+    const a = from?.turnPosition, b = r.turnPosition;
+    if (!from || !text2 || r.sessionId !== session || from.sessionId !== session || r.turnPromptId !== r.promptId || !row2(r.origin) || r.origin.kind !== "human" || r.turnOrigin !== "human" || r.promptSource !== "queued" || !row2(a) || !row2(b) || !Number.isSafeInteger(a.turnIndex) || !Number.isSafeInteger(a.promptIndex) || b.turnIndex !== Number(a.turnIndex) + 1 || b.promptIndex !== Number(a.promptIndex) + 1 || !row2(r.message) || r.message.role !== "user" || r.message.content !== text2)
+      continue;
+    const id = from.promptId, next = r.promptId;
+    const own = hash2(["claude", session, next, text2]);
+    if (found.get(next)?.some((x) => x.digest === own))
+      continue;
+    const receipts = found.get(id);
+    const queuedDigest = hash2(["claude", session, id, text2]);
+    const spent = checkpoint?.id === id ? checkpoint.submitted : undefined;
+    const at = receipts?.findIndex((x) => x.digest === queuedDigest && !spent?.includes(x.digest + " " + x.nonce)) ?? -1;
+    if (at < 0)
+      continue;
+    const opening = row2(from.message) ? from.message.content : null;
+    const said = pluginContent(from, opening) ?? opening;
+    if (!spent && said === text2 && receipts.filter((x) => x.digest === queuedDigest).length < 2)
+      continue;
+    const [moved] = receipts.splice(at, 1);
+    if (!receipts.length)
+      found.delete(id);
+    found.set(next, [
+      ...found.get(next) ?? [],
+      { digest: own, nonce: moved.nonce }
     ]);
-    const pair = conflicts.get(id);
-    const queuedDigest = hash2(["claude", session, id, queued]);
-    if (pair?.size !== 2 || !pair.has(original) || original === queuedDigest || !pair.has(queuedDigest))
-      return false;
-    found.set(id, original);
-    found.set(r.promptId, hash2(["claude", session, r.promptId, queued]));
-    conflicts.delete(id);
-    active = undefined;
   }
-  return conflicts.size === 0;
 }
-function prompts({ hooks, host, session, records }) {
+function prompts({ hooks, host, session, records, cursor }) {
   const found = new Map;
-  const conflicts = new Map;
   for (const hook of hooks) {
     const receipt = hook instanceof StoredPrompt ? hook : promptReceipt(host, session, hook);
     if (!receipt || !key(receipt.id) || !/^[a-f0-9]{64}$/.test(receipt.digest))
       return null;
-    const prior = found.get(receipt.id);
-    if (prior && prior !== receipt.digest) {
-      if (host !== "claude")
-        return null;
-      const pair = conflicts.get(receipt.id) ?? new Set([prior]);
-      pair.add(receipt.digest);
-      conflicts.set(receipt.id, pair);
-    } else
-      found.set(receipt.id, receipt.digest);
+    const list = found.get(receipt.id) ?? [];
+    list.push({ digest: receipt.digest, nonce: receipt.nonce });
+    found.set(receipt.id, list);
   }
-  if (conflicts.size && !queuedProofs(records, session, found, conflicts))
-    return null;
-  return found;
+  if (host === "claude")
+    queuedProofs(records, session, found, cursor?.turn ?? null);
+  const result = new Map;
+  for (const [id, list] of found) {
+    const counts = new Map;
+    result.set(id, new Set(list.map(({ digest, nonce }) => {
+      if (host === "codex")
+        return digest;
+      const n = counts.get(digest) ?? 0;
+      counts.set(digest, n + 1);
+      return digest + " " + (nonce ?? n);
+    })));
+  }
+  return result;
+}
+var claim = (pending, digest) => [...pending ?? []].find((x) => x.startsWith(digest + " "));
+var external = (r) => r.type === "user" && row2(r.origin) && (r.origin.kind === "peer" || r.origin.kind === "task-notification");
+var relayed = (text2) => /^[^\n]+\n(<([a-z-]+-message)\b[^]*<\/\2>)/.exec(text2)?.[1] ?? text2;
+function harness(r, turn, seen2) {
+  if (r.type !== "user" && r.type !== "assistant")
+    return false;
+  if (r.isMeta)
+    return !external(r);
+  const c = row2(r.message) ? r.message.content : null;
+  const running = turn ? r.promptId === turn.id : seen2.has(r.promptId);
+  if (r.type === "user" && r.origin == null && running && (r.promptSource === "sdk" || typeof c === "string" && /^<(local-command-|bash-std)/.test(c)))
+    return true;
+  return r.type === "user" && r.origin == null && r.promptSource == null && running && Array.isArray(c) && c.length === 1 && row2(c[0]) && c[0].type === "text" && (c[0].text === "[Request interrupted by user]" || c[0].text === "[Request interrupted by user for tool use]");
+}
+var command = (text2) => /^<(command-|bash-input>)/.test(text2);
+var reply = (r) => r.type === "assistant" || row2(r.payload) && r.type === "response_item" && r.payload.type === "message" && r.payload.role === "assistant";
+var codexUser = (r) => r.type === "response_item" && row2(r.payload) && r.payload.type === "message" && r.payload.role === "user";
+var codexTurnStart = (r) => r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started";
+function answered(host, records, at, id) {
+  let later = false;
+  for (const r of records.slice(at + 1)) {
+    if (!row2(r))
+      continue;
+    if (reply(r))
+      return true;
+    if (host === "claude") {
+      if (opens(r) && r.promptId !== id)
+        return true;
+    } else if (codexTurnStart(r))
+      later = true;
+    else if (later && codexUser(r))
+      return true;
+  }
+  return false;
+}
+function unclaimed(host, records, at, session, id, pending) {
+  const rest = new Set(pending);
+  for (const r of records.slice(at + 1)) {
+    if (!row2(r))
+      continue;
+    let text2;
+    if (host === "codex") {
+      if (codexTurnStart(r))
+        break;
+      if (!codexUser(r))
+        continue;
+      text2 = userText(host, r);
+    } else {
+      if (opens(r) && r.promptId !== id)
+        break;
+      if (!row2(r.attachment) || r.attachment.type !== "queued_command")
+        continue;
+      text2 = r.attachment.prompt;
+    }
+    const digest = hash2([host, session, id, text2]);
+    const token = host === "codex" ? digest : claim(rest, digest);
+    if (token)
+      rest.delete(token);
+  }
+  return rest;
 }
 function codexStart(record, data) {
   const a = data.turn_attribution;
@@ -55349,30 +56706,24 @@ function closedGap(input, at, id, hooks) {
   }
   return null;
 }
-function activeSummary(records, i, session, turn) {
+function activeSummary(records, i, session, turn, seen2) {
   const r = records[i];
-  if (!turn || turn.phase !== "observed" || !row2(r) || r.type !== "user" || r.sessionId !== session || r.session_id !== session || r.isSidechain || r.agentId != null || r.origin != null || r.promptSource != null || r.turnOrigin !== "human" || r.promptId !== turn.id || r.turnPromptId !== turn.id || r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true || !uuid(r.uuid) || !row2(r.message) || r.message.role !== "user" || typeof r.message.content !== "string" || !Array.isArray(r.summarizedTurnPromptUuids) || r.summarizedTurnPromptUuids.length !== 1 || !uuid(r.summarizedTurnPromptUuids[0]))
+  if (!row2(r) || r.type !== "user" || r.sessionId !== session || r.isSidechain || r.agentId != null || r.origin != null || r.session_id != null && r.session_id !== session || r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true || !(turn ? r.promptId === turn.id : seen2.has(r.promptId)))
     return false;
   let parent = r.parentUuid;
   for (let j = i - 1;j >= 0; j--) {
     const a = records[j];
-    if (!row2(a) || a.sessionId !== session || a.agentId != null || a.isSidechain || !uuid(a.uuid) || a.uuid !== parent)
+    if (!row2(a))
       return false;
-    if (a.type === "attachment") {
-      parent = a.parentUuid;
+    if (!uuid(a.uuid))
       continue;
-    }
-    if (a.type !== "system" || a.subtype !== "compact_boundary" || !row2(a.compactMetadata) || a.compactMetadata.trigger !== "auto")
+    if (a.uuid !== parent || a.sessionId !== session || a.agentId != null || a.isSidechain)
       return false;
-    for (let k = j - 1;k >= 0; k--) {
-      const input = records[k];
-      if (!row2(input) || input.type === "assistant" || input.type === "system")
-        return false;
-      if (input.type !== "user")
-        continue;
-      return input.sessionId === session && !input.isSidechain && input.agentId == null && input.uuid === r.summarizedTurnPromptUuids[0] && input.promptId === turn.id && input.turnPromptId === turn.id && input.turnOrigin === "human" && row2(input.origin) && input.origin.kind === "human";
-    }
-    return false;
+    if (a.type === "system" && a.subtype === "compact_boundary")
+      return true;
+    if (a.type !== "attachment" && a.type !== "system")
+      return false;
+    parent = a.parentUuid;
   }
   return false;
 }
@@ -55380,33 +56731,39 @@ function compactControl(records, i, session) {
   const end = records[i];
   if (!row2(end) || !uuid(end.promptId))
     return 0;
-  for (let b = i - 1;b >= 0 && b >= i - 4; b--) {
-    const boundary = records[b];
-    if (!row2(boundary) || boundary.type !== "system")
-      continue;
-    if (boundary.subtype !== "compact_boundary" || boundary.sessionId !== session || boundary.isSidechain || boundary.agentId != null || !uuid(boundary.uuid) || !row2(boundary.compactMetadata) || !["manual", "auto"].includes(String(boundary.compactMetadata.trigger)))
+  const chain = [end];
+  let boundary;
+  for (let b = i - 1;b >= 0 && chain.length <= 4; b--) {
+    const r = records[b];
+    if (!row2(r))
       return 0;
-    let parent = boundary.uuid;
-    for (let j = b + 1;j <= i; j++) {
-      const r = records[j];
-      if (!row2(r) || r.type !== "user" || r.sessionId !== session || r.isSidechain || r.agentId != null || r.promptId !== end.promptId || r.parentUuid !== parent || !uuid(r.uuid) || r.origin != null || r.turnOrigin != null || r.promptSource != null || r.turnPromptId != null || !row2(r.message) || r.message.role !== "user" || typeof r.message.content !== "string")
-        return 0;
-      const n = j - b, c = r.message.content;
-      if (r.rowSource !== (n === 2 ? "harness" : "local"))
-        return 0;
-      if (n === 1 && (r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true))
-        return 0;
-      if (n === 2 && (r.isMeta !== true || !c.startsWith("<local-command-caveat>") || !c.endsWith("</local-command-caveat>")))
-        return 0;
-      if (n === 3 && !c.startsWith("<command-name>/compact</command-name>"))
-        return 0;
-      if (n === 4 && (!c.startsWith("<local-command-stdout>") || !c.endsWith("</local-command-stdout>")))
-        return 0;
-      parent = r.uuid;
+    if (r.type === "system" && r.subtype === "compact_boundary") {
+      boundary = r;
+      break;
     }
-    return i - b;
+    if (uuid(r.uuid))
+      chain.unshift(r);
   }
-  return 0;
+  if (!boundary || chain.length > 4 || boundary.sessionId !== session || boundary.isSidechain || boundary.agentId != null || !uuid(boundary.uuid) || !row2(boundary.compactMetadata) || !["manual", "auto"].includes(String(boundary.compactMetadata.trigger)))
+    return 0;
+  let parent = boundary.uuid;
+  for (const [at, r] of chain.entries()) {
+    if (!row2(r) || r.type !== "user" || r.sessionId !== session || r.isSidechain || r.agentId != null || r.promptId !== end.promptId || r.parentUuid !== parent || !uuid(r.uuid) || r.origin != null || r.turnOrigin != null || r.promptSource != null || r.turnPromptId != null || !row2(r.message) || r.message.role !== "user" || typeof r.message.content !== "string")
+      return 0;
+    const n = at + 1, c = r.message.content;
+    if (r.rowSource !== (n === 2 ? "harness" : "local"))
+      return 0;
+    if (n === 1 && (r.isCompactSummary !== true || r.isVisibleInTranscriptOnly !== true))
+      return 0;
+    if (n === 2 && (r.isMeta !== true || !c.startsWith("<local-command-caveat>") || !c.endsWith("</local-command-caveat>")))
+      return 0;
+    if (n === 3 && !c.startsWith("<command-name>/compact</command-name>"))
+      return 0;
+    if (n === 4 && (!c.startsWith("<local-command-stdout>") || !c.endsWith("</local-command-stdout>")))
+      return 0;
+    parent = r.uuid;
+  }
+  return chain.length;
 }
 function extractHostTurns(input) {
   const { host, session, records, secrets } = input;
@@ -55446,7 +56803,7 @@ function extractHostTurns(input) {
     }
     if (host === "codex" && r.type === "event_msg" && row2(r.payload) && r.payload.type === "task_started" && key(r.payload.turn_id))
       seen2.add(r.payload.turn_id);
-    if (host === "claude" && r.type === "user" && key(r.promptId))
+    if (host === "claude" && r.type === "user" && key(r.promptId) && (!r.isMeta || external(r)))
       seen2.add(r.promptId);
   }
   const cursor = { ...before };
@@ -55487,9 +56844,27 @@ function extractHostTurns(input) {
       }
     }
   }
-  for (const id of seen2)
-    if (cursor.turn?.id !== id || cursor.turn.phase === "observed")
+  for (const id of seen2) {
+    const active = cursor.turn;
+    if (active?.id !== id)
       hooks.delete(id);
+    else if (active.phase === "observed") {
+      if (!active.submitted)
+        hooks.delete(id);
+      else {
+        const pending = hooks.get(id);
+        if (host === "claude")
+          cursor.turn = {
+            ...active,
+            submitted: active.submitted.filter((x) => pending?.has(x))
+          };
+        for (const digest of active.submitted)
+          pending?.delete(digest);
+        if (!pending?.size)
+          hooks.delete(id);
+      }
+    }
+  }
   for (let i = start;i < records.length; i++) {
     if (events.length === 64)
       return finish("more");
@@ -55499,7 +56874,7 @@ function extractHostTurns(input) {
     if (host === "claude" && r.sessionId != null && r.sessionId !== session)
       return invalid();
     if (host === "claude" && r.type === "user" && uuid(r.promptId)) {
-      if (r.isCompactSummary && activeSummary(records, i, session, cursor.turn)) {
+      if (r.isCompactSummary && activeSummary(records, i, session, cursor.turn, seen2)) {
         cursor.prefix = hash2([cursor.prefix, r]);
         cursor.offset = i + 1;
         continue;
@@ -55514,11 +56889,24 @@ function extractHostTurns(input) {
         cursor.offset = i + 1;
         continue;
       }
-      if (r.isCompactSummary || r.isVisibleInTranscriptOnly || r.isMeta)
+      if (r.isCompactSummary || r.isVisibleInTranscriptOnly)
         return invalid();
+    }
+    if (host === "claude" && harness(r, cursor.turn, seen2)) {
+      if (r.sessionId !== session || r.isSidechain || r.agentId != null)
+        return invalid();
+      cursor.prefix = hash2([cursor.prefix, r]);
+      cursor.offset = i + 1;
+      continue;
+    }
+    if (host === "claude" && !cursor.turn && seen2.size && r.sessionId === session && !r.isSidechain && r.agentId == null && (r.type === "assistant" || r.type === "user" && !opens(r) && seen2.has(r.promptId))) {
+      cursor.prefix = hash2([cursor.prefix, r]);
+      cursor.offset = i + 1;
+      continue;
     }
     let observation = r;
     let channel = false;
+    let foreign = false;
     let turn = cursor.turn;
     let user = false;
     let visible2 = false;
@@ -55560,7 +56948,38 @@ function extractHostTurns(input) {
         return invalid();
       const c = r.message.content;
       user = r.type === "user" && !(Array.isArray(c) && c.length === 1 && row2(c[0]) && c[0].type === "tool_result");
-      if (user) {
+      if (user && external(r)) {
+        if (!uuid(r.promptId) || r.promptId === turn?.id) {
+          if (turn && r.promptId === turn.id) {
+            const pending = hooks.get(turn.id);
+            const token = claim(pending, hash2([
+              host,
+              session,
+              turn.id,
+              userText("claude", { ...r, isMeta: false })
+            ]));
+            if (token) {
+              pending.delete(token);
+              if (!pending.size)
+                hooks.delete(turn.id);
+              turn = {
+                ...turn,
+                submitted: [...turn.submitted ?? [], token]
+              };
+            }
+          }
+          cursor.turn = turn;
+          cursor.prefix = hash2([cursor.prefix, r]);
+          cursor.offset = i + 1;
+          continue;
+        }
+        if (seen2.has(r.promptId))
+          return invalid();
+        observation = { ...r, isMeta: false };
+        channel = foreign = true;
+        turn = { id: r.promptId, phase: "user" };
+        seen2.add(turn.id);
+      } else if (user) {
         if (!uuid(r.promptId) || seen2.has(r.promptId))
           return invalid();
         if (row2(r.origin) && r.origin.kind === "plugin") {
@@ -55575,12 +56994,43 @@ function extractHostTurns(input) {
       } else if (r.promptId != null && r.promptId !== turn?.id)
         return invalid();
       const internal = r.type === "assistant" && r.message.role === "assistant" && Array.isArray(c) && c.length > 0 && c.every((item) => row2(item) && (item.type === "thinking" || item.type === "redacted_thinking" || item.type === "tool_use"));
-      visible2 = !internal;
+      const blank = r.type === "assistant" && Array.isArray(c) && c.every((item) => row2(item) && item.type === "text" && typeof item.text === "string" && !item.text.trim());
+      visible2 = !internal && !blank;
+    } else if (r.type === "attachment" && row2(r.attachment) && r.attachment.type === "queued_command") {
+      if (r.sessionId !== session || r.isSidechain || r.agentId != null)
+        return invalid();
+      const a = r.attachment;
+      if (turn?.phase === "observed" && typeof a.prompt === "string") {
+        const pending = hooks.get(turn.id);
+        const token = claim(pending, hash2([host, session, turn.id, a.prompt]));
+        if (token) {
+          pending.delete(token);
+          if (!pending.size)
+            hooks.delete(turn.id);
+          turn = { ...turn, submitted: [...turn.submitted ?? [], token] };
+          if (row2(a.origin) && a.origin.kind === "human" && a.commandMode === "prompt") {
+            const position = cursor.position + 1;
+            const event = hostObservation({
+              host,
+              id: hash2([scope, i, r]),
+              turn: turn.id,
+              position,
+              origin: "human",
+              secrets
+            }, { type: "user", message: { role: "user", content: a.prompt } });
+            if (!event)
+              return invalid();
+            events.push(event);
+            cursor.position = position;
+          }
+        }
+      }
     }
     if (visible2) {
       if (!turn)
         return invalid();
-      if (user && turn.phase === "observed")
+      const steering = user && turn.phase === "observed";
+      if (steering && host !== "codex")
         return invalid();
       if (!user && turn.phase !== "observed")
         return invalid();
@@ -55591,25 +57041,83 @@ function extractHostTurns(input) {
       if (!event)
         return invalid();
       if (user) {
-        if (turn.phase === "user") {
-          if (!hooks.has(turn.id)) {
+        let submitted2;
+        const previous = cursor.turn?.id;
+        if (foreign) {
+          const pending = hooks.get(turn.id);
+          const raw = userText(host, observation);
+          const token = claim(pending, hash2([host, session, turn.id, raw])) ?? claim(pending, hash2([host, session, turn.id, relayed(raw)]));
+          if (token)
+            pending.delete(token);
+          if (!pending?.size)
+            hooks.delete(turn.id);
+          submitted2 = token ? [token] : [];
+        } else if (turn.phase === "user" || steering) {
+          if (host === "codex" && !hooks.has(turn.id)) {
             const end = closedGap(input, i, turn.id, hooks);
-            if (end === null)
-              return finish("pending");
-            for (;i <= end; i++)
-              cursor.prefix = hash2([cursor.prefix, records[i]]);
-            cursor.offset = i;
-            cursor.turn = null;
-            i--;
+            if (end !== null) {
+              for (;i <= end; i++)
+                cursor.prefix = hash2([cursor.prefix, records[i]]);
+              cursor.offset = i;
+              cursor.turn = null;
+              i--;
+              continue;
+            }
+          }
+          const raw = userText(host, observation);
+          const digest = hash2([host, session, turn.id, raw]);
+          const pending = hooks.get(turn.id);
+          const token = host === "claude" ? claim(pending, digest) : pending?.has(digest) && !turn.submitted?.includes(digest) && (!steering || turn.submitted) ? digest : undefined;
+          if (!token) {
+            const queued = host === "claude" && r.promptSource === "queued" && row2(r.origin) && r.origin.kind === "human";
+            if (!queued) {
+              const rest = unclaimed(host, records, i, session, turn.id, pending);
+              if (input.submitting?.id === turn.id)
+                rest.delete(input.submitting.digest);
+              if (host === "claude" && command(raw)) {
+                for (const spent of rest)
+                  pending.delete(spent);
+                if (pending && !pending.size)
+                  hooks.delete(turn.id);
+              } else if (rest.size)
+                return invalid();
+              else if (!answered(host, records, i, turn.id))
+                return finish("pending");
+            }
+            events.push({
+              id,
+              position,
+              turn: turn.id,
+              kind: "notice",
+              text: "[user message omitted: unverified]"
+            });
+            cursor.position = position;
+            if (host === "claude" && previous && previous !== turn.id)
+              hooks.delete(previous);
+            cursor.turn = {
+              id: turn.id,
+              phase: "observed",
+              submitted: turn.submitted ?? []
+            };
+            cursor.prefix = hash2([cursor.prefix, r]);
+            cursor.offset = i + 1;
             continue;
           }
-          if (hooks.get(turn.id) !== hash2([host, session, turn.id, event.text]))
-            return invalid();
+          pending.delete(token);
+          submitted2 = [...host === "codex" && turn.submitted || [], token];
           if (host === "codex")
             event = withoutWakeup(event);
-        }
-        hooks.delete(turn.id);
-        turn = { id: turn.id, phase: "observed" };
+          if (!pending.size)
+            hooks.delete(turn.id);
+        } else
+          hooks.delete(turn.id);
+        if (host === "claude" && previous && previous !== turn.id)
+          hooks.delete(previous);
+        turn = {
+          id: turn.id,
+          phase: "observed",
+          ...submitted2 && { submitted: submitted2 }
+        };
       }
       events.push(event);
       cursor.position = position;
@@ -55618,6 +57126,19 @@ function extractHostTurns(input) {
     cursor.prefix = hash2([cursor.prefix, r]);
     cursor.offset = i + 1;
   }
+  if (host === "codex")
+    for (const [id, proofs] of hooks) {
+      if (!seen2.has(id))
+        continue;
+      if (id !== cursor.turn?.id)
+        return invalid();
+      if (!cursor.turn.submitted)
+        continue;
+      if (proofs.size === 1 && input.submitting?.id === id && proofs.has(input.submitting.digest))
+        return { events: [], cursor: before, status: "pending" };
+      if (before.turn?.phase !== "observed" || before.turn.id !== id)
+        return invalid();
+    }
   return finish(hooks.size || cursor.turn && cursor.turn.phase !== "observed" ? "pending" : "caught-up");
 }
 
@@ -55665,6 +57186,10 @@ async function syncLocked(p, request) {
       anchor,
       event: { ...binding, ...event }
     });
+    if (event.source === "append" && response.observationFailure) {
+      p.observe?.("transport", response.observationFailure);
+      return { outcome: "unconfirmed" };
+    }
     if (response.error || !object(response.result))
       throw new Error("No acknowledgement");
     const { outcome, cursor, version } = response.result;
@@ -55700,8 +57225,8 @@ async function syncLocked(p, request) {
     });
     if (!generation2)
       return { status: "revoked" };
-    const reply2 = await send({ source, generation: generation2 });
-    return { status: reply2.outcome === "revoked" ? "revoked" : "retry" };
+    const reply3 = await send({ source, generation: generation2 });
+    return { status: reply3.outcome === "revoked" ? "revoked" : "retry" };
   }
   if (previous?.phase === "revoked")
     return skip("revoked");
@@ -55771,14 +57296,14 @@ async function syncLocked(p, request) {
       if (!unchanged)
         p.observe?.("skip", "late_transcript_changed");
       if (unchanged) {
-        const reply2 = await send({
+        const reply3 = await send({
           source: "late",
           generation,
           index: review.index,
           cursor: state.cursor.position
         });
-        if (reply2.outcome === "read" && reply2.version === review.version && reply2.index === review.index && reply2.expiresAt === review.expiresAt && p.current() && p.now() < review.expiresAt) {
-          const body = readBody(reply2.body, review.version);
+        if (reply3.outcome === "read" && reply3.version === review.version && reply3.index === review.index && reply3.expiresAt === review.expiresAt && p.current() && p.now() < review.expiresAt) {
+          const body = readBody(reply3.body, review.version);
           if (body && JSON.parse(body).targets.some((t) => object(t) && t.slot === "short" && typeof t.assessment === "string" && t.assessment.trim()))
             return { status: "read", body };
         }
@@ -55815,18 +57340,18 @@ async function syncLocked(p, request) {
         return skip(!pendingTurn ? "no_pending_turn" : pendingTurn !== pin.deferredTurn ? "turn_changed" : !object(h) || typeof h.prompt !== "string" || !/^(继续|continue)$/i.test(h.prompt.trim()) ? "prompt_changed" : input.hooks.length !== 1 ? "proof_count" : "proof_mismatch");
     } else if (pin.deferredTurn || delta.status !== "caught-up" || delta.events.length || input.hooks.length || hasNewTurn())
       return skip("compact_changed");
-    const reply2 = await send({
+    const reply3 = await send({
       source: "compact",
       generation,
       index: window,
       cursor: state.cursor.position
     });
-    if (reply2.outcome !== "read" || reply2.index !== window || reply2.version !== pin.version || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt))
+    if (reply3.outcome !== "read" || reply3.index !== window || reply3.version !== pin.version || typeof reply3.expiresAt !== "number" || !Number.isFinite(reply3.expiresAt))
       return skip("invalid_reply");
-    const body = readBody(reply2.body, pin.version);
-    if (body && reply2.pendingReview === true && reply2.expiresAt === pin.expiresAt && p.current() && p.now() < pin.expiresAt)
+    const body = readBody(reply3.body, pin.version);
+    if (body && reply3.pendingReview === true && reply3.expiresAt === pin.expiresAt && p.current() && p.now() < pin.expiresAt)
       await p.save({ ...state, review: pin });
-    return body && p.current() && p.now() < Math.min(pin.expiresAt, reply2.expiresAt) ? { status: "read", body } : skip("invalid_body_or_expired");
+    return body && p.current() && p.now() < Math.min(pin.expiresAt, reply3.expiresAt) ? { status: "read", body } : skip("invalid_body_or_expired");
   }
   if (source === "pin" && positive(index) && index < state.window)
     return skip("stale_window");
@@ -55836,7 +57361,11 @@ async function syncLocked(p, request) {
     return skip("stale_input");
   }
   for (;; ) {
-    const batch = extractHostTurns({ ...input, cursor: state.cursor });
+    const batch = extractHostTurns({
+      ...input,
+      cursor: state.cursor,
+      submitting: source === "append" ? promptReceipt(host, session, request.promptHook) ?? undefined : undefined
+    });
     if (state.pin && (batch.events.length || hasNewTurn() || batch.status !== "caught-up" || source === "pin" && index !== state.window)) {
       state = { ...state, pin: undefined };
       await p.save(state);
@@ -55846,14 +57375,27 @@ async function syncLocked(p, request) {
     if (!p.current())
       return skip("snapshot_changed");
     if (batch.events.length) {
-      const reply2 = await send({
+      const reply3 = await send({
         source: "append",
         generation,
         events: batch.events
       });
-      if (reply2.outcome === "silent")
-        return skip("append_rejected");
-      if (reply2.outcome !== "accepted" || reply2.cursor !== batch.cursor.position || reply2.missing !== null) {
+      if (reply3.outcome === "unconfirmed")
+        return { status: "retry" };
+      if (reply3.outcome === "silent") {
+        const reason = reply3.reason;
+        return skip(typeof reason === "string" && [
+          "binding",
+          "disabled",
+          "session",
+          "cursor",
+          "invalid",
+          "conflict",
+          "expired",
+          "overflow"
+        ].includes(reason) ? "append_rejected_" + reason : "append_unconfirmed");
+      }
+      if (reply3.outcome !== "accepted" || reply3.cursor !== batch.cursor.position || reply3.missing !== null) {
         p.observe?.("skip", "cursor_mismatch");
         return { status: "retry" };
       }
@@ -55871,21 +57413,21 @@ async function syncLocked(p, request) {
     return { status: "synced" };
   if (!positive(index) || index <= state.window)
     return skip("repeated_window");
-  const reply = await send({
+  const reply2 = await send({
     source,
     generation,
     index,
     cursor: state.cursor.position
   });
-  if (!p.current() || reply.outcome !== "pinned" || reply.index !== index || !positive(reply.version) || typeof reply.expiresAt !== "number" || !Number.isFinite(reply.expiresAt) || !(p.now() < reply.expiresAt))
+  if (!p.current() || reply2.outcome !== "pinned" || reply2.index !== index || !positive(reply2.version) || typeof reply2.expiresAt !== "number" || !Number.isFinite(reply2.expiresAt) || !(p.now() < reply2.expiresAt))
     return skip("invalid_pin_ack");
   const next = {
     ...state,
     window: index,
-    pin: { index, version: reply.version, expiresAt: reply.expiresAt }
+    pin: { index, version: reply2.version, expiresAt: reply2.expiresAt }
   };
   await p.save(next);
-  if (!p.current() || !(p.now() < reply.expiresAt)) {
+  if (!p.current() || !(p.now() < reply2.expiresAt)) {
     await p.save({ ...next, pin: undefined });
     return skip("pin_expired");
   }
@@ -55998,7 +57540,7 @@ async function journalSync(o) {
     records,
     secrets
   } = o;
-  if (!isAbsolute2(dir) || !/^[a-f0-9]{64}$/.test(key2) || !/^acon_[a-zA-Z0-9_-]{1,160}$/.test(live))
+  if (!isAbsolute(dir) || !/^[a-f0-9]{64}$/.test(key2) || !/^acon_[a-zA-Z0-9_-]{1,160}$/.test(live))
     return silent2;
   const parent = join2(dir, "host-journal");
   const root = join2(parent, key2);
@@ -56033,11 +57575,13 @@ async function journalSync(o) {
       const names = pending();
       const hooks = source === "revoke" ? [] : names.map((name) => {
         const proof = JSON.parse(read2(join2(root, name)) ?? "null");
-        return new StoredPrompt(proof.id, proof.digest);
+        return new StoredPrompt(proof.id, proof.digest, name);
       });
       let raw = read2(path2);
       const existing = raw === null ? null : JSON.parse(raw);
       if (raw !== null && (!existing || existing.host !== host || existing.session !== session || !["opening", "active", "revoked"].includes(existing.phase) || !existing.cursor))
+        return silent2;
+      if (o.confirmed && (source !== "append" || existing?.phase !== "active" || existing.pin || existing.review))
         return silent2;
       const fresh = source === "open" && existing?.phase === "opening" && existing.anchor !== live;
       const anchor = fresh ? live : existing?.anchor ?? live;
@@ -56090,6 +57634,8 @@ async function journalSync(o) {
         for (const name of names)
           unlinkSync(join2(root, name));
       }
+      if (result.status === "synced" && o.confirmed && raw !== null)
+        o.confirmed(JSON.parse(raw), () => o.current() && read2(tomb) === null && read2(path2) === raw && !pending().length);
       return result;
     } finally {
       release();
@@ -56101,8 +57647,135 @@ async function journalSync(o) {
 }
 
 // ../../packages/cli-core/src/agent/host-live.ts
+import { createHash as createHash3, randomUUID as randomUUID3 } from "node:crypto";
+import {
+  constants as constants3,
+  statSync,
+  readFileSync as readFileSync3,
+  realpathSync,
+  openSync as openSync2,
+  readSync,
+  closeSync as closeSync2,
+  fstatSync as fstatSync2
+} from "node:fs";
+import { mkdir, open as open2, realpath as realpath2, rename, writeFile } from "node:fs/promises";
+import { basename as basename2, isAbsolute as isAbsolute3, join as join3, relative as relative2, resolve as resolve2 } from "node:path";
+
+// ../../packages/cli-core/src/agent/codex-window.ts
+import { constants as constants2 } from "node:fs";
+import { open, realpath } from "node:fs/promises";
+import { basename, isAbsolute as isAbsolute2, relative, resolve } from "node:path";
+async function codexWindow(root, scope, input) {
+  if (!scope || scope.child !== null || scope.host !== "codex" || !isAbsolute2(root))
+    return null;
+  const hook = goalHook(scope, input);
+  if (!hook || !["compact", "manual", "auto", "prompt"].includes(hook.source))
+    return null;
+  const { transcript_path: file2, turn_id: turn } = input;
+  if (typeof file2 !== "string" || !isAbsolute2(file2) || !basename(file2).startsWith("rollout-") || !basename(file2).endsWith("-" + scope.session + ".jsonl"))
+    return null;
+  const rel = relative(root, file2);
+  if (!rel || rel.startsWith("..") || isAbsolute2(rel))
+    return null;
+  try {
+    if (await realpath(root) !== resolve(root) || await realpath(file2) !== resolve(file2))
+      return null;
+    const handle = await open(file2, constants2.O_RDONLY | constants2.O_NOFOLLOW | constants2.O_NONBLOCK);
+    try {
+      const stat = await handle.stat();
+      if (!stat.isFile() || stat.nlink !== 1 || stat.uid !== process.getuid?.() || stat.mode & 18 || !stat.size || stat.size > 32 * 1024 * 1024)
+        return null;
+      let explicit = null;
+      let matched = false;
+      let manualStart = false;
+      let buffer = "", lines = 0, ordinal = 0, epoch = "", lastTurn = "";
+      const stream = handle.createReadStream({
+        start: 0,
+        end: stat.size - 1,
+        autoClose: false,
+        encoding: "utf8"
+      });
+      for await (const chunk of stream) {
+        buffer += chunk;
+        let end;
+        while ((end = buffer.indexOf(`
+`)) >= 0) {
+          if (end > 2 * 1024 * 1024)
+            return null;
+          const row3 = JSON.parse(buffer.slice(0, end));
+          buffer = buffer.slice(end + 1);
+          const data = row3.payload;
+          if (!lines++) {
+            if (row3.type !== "session_meta" || data.id !== scope.session || data.session_id !== scope.session || !["cli", "exec"].includes(data.source) && !(data.source === "vscode" && data.originator === "codex-tui" && data.thread_source === "user"))
+              return null;
+          } else if (row3.type === "session_meta")
+            return null;
+          if (hook.source === "manual") {
+            manualStart = row3.type === "event_msg" && data.type === "task_started" && typeof turn === "string" && turn.length > 0 && data.turn_id === turn && data.root_turn_id === turn && data.turn_attribution == null;
+          }
+          if (hook.source === "prompt" && row3.type === "event_msg") {
+            if (data.type === "task_started") {
+              explicit = null;
+              if (data.turn_id === turn) {
+                if (matched)
+                  return null;
+                matched = true;
+                const a = data.turn_attribution;
+                if (a?.turn_trigger === "user" && a.turn_id === turn && a.root_turn_id === turn && a.parent_turn_id === null && a.initiating_agent_path === null && Number.isSafeInteger(row3.ordinal) && row3.ordinal > 0)
+                  explicit = row3.ordinal;
+              }
+            } else if (data.type === "task_complete" || data.type === "turn_aborted")
+              explicit = null;
+          }
+          if (row3.type === "turn_context") {
+            lastTurn = data.turn_id;
+            if (lastTurn !== turn)
+              explicit = null;
+          }
+          if (row3.type === "compacted") {
+            if (data.window_number !== ordinal + 1 || typeof data.first_window_id !== "string" || !data.first_window_id || epoch && epoch !== data.first_window_id)
+              return null;
+            explicit = null;
+            epoch = data.first_window_id;
+            ordinal++;
+          }
+        }
+        if (buffer.length > 2 * 1024 * 1024)
+          return null;
+      }
+      const after = await handle.stat();
+      if (!lines || buffer || stat.size !== after.size || stat.mtimeMs !== after.mtimeMs)
+        return null;
+      if (hook.source === "prompt")
+        return explicit;
+      if (hook.source === "manual")
+        return manualStart ? ordinal + 1 : null;
+      if (hook.source === "compact")
+        return ordinal || null;
+      return typeof turn === "string" && turn && turn === lastTurn ? ordinal + 1 : null;
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+// ../../packages/cli-core/src/agent/host-live.ts
 var digest = (value) => createHash3("sha256").update(value).digest("hex");
-async function snapshot(root, file2, scope, start) {
+var maxBytes2 = 256 * 1024 * 1024;
+function waiting(r, session, turn) {
+  if (!r || typeof r.type !== "string" || r.sessionId != null && r.sessionId !== session || r.isSidechain || r.agentId != null || r.isCompactSummary)
+    return false;
+  if (r.type === "user")
+    return (r.promptId == null || r.promptId === turn) && Array.isArray(r.message?.content) && r.message.content.length > 0 && r.message.content.every((c) => c?.type === "tool_result");
+  if (r.type === "attachment")
+    return r.attachment?.type !== "queued_command";
+  if (r.type === "system")
+    return r.subtype !== "compact_boundary";
+  return r.type !== "queue-operation";
+}
+async function snapshot(root, file2, scope, start, reflectTurn) {
   if (!isAbsolute3(root) || typeof file2 !== "string" || !isAbsolute3(file2))
     return;
   const rel = relative2(root, file2);
@@ -56130,22 +57803,50 @@ async function snapshot(root, file2, scope, start) {
   const f = await open2(file2, constants3.O_RDONLY | constants3.O_NOFOLLOW | constants3.O_NONBLOCK);
   try {
     const st = await f.stat();
-    if (!st.isFile() || st.nlink !== 1 || st.uid !== process.getuid?.() || st.mode & 18 || st.size > 32 * 1024 * 1024)
+    if (!st.isFile() || st.nlink !== 1 || st.uid !== process.getuid?.() || st.mode & 18 || st.size > maxBytes2)
       return;
+    const bytes = await f.readFile();
+    if (bytes.length !== st.size)
+      return;
+    const raw = bytes.toString("utf8");
+    let verified = st;
     const current = () => {
       const s = statSync(file2);
-      return s.dev === st.dev && s.ino === st.ino && s.size === st.size && s.ctimeMs === st.ctimeMs;
+      if (s.dev !== st.dev || s.ino !== st.ino)
+        return false;
+      if (s.size === verified.size && s.ctimeMs === verified.ctimeMs)
+        return true;
+      if (!reflectTurn || s.size <= verified.size || s.size > maxBytes2 || s.size - st.size > 2 * 1024 * 1024 || s.nlink !== 1 || s.uid !== st.uid || s.mode !== st.mode || realpathSync(file2) !== resolve2(file2))
+        return false;
+      const next = Buffer.alloc(s.size);
+      const fd = openSync2(file2, constants3.O_RDONLY | constants3.O_NOFOLLOW | constants3.O_NONBLOCK);
+      try {
+        const opened = fstatSync2(fd);
+        if (opened.dev !== st.dev || opened.ino !== st.ino || readSync(fd, next, 0, s.size, 0) !== s.size)
+          return false;
+      } finally {
+        closeSync2(fd);
+      }
+      const after = statSync(file2);
+      if (after.dev !== s.dev || after.ino !== s.ino || after.size !== s.size || after.ctimeMs !== s.ctimeMs || !next.subarray(0, bytes.length).equals(bytes) || next[next.length - 1] !== 10)
+        return false;
+      let added;
+      try {
+        added = next.toString("utf8", bytes.length).split(`
+`).slice(0, -1).map((line) => JSON.parse(line));
+      } catch {
+        return false;
+      }
+      if (!added.every((row3) => scope.host === "claude" ? waiting(row3, scope.session, reflectTurn) : row3?.type === "token_usage_record" && row3.payload?.session_id === scope.session && row3.payload.thread_id === scope.session && row3.payload.turn_id === reflectTurn && row3.payload.root_turn_id === reflectTurn))
+        return false;
+      verified = s;
+      return true;
     };
-    const raw = await f.readFile("utf8");
     if (!current() || !raw && !start || raw && !raw.endsWith(`
 `))
       return;
     const records = raw.split(`
-`).slice(0, -1).map((line) => {
-      if (line.length > 2 * 1024 * 1024)
-        throw Error("Oversize record");
-      return JSON.parse(line);
-    });
+`).slice(0, -1).map((line) => JSON.parse(line));
     const offset = records.length;
     const original = records.slice();
     if (scope.host === "codex" && records.length) {
@@ -56209,7 +57910,7 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
     }
   } catch {}
   const run = async (id) => {
-    const pinDeadline = binding.host === "claude" && event === "PreCompact" ? performance.now() + 7000 : undefined;
+    const deadline = binding.host === "codex" ? performance.now() + 5000 : event === "PreCompact" ? performance.now() + 7000 : performance.now() + 6000;
     const input = JSON.parse(raw);
     const scope = {
       host: binding.host,
@@ -56264,7 +57965,7 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
       await rename(temp, path2);
     };
     const send = async (link2, stage, records, current, index2) => {
-      const door = Door.observationPort(ports, url, link2.live, pinDeadline);
+      const door = Door.observationPort(ports, url, link2.live, deadline);
       return journalSync({
         dir,
         key: link2.key,
@@ -56301,6 +58002,7 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
     if (data.offset)
       confirmContext(dir, env, scope.host, scope.session, data.original ?? []);
     if (id) {
+      link.transcript = input.transcript_path;
       link.live = id;
       link.until = Date.now() + 86400000;
       await save(link);
@@ -56326,6 +58028,8 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
     }
     const result = await send(link, opening ? "open" : prompt ? "append" : source === "compact" ? "compact" : "pin", data.records, data.current, index);
     observe("result", result.status);
+    if (!opening && ["synced", "pending", "pinned"].includes(result.status))
+      await save({ ...read3(), until: Date.now() + 86400000 });
     if (result.status !== "read" || !result.body)
       return null;
     try {
@@ -56345,6 +58049,32 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
   };
   let connection2;
   return {
+    async resumeMemoryConnection() {
+      if (binding.host !== "codex" || event !== "SessionStart")
+        return;
+      try {
+        const input = JSON.parse(raw);
+        const scope = {
+          host: binding.host,
+          organization: binding.organization,
+          principal: agent,
+          session: input.session_id,
+          child: null
+        };
+        const hook = goalHook(scope, input);
+        if (hook?.source !== "resume")
+          return;
+        const path2 = join3(stateDir, "host-sync", digest(JSON.stringify([url, root, hook.key])) + ".link");
+        const link = JSON.parse(readFileSync3(path2, "utf8"));
+        if (link.transcript !== input.transcript_path || !Number.isSafeInteger(link.until) || link.until <= Date.now() || typeof link.live !== "string" || !/^acon_[\w-]{1,160}$/.test(link.live))
+          return;
+        if (!await snapshot(root, input.transcript_path, scope, false))
+          return;
+        return link.live;
+      } catch {
+        return;
+      }
+    },
     async onMemoryConnection(id) {
       connection2 = id;
       if (event === "SessionStart" && JSON.parse(raw).source !== "compact")
@@ -56362,8 +58092,137 @@ function livePorts(ports, url, stateDir, agent, binding, raw, event, root, secre
   };
 }
 
+// ../../packages/cli-core/src/agent/host-reflect.ts
+var hash3 = (v) => createHash4("sha256").update(v).digest("hex");
+var id = (v) => typeof v === "string" && /^[\w.-]{1,256}$/.test(v);
+var silent3 = (reason = "unsynced") => textAnswer(JSON.stringify({ outcome: "silent", reason }));
+var proofPath = (dir, call) => join4(dir, "invoke-" + hash3(call));
+var ttl = 60000;
+function rememberInvocation(stateDir, raw) {
+  const h = JSON.parse(raw);
+  if (h.hook_event_name !== "PreToolUse" || h.agent_id != null || h.parent_session_id != null || h.agent_type != null || !/^mcp__(plugin_praxis-agent_)?praxis-agent__reflect$/.test(h.tool_name) || !id(h.tool_use_id) || !id(h.session_id) || !id(h.prompt_id) || !h.tool_input || typeof h.tool_input !== "object" || Array.isArray(h.tool_input) || Object.keys(h.tool_input).length)
+    return;
+  const dir = join4(stateDir, "host-sync");
+  const now = Date.now();
+  for (const name of readdirSync2(dir)) {
+    if (!/^invoke-[a-f0-9]{64}$/.test(name))
+      continue;
+    const file2 = join4(dir, name);
+    try {
+      if (statSync2(file2).mtimeMs + ttl < now)
+        unlinkSync2(file2);
+    } catch {}
+  }
+  writeFileSync2(proofPath(dir, h.tool_use_id), JSON.stringify({ session: h.session_id, turn: h.prompt_id, at: now }), { flag: "wx", mode: 384 });
+}
+function boundary(dir, meta) {
+  const m = meta;
+  const c = m?.["x-codex-turn-metadata"];
+  const call = m?.["claudecode/toolUseId"];
+  if (c && call === undefined && id(c.thread_id) && id(c.turn_id) && c.parent_thread_id == null && (m?.threadId === undefined || m.threadId === c.thread_id))
+    return { host: "codex", session: c.thread_id, turn: c.turn_id };
+  if (c !== undefined || !id(call))
+    return;
+  const path2 = proofPath(dir, call);
+  const claim2 = path2 + "." + randomUUID4();
+  renameSync3(path2, claim2);
+  try {
+    const { session, turn, at } = JSON.parse(readFileSync4(claim2, "utf8"));
+    if (id(session) && id(turn) && Number.isSafeInteger(at) && at <= Date.now() && Date.now() < at + ttl)
+      return { host: "claude", session, turn };
+  } finally {
+    unlinkSync2(claim2);
+  }
+}
+async function reflectHost(p, meta) {
+  try {
+    const roots = p.reflectRoots?.();
+    if (!roots || p.cli !== "praxis-agent")
+      return silent3();
+    const { stateDir, agent } = p;
+    const dir = join4(stateDir, "host-sync");
+    const identity = boundary(dir, meta);
+    if (!identity)
+      return silent3();
+    const { host, session, turn } = identity;
+    const root = roots[host];
+    const scope = {
+      host,
+      session,
+      organization: roots.organization,
+      principal: agent,
+      child: null
+    };
+    const key2 = hostKey(scope);
+    if (!key2)
+      return silent3();
+    const url = mcpUrl(p.apiUrl, agent);
+    const path2 = join4(dir, hash3(JSON.stringify([url, root, key2])) + ".link");
+    const original = readFileSync4(path2, "utf8");
+    const link = JSON.parse(original);
+    if (!link.transcript || !Number.isFinite(link.until) || link.until <= Date.now())
+      return silent3();
+    const data = await snapshot(root, link.transcript, scope, false, turn);
+    if (!data)
+      return silent3();
+    const current = () => p.agent === agent && p.stateDir === stateDir && p.reflectRoots?.()?.organization === roots.organization && Date.now() < link.until && readFileSync4(path2, "utf8") === original && data.current();
+    const observe = observer(dir, p.env, host, session);
+    const door = Door.observationPort({ fetch: (url2, init) => p.fetch(url2, init), headers: p.headers }, url, link.live, performance.now() + 1e4);
+    let review;
+    const sync = await journalSync({
+      dir,
+      key: link.key,
+      host,
+      session,
+      records: data.records,
+      secrets: p.secrets,
+      live: link.live,
+      source: "append",
+      observe,
+      call: door.call,
+      current,
+      confirmed: (state, unchanged) => {
+        if (state.phase !== "active" || state.cursor.position < 1 || state.cursor.turn?.id !== turn || state.cursor.turn.phase !== "observed" || state.cursor.offset !== data.records.length)
+          return;
+        review = async () => {
+          if (!unchanged())
+            return silent3();
+          const event = {
+            host,
+            session,
+            child: null,
+            source: "reflect",
+            generation: state.generation,
+            cursor: state.cursor.position
+          };
+          const reply2 = await door.call("praxis/observations", {
+            anchor: state.anchor,
+            event
+          });
+          if (!unchanged())
+            return silent3("superseded");
+          if (reply2.observationFailure || reply2.error)
+            return silent3(reply2.observationFailure ?? "request_failed");
+          const result = reply2.result;
+          if (result?.outcome === "reviewed" && typeof result.assessment === "string" && result.assessment.trim() && result.assessment.length <= 32768)
+            return textAnswer(JSON.stringify({
+              outcome: "reviewed",
+              assessment: result.assessment
+            }));
+          return silent3(result?.outcome === "silent" && id(result.reason) ? result.reason : "unconfirmed");
+        };
+      }
+    });
+    if (sync.status !== "synced" || !review)
+      return silent3();
+    return await review();
+  } catch {
+    return silent3();
+  }
+}
+
 // ../../packages/cli-core/src/agent/host-compact.ts
-import { createHash as createHash4, randomUUID as randomUUID4 } from "node:crypto";
+import { createHash as createHash5, randomUUID as randomUUID5 } from "node:crypto";
 import {
   mkdir as mkdir2,
   rmdir,
@@ -56372,7 +58231,7 @@ import {
   unlink,
   writeFile as writeFile2
 } from "node:fs/promises";
-import { join as join4 } from "node:path";
+import { join as join5 } from "node:path";
 
 // ../../packages/cli-core/src/agent/goal-channel.ts
 function goalChannel(door, binding, checkpoint) {
@@ -56446,11 +58305,11 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
   const hook = goalHook(scope, input);
   if (!hook)
     return null;
-  const dir = join4(stateDir, binding.host + "-goals");
-  const path2 = join4(dir, createHash4("sha256").update(JSON.stringify([url, hook.key])).digest("hex") + ".json");
+  const dir = join5(stateDir, binding.host + "-goals");
+  const path2 = join5(dir, createHash5("sha256").update(JSON.stringify([url, hook.key])).digest("hex") + ".json");
   const save = async (value) => {
     await mkdir2(dir, { recursive: true, mode: 448 });
-    const tmp = path2 + "." + randomUUID4();
+    const tmp = path2 + "." + randomUUID5();
     await writeFile2(tmp, JSON.stringify(value), { flag: "wx", mode: 384 });
     try {
       await rename2(tmp, path2);
@@ -56494,7 +58353,7 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
     if (binding.host === "claude") {
       if (typeof input.prompt_id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.prompt_id))
         return null;
-      prompt = createHash4("sha256").update(input.prompt_id.toLowerCase()).digest("hex");
+      prompt = createHash5("sha256").update(input.prompt_id.toLowerCase()).digest("hex");
       if (hook.source === "compact" ? prompts2.at(-1) !== prompt : prompts2.includes(prompt) || prompts2.length >= 1024)
         return null;
     }
@@ -56512,7 +58371,7 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
     }
     if (hook.source !== "manual" && hook.source !== "auto" && hook.source !== "prompt")
       return null;
-    const reply = await door.call("praxis/goal", {
+    const reply2 = await door.call("praxis/goal", {
       event: {
         host: binding.host,
         session: scope.session,
@@ -56521,7 +58380,7 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
         source: "probe"
       }
     });
-    if (reply.error || reply.result?.outcome !== "ready")
+    if (reply2.error || reply2.result?.outcome !== "ready")
       return null;
     if (hook.source === "prompt") {
       if (binding.host !== "codex" || saved.pin && saved.pin.expiresAt > Date.now())
@@ -56577,12 +58436,12 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
     })(input, index);
   };
   return {
-    async onMemoryConnection(id) {
-      if (hook.source === "compact" || !/^acon_[a-zA-Z0-9_-]{1,160}$/.test(id))
+    async onMemoryConnection(id2) {
+      if (hook.source === "compact" || !/^acon_[a-zA-Z0-9_-]{1,160}$/.test(id2))
         return;
       if (hook.source === "resume" && await load())
         return;
-      await save({ id, until: Date.now() + 86400000 });
+      await save({ id: id2, until: Date.now() + 86400000 });
     },
     async promptFrame() {
       return hook.source === "prompt" ? run().catch(() => null) : null;
@@ -56598,10 +58457,10 @@ function compactPorts(ports, url, stateDir, agent, binding, raw) {
 }
 
 // ../../packages/cli-core/src/agent/shell.ts
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 
 // ../../packages/cli-core/src/agent/codex-progress.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
+import { randomUUID as randomUUID6 } from "node:crypto";
 import { readFile as readFile2, rename as rename3, unlink as unlink2, writeFile as writeFile3 } from "node:fs/promises";
 var GROUP_MS = 30000;
 async function progressOutbox(path2, ack, clock = Date.now) {
@@ -56619,7 +58478,7 @@ async function progressOutbox(path2, ack, clock = Date.now) {
     remaining: () => group ? Math.max(0, group.deadline - clock()) : null,
     async stage(letters, locale) {
       const next = {
-        token: randomUUID5(),
+        token: randomUUID6(),
         deadline: group?.deadline ?? clock() + GROUP_MS,
         ids: [...new Set([...group?.ids ?? [], ...letters.map((letter) => letter.id)])],
         latest: visible(letters[0].summary),
@@ -56645,9 +58504,9 @@ async function progressOutbox(path2, ack, clock = Date.now) {
 // ../../packages/cli-core/src/agent/shell.ts
 init_usage_error();
 import { spawnSync } from "node:child_process";
-import { readFileSync as readFileSync4, unlinkSync as unlinkSync2 } from "node:fs";
+import { readFileSync as readFileSync5, unlinkSync as unlinkSync3 } from "node:fs";
 import { mkdir as mkdir3, readFile as readFile3, rename as rename4, writeFile as writeFile4 } from "node:fs/promises";
-import { dirname, join as join5 } from "node:path";
+import { dirname, join as join6 } from "node:path";
 var processIo = () => ({
   stdin: process.stdin,
   stdout: (text2) => {
@@ -56670,7 +58529,7 @@ function eventPorts(p) {
   const failure = failureText(p);
   return {
     rememberTimer: async (key2) => {
-      const path2 = join5(p.stateDir, "events-channel", waitKeyOf(p.env, p.agent, null) + ".timers.json");
+      const path2 = join6(p.stateDir, "events-channel", waitKeyOf(p.env, p.agent, null) + ".timers.json");
       try {
         const previous = waitStateOf(await readFile3(path2, "utf8").catch(() => null));
         if (previous.announced.includes(key2))
@@ -56725,6 +58584,7 @@ async function runMcpShell(p, extra = {}) {
       return p.agent;
     },
     door: { fetch: (url, init) => p.fetch(url, init), headers: p.headers },
+    ...p.reflectRoots ? { reflect: (meta) => reflectHost(p, meta) } : {},
     get doorUrl() {
       return mcpUrl(p.apiUrl, p.agent);
     },
@@ -56749,6 +58609,15 @@ async function runMemoryShell(p, which, flags) {
   const url = mcpUrl(p.apiUrl, p.agent);
   if (which === "memory" && flags.hook !== undefined) {
     const hostBinding = p.cli === "praxis-agent" && (p.env === "develop" || p.env === "production") ? p.hostBinding : undefined;
+    if (p.cli === "praxis-agent" && flags.hook === "PreToolUse") {
+      if (hostBinding?.host !== "claude" || !p.observationRoot || io.stdin.isTTY)
+        return 0;
+      let raw2 = "";
+      for await (const chunk of io.stdin)
+        raw2 += chunk;
+      rememberInvocation(p.stateDir, raw2);
+      return 0;
+    }
     if (flags.hook === "PreCompact" && !hostBinding && p.cli === "praxis-agent")
       return 0;
     if (!(flags.hook === "PreCompact" && hostBinding) && flags.hook !== "SessionStart" && flags.hook !== "UserPromptSubmit")
@@ -56784,7 +58653,7 @@ async function runMemoryShell(p, which, flags) {
       return 0;
     }
     const input = hookInputOf(raw);
-    const seenDir = join5(p.stateDir, "memory-seen");
+    const seenDir = join6(p.stateDir, "memory-seen");
     const out = await runMemoryHook(flags.hook, input, {
       ...mcpPorts,
       ...compact && flags.hook === "SessionStart" ? compact : {},
@@ -56801,10 +58670,10 @@ async function runMemoryShell(p, which, flags) {
 `);
         }
       } : undefined,
-      readSeen: async (id) => JSON.parse(await readFile3(join5(seenDir, `${id}.json`), "utf8")),
-      writeSeen: async (id, paragraphs) => {
+      readSeen: async (id2) => JSON.parse(await readFile3(join6(seenDir, `${id2}.json`), "utf8")),
+      writeSeen: async (id2, paragraphs) => {
         await mkdir3(seenDir, { recursive: true, mode: 448 });
-        await writeFile4(join5(seenDir, `${id}.json`), JSON.stringify(paragraphs), { mode: 384 });
+        await writeFile4(join6(seenDir, `${id2}.json`), JSON.stringify(paragraphs), { mode: 384 });
       }
     });
     if (out !== null)
@@ -56833,13 +58702,17 @@ async function runMemoryShell(p, which, flags) {
 }
 async function runEventsWaitShell(p, opts) {
   const io = ioOf(p);
-  const command = opts.command ?? WAIT_COMMAND;
+  const command2 = opts.command ?? WAIT_COMMAND;
   if (p.cli === "praxis-agent" && process.env.PRAXIS_AGENT_CODEX_WAIT === "peek" && opts.timeoutRaw === "0" && sessionOf(opts.sessionRaw)) {
     const page = await eventPorts(p).fetchLetters();
     if (!Number.isSafeInteger(page.unread) || page.unread < 0)
       throw new Error("Invalid unread count");
-    const title = page.unread > 0 ? page.letters.filter((letter) => !letter.deferred).map((letter) => visible(letter.summary).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").trim()).find((summary) => /[^\s…]/u.test(summary)) : undefined;
-    io.stdout(JSON.stringify({ praxisPeek: 1, unread: page.unread, title: title ? [...title].slice(0, 80).join("") : null }) + `
+    const line = (text2) => visible(text2).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").trim();
+    const named = page.unread > 0 ? page.letters.find((letter) => !letter.deferred && /[^\s…]/u.test(line(letter.summary))) : undefined;
+    const title = named ? line(named.summary) : null;
+    const notice2 = named ? line(letterNotice(named, page.locale)) + (page.unread > 1 ? `
+` + unreadNotice(page.unread, page.locale) : "") : undefined;
+    io.stdout(JSON.stringify({ praxisPeek: 1, unread: page.unread, title: title ? [...title].slice(0, 80).join("") : null, notice: notice2 }) + `
 `);
     return 0;
   }
@@ -56847,23 +58720,23 @@ async function runEventsWaitShell(p, opts) {
     try {
       return timeoutMsOf(opts.timeoutRaw);
     } catch (error) {
-      throw new UsageError(error.message, `Example: ${command} --timeout 3600`);
+      throw new UsageError(error.message, `Example: ${command2} --timeout 3600`);
     }
   })();
   const session = (() => {
     try {
       return sessionOf(opts.sessionRaw);
     } catch (error) {
-      throw new UsageError(error.message, `Example: ${command} --session 0f6c…`);
+      throw new UsageError(error.message, `Example: ${command2} --session 0f6c…`);
     }
   })();
   const key2 = waitKeyOf(p.env, p.agent, session);
-  const waitDir = join5(p.stateDir, "events-wait");
-  const statePath = join5(waitDir, `${key2}.json`);
-  const historyPath = join5(waitDir, `${waitKeyOf(p.env, p.agent, null)}.history.json`);
+  const waitDir = join6(p.stateDir, "events-wait");
+  const statePath = join6(waitDir, `${key2}.json`);
+  const historyPath = join6(waitDir, `${waitKeyOf(p.env, p.agent, null)}.history.json`);
   const history2 = async () => waitStateOf(await readFile3(historyPath, "utf8").catch(() => null));
   const merge = (older, newer) => [...new Set([...newer].reverse().concat([...older].reverse()))].slice(0, ANNOUNCED_KEEP).reverse();
-  const pidPath = join5(waitDir, `${key2}.pid`);
+  const pidPath = join6(waitDir, `${key2}.pid`);
   await mkdir3(waitDir, { recursive: true, mode: 448 });
   const holder = await acquireWaitLock({
     self: process.pid,
@@ -56889,14 +58762,14 @@ async function runEventsWaitShell(p, opts) {
     }
   });
   if (holder !== null) {
-    io.stdout(alreadyWaitingNotice(holder, command) + `
+    io.stdout(alreadyWaitingNotice(holder, command2) + `
 `);
     return 0;
   }
   const release = () => {
     try {
-      if (pidOf(readFileSync4(pidPath, "utf8")) === process.pid)
-        unlinkSync2(pidPath);
+      if (pidOf(readFileSync5(pidPath, "utf8")) === process.pid)
+        unlinkSync3(pidPath);
     } catch {}
   };
   const onSignal = (signal) => {
@@ -56909,7 +58782,7 @@ async function runEventsWaitShell(p, opts) {
     const mode = process.env.PRAXIS_AGENT_CODEX_WAIT;
     const claude2 = session && timeoutMs === null && process.env.PRAXIS_AGENT_CLAUDE_WAIT === "frame";
     const codex2 = !claude2 && session && timeoutMs === null && (mode === "group" || mode === "drain");
-    const outbox = codex2 ? await progressOutbox(historyPath + "." + createHash5("sha256").update(process.cwd()).digest("hex") + ".progress", process.env.PRAXIS_AGENT_CODEX_ACK) : null;
+    const outbox = codex2 ? await progressOutbox(historyPath + "." + createHash6("sha256").update(process.cwd()).digest("hex") + ".progress", process.env.PRAXIS_AGENT_CODEX_ACK) : null;
     const remaining = outbox?.remaining() ?? null;
     const frame2 = (data) => io.stdout(JSON.stringify({ praxisWake: 1, ...data }) + `
 `);
@@ -56922,7 +58795,7 @@ async function runEventsWaitShell(p, opts) {
     const code2 = await runEventsWait({
       agent: p.agent,
       timeoutMs: remaining ?? timeoutMs,
-      command,
+      command: command2,
       ...eventPorts(p),
       ...outbox && mode === "group" ? {
         stageProgress: async (letters, locale) => {
@@ -56969,9 +58842,9 @@ async function runEventsWaitShell(p, opts) {
 
 // ../../packages/cli-core/src/auth/token-store.ts
 init_src();
-import { chmodSync, closeSync as closeSync2, existsSync, mkdirSync as mkdirSync3, openSync as openSync2, readFileSync as readFileSync6, renameSync as renameSync3, rmSync, statSync as statSync3, writeFileSync as writeFileSync2 } from "node:fs";
+import { chmodSync, closeSync as closeSync3, existsSync, mkdirSync as mkdirSync3, openSync as openSync3, readFileSync as readFileSync7, renameSync as renameSync4, rmSync, statSync as statSync4, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname as dirname3, join as join7, resolve as resolve4 } from "node:path";
+import { dirname as dirname3, join as join8, resolve as resolve4 } from "node:path";
 import { spawnSync as spawnSync2 } from "node:child_process";
 
 // ../../packages/cli-core/src/auth/secret-store.ts
@@ -57050,34 +58923,34 @@ function systemSecretStore(options = {}) {
 
 // ../../packages/cli-core/src/auth/location.ts
 init_usage_error();
-import { readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
-import { dirname as dirname2, join as join6, resolve as resolve3 } from "node:path";
+import { readFileSync as readFileSync6, statSync as statSync3 } from "node:fs";
+import { dirname as dirname2, join as join7, resolve as resolve3 } from "node:path";
 function credentialFile(dir, env) {
-  return join6(dir, ".praxis", "credentials", `${env}.json`);
+  return join7(dir, ".praxis", "credentials", `${env}.json`);
 }
 function placeMarkerPath(dir) {
-  return join6(dir, ".praxis", "agent");
+  return join7(dir, ".praxis", "agent");
 }
 function lastLogoutPath(credentialFile2) {
-  return join6(dirname2(dirname2(credentialFile2)), "state", "cli", "last-logout.json");
+  return join7(dirname2(dirname2(credentialFile2)), "state", "cli", "last-logout.json");
 }
 function credentialDir(credentialFile2) {
   return dirname2(dirname2(dirname2(credentialFile2)));
 }
 function readPlaceMarker(dir) {
   try {
-    const value = JSON.parse(readFileSync5(placeMarkerPath(dir), "utf8"));
+    const value = JSON.parse(readFileSync6(placeMarkerPath(dir), "utf8"));
     return typeof value.subject === "string" && typeof value.organization_id === "string" && typeof value.env === "string" ? value : null;
   } catch {
     return null;
   }
 }
 function legacyLoginPath(env, home) {
-  return join6(home, ".praxis", "cli", `${env}.json`);
+  return join7(home, ".praxis", "cli", `${env}.json`);
 }
 var isDirectory = (path2) => {
   try {
-    return statSync2(path2).isDirectory();
+    return statSync3(path2).isDirectory();
   } catch {
     return false;
   }
@@ -57098,29 +58971,29 @@ var CLIENT_ID = "praxis-cli";
 var AGENT_CLIENT_ID = "praxis-agent";
 var SCOPE = "openid profile email offline_access";
 function tokenPath(env, home = homedir()) {
-  return join7(home, ".praxis", "cli", `${env}.json`);
+  return join8(home, ".praxis", "cli", `${env}.json`);
 }
 function saveTokens(path2, tokens) {
-  mkdirSync3(join7(path2, ".."), { recursive: true, mode: 448 });
-  writeFileSync2(path2, JSON.stringify(tokens), { mode: 384 });
-  chmodSync(join7(path2, ".."), 448);
+  mkdirSync3(join8(path2, ".."), { recursive: true, mode: 448 });
+  writeFileSync3(path2, JSON.stringify(tokens), { mode: 384 });
+  chmodSync(join8(path2, ".."), 448);
   chmodSync(path2, 384);
 }
 function saveCredentialFile(path2, tokens, options = {}) {
-  const dir = join7(path2, "..");
+  const dir = join8(path2, "..");
   mkdirSync3(dir, { recursive: true, mode: 448 });
   chmodSync(dir, 448);
   const temporary = `${path2}.${process.pid}.tmp`;
-  writeFileSync2(temporary, JSON.stringify(tokens), { mode: 384 });
+  writeFileSync3(temporary, JSON.stringify(tokens), { mode: 384 });
   chmodSync(temporary, 384);
-  renameSync3(temporary, path2);
+  renameSync4(temporary, path2);
   if (options.gitignore !== false)
-    ensureCredentialsIgnored(join7(path2, "..", "..", ".."));
+    ensureCredentialsIgnored(join8(path2, "..", "..", ".."));
 }
 function gitRootOf(dir) {
   let current = resolve4(dir);
   for (;; ) {
-    if (existsSync(join7(current, ".git")))
+    if (existsSync(join8(current, ".git")))
       return current;
     const parent = dirname3(current);
     if (parent === current)
@@ -57132,16 +59005,16 @@ function ensureCredentialsIgnored(credentialDir2) {
   try {
     if (!gitRootOf(credentialDir2))
       return;
-    const praxisDir = join7(credentialDir2, ".praxis");
+    const praxisDir = join8(credentialDir2, ".praxis");
     const probe = spawnSync2("git", ["check-ignore", "-q", `${praxisDir}/`], { cwd: credentialDir2 });
     if (probe.error || probe.status === null || probe.status === 0)
       return;
-    const gitignore = join7(praxisDir, ".gitignore");
-    const current = existsSync(gitignore) ? readFileSync6(gitignore, "utf8") : "";
+    const gitignore = join8(praxisDir, ".gitignore");
+    const current = existsSync(gitignore) ? readFileSync7(gitignore, "utf8") : "";
     if (current.split(`
 `).some((line) => line.trim() === "credentials/"))
       return;
-    writeFileSync2(gitignore, current && !current.endsWith(`
+    writeFileSync3(gitignore, current && !current.endsWith(`
 `) ? `${current}
 credentials/
 ` : `${current}credentials/
@@ -57151,14 +59024,14 @@ credentials/
 function recordLastLogout(credentialFile2, reason, now, at) {
   const path2 = at ?? lastLogoutPath(credentialFile2);
   mkdirSync3(dirname3(path2), { recursive: true, mode: 448 });
-  writeFileSync2(path2, JSON.stringify({ at: new Date(now()).toISOString(), reason }));
+  writeFileSync3(path2, JSON.stringify({ at: new Date(now()).toISOString(), reason }));
 }
 function readLastLogout(credentialFile2, at) {
   const path2 = at ?? lastLogoutPath(credentialFile2);
   if (!existsSync(path2))
     return null;
   try {
-    const value = JSON.parse(readFileSync6(path2, "utf8"));
+    const value = JSON.parse(readFileSync7(path2, "utf8"));
     return typeof value.at === "string" && typeof value.reason === "string" ? value : null;
   } catch {
     return null;
@@ -57167,14 +59040,14 @@ function readLastLogout(credentialFile2, at) {
 function writePlaceMarker(dir, marker) {
   const path2 = placeMarkerPath(dir);
   mkdirSync3(dirname3(path2), { recursive: true, mode: 448 });
-  writeFileSync2(path2, JSON.stringify(marker), { mode: 420 });
+  writeFileSync3(path2, JSON.stringify(marker), { mode: 420 });
   chmodSync(path2, 420);
 }
 function loadTokens(path2) {
   if (!existsSync(path2))
     return null;
   try {
-    const value = JSON.parse(readFileSync6(path2, "utf8"));
+    const value = JSON.parse(readFileSync7(path2, "utf8"));
     return typeof value.access_token === "string" && typeof value.expires_at === "number" ? value : null;
   } catch {
     return null;
@@ -57454,18 +59327,18 @@ var LOCK_STALE_MS = REFRESH_MAX_HOLD_MS + 1e4;
 function isLockStale(ageMs, waitedMs) {
   return ageMs > LOCK_STALE_MS || waitedMs > LOCK_STALE_MS;
 }
-var fileLockAge = (lockPath) => Date.now() - statSync3(lockPath).mtimeMs;
+var fileLockAge = (lockPath) => Date.now() - statSync4(lockPath).mtimeMs;
 async function withLock(lockPath, run3, ports = {}) {
   const now = ports.now ?? Date.now;
   const wait = ports.wait ?? ((ms) => new Promise((resolve5) => {
     setTimeout(resolve5, ms);
   }));
   const lockAge = ports.lockAge ?? fileLockAge;
-  mkdirSync3(join7(lockPath, ".."), { recursive: true, mode: 448 });
+  mkdirSync3(join8(lockPath, ".."), { recursive: true, mode: 448 });
   const startedAt = now();
   for (;; ) {
     try {
-      closeSync2(openSync2(lockPath, "wx", 384));
+      closeSync3(openSync3(lockPath, "wx", 384));
       break;
     } catch (error) {
       if (error.code !== "EEXIST")
@@ -57539,13 +59412,13 @@ function environment(vars = process.env) {
 init_usage_error();
 // ../cli/src/core/repository-engine.ts
 init_types();
-async function repositoryEngine(command, load) {
+async function repositoryEngine(command2, load) {
   try {
     return await load();
   } catch (error) {
     if (!isMissingModule(error))
       throw error;
-    throw new UsageError(`praxis ${command} runs the repository's own engine, so it needs a Praxis checkout (this run has no engine to load)`, `Run it inside a Praxis checkout with that checkout's own CLI: \`bun apps/cli/src/main.ts ${command} …\`. The published CLI hands the command to the checkout's engine by itself when praxis.yaml declares \`devops.engine\`.`);
+    throw new UsageError(`praxis ${command2} runs the repository's own engine, so it needs a Praxis checkout (this run has no engine to load)`, `Run it inside a Praxis checkout with that checkout's own CLI: \`bun apps/cli/src/main.ts ${command2} …\`. The published CLI hands the command to the checkout's engine by itself when praxis.yaml declares \`devops.engine\`.`);
   }
 }
 function isMissingModule(error) {
@@ -57563,7 +59436,7 @@ function isMissingModule(error) {
 // ../cli/src/core/engine-delegation.ts
 import { spawn as spawn2 } from "node:child_process";
 import { existsSync as existsSync2 } from "node:fs";
-import { dirname as dirname4, isAbsolute as isAbsolute4, join as join8, resolve as resolve5 } from "node:path";
+import { dirname as dirname4, isAbsolute as isAbsolute4, join as join9, resolve as resolve5 } from "node:path";
 
 // ../cli/src/devops/tools.ts
 init_types();
@@ -57626,19 +59499,19 @@ function detect(kind, present, pkg) {
   return { command: bun === undefined ? "npm run build" : "bun run build", detectedBy: "package.json" };
 }
 function decideTool(kind, declared, present, packageJson) {
-  const command = declared[kind]?.trim();
-  if (command)
-    return { kind: "run", command, source: "declared" };
+  const command2 = declared[kind]?.trim();
+  if (command2)
+    return { kind: "run", command: command2, source: "declared" };
   const detected = detect(kind, present, packageJson);
   return detected === undefined ? { kind: "none", hint: toolHint(kind) } : { kind: "run", command: detected.command, source: "detected", detectedBy: detected.detectedBy };
 }
-function splitCommand(command) {
-  const words = (command.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((word) => word.length > 1 && (word.startsWith('"') || word.startsWith("'")) && word.at(-1) === word[0] ? word.slice(1, -1) : word);
+function splitCommand(command2) {
+  const words = (command2.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((word) => word.length > 1 && (word.startsWith('"') || word.startsWith("'")) && word.at(-1) === word[0] ? word.slice(1, -1) : word);
   const [cmd, ...args] = words;
-  return { cmd: cmd ?? command.trim(), args };
+  return { cmd: cmd ?? command2.trim(), args };
 }
-function scaffoldArgs(command, packagePath) {
-  const { cmd, args } = splitCommand(command);
+function scaffoldArgs(command2, packagePath) {
+  const { cmd, args } = splitCommand(command2);
   return { cmd, args: [...args, packagePath] };
 }
 
@@ -57663,7 +59536,7 @@ function decideEngineDelegation(input) {
   if (typeof declared !== "string" || !declared.trim()) {
     return {
       kind: "usage-error",
-      message: `${join8(input.projectFile.dir, "praxis.yaml")} does not declare \`devops.engine\`, so the published CLI has no engine to hand this command to`,
+      message: `${join9(input.projectFile.dir, "praxis.yaml")} does not declare \`devops.engine\`, so the published CLI has no engine to hand this command to`,
       hint: `Add the project's own CLI entry to praxis.yaml, for example:
 ` + ENGINE_YAML_HINT
     };
@@ -57693,7 +59566,7 @@ async function findProjectFile(cwd, read3) {
   for (;; ) {
     let text2;
     try {
-      text2 = await read3(join8(dir, "praxis.yaml"));
+      text2 = await read3(join9(dir, "praxis.yaml"));
     } catch (error) {
       if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR")
         throw error;
@@ -57730,11 +59603,11 @@ async function runEngineDelegation(delegation, options) {
 
 // ../cli/src/runner.ts
 import { existsSync as existsSync10 } from "node:fs";
-import { mkdir as mkdir15, readFile as readFile18, readdir as readdir9, writeFile as writeFile17 } from "node:fs/promises";
-import { dirname as dirname23, join as join34, resolve as resolve26 } from "node:path";
+import { mkdir as mkdir15, readFile as readFile19, readdir as readdir10, writeFile as writeFile17 } from "node:fs/promises";
+import { dirname as dirname24, join as join36, resolve as resolve27 } from "node:path";
 import { homedir as homedir5, hostname as hostname2 } from "node:os";
 import { pathToFileURL } from "node:url";
-import { createHash as createHash21 } from "node:crypto";
+import { createHash as createHash23 } from "node:crypto";
 import { spawn as spawn8 } from "node:child_process";
 import { createInterface } from "node:readline";
 
@@ -57744,7 +59617,7 @@ var operations = [
     resource: "agent.agents",
     method: "list",
     summary: "List agents",
-    description: "List the agents of the workspace behind your API key, newest first, in pages of at most 100 (default 20). Use it to find an agent id before creating a session; to read one agent use agents.retrieve, to see its history use agents.versions.list. Archived agents are hidden unless include_archived is true. Filter kind=general for durable-computer agents, kind=service for per-session environments, or kind=assume for external MCP clients. Pass next_page from the response as page to read the next page; a null next_page means the end.",
+    description: "List the agents of the workspace behind your API key, newest first, in pages of at most 100 (default 20). Use it to find an agent id before creating a session; to read one agent use agents.retrieve, to see its history use agents.versions.list. Archived agents are hidden unless include_archived is true. Filter kind=general for durable-computer agents, kind=organization for organization members with fixed conversation mode and Channels, kind=service for per-session environments, or kind=assume for external MCP clients. Pass next_page from the response as page to read the next page; a null next_page means the end.",
     http: "GET",
     path: "/agent/v1/agents",
     streaming: "no",
@@ -57791,7 +59664,8 @@ var operations = [
         enum: [
           "general",
           "service",
-          "assume"
+          "assume",
+          "organization"
         ],
         required: false,
         description: "Filter agents by their immutable kind, including agents created before kind was recorded."
@@ -57808,7 +59682,7 @@ var operations = [
     resource: "agent.agents",
     method: "create",
     summary: "Create agent",
-    description: `Create a reusable agent definition, then pass its returned id to sessions.create to start a conversation. Omit kind to create a service agent (Managed Agents behaviour: a fresh environment per session). Pass kind: "general" for an employee-style agent with its own computer, created with it; size and template come from the agent's computers configuration. The definition includes model, system prompt, tools, MCP servers and an optional multiagent roster. It is saved as version 1; real updates create new versions. skills attaches uploaded custom skills as [{type: "custom", skill_id, version?}] (skill_id from skills.create or skills.list; at most 20, no repeated skill_id). Omit version, or send "latest", to use the skill's newest version when a session starts. type anthropic returns 400. Use tools: [{type: "agent_toolset_20260401"}] for built-in tools including codemode, skill and agent; inspect toolsets.list for names and schemas, and keep bash enabled for native additions. To offer only some tools, set default_config: {enabled: false} and list the tools to keep in configs, e.g. tools: [{type: "agent_toolset_20260401", default_config: {enabled: false}, configs: [{name: "codemode", enabled: true}, {name: "bash", enabled: true, permission_policy: {type: "always_ask"}}]}]; every tool not listed, including todo_write and goal_read, follows default_config, and the response echoes it. codemode runs through bash, so enabling codemode while bash is disabled returns 400. Optional mcp_toolset entries pair with mcp_servers. model accepts platform model IDs such as deepseek-flash, not only the Claude IDs in the protocol examples. model.settings.reasoning sets default thinking; other extra model controls return 400. model and every models.allowed entry must be a catalog model that can run an agent: an unknown id returns 400 "model <id> is not in the model catalog" and an embedding, image or speech model returns 400 "model <id> cannot run an agent". name is a label, not a unique key: 1 to 256 characters after trimming, no NUL or line breaks. avatar is trimmed, must not contain spaces or point at a loopback, private or internal host, and its scheme is stored in lowercase. script and workflow binding ids are stored in lowercase, the form automation matches; bindings together with environment_id null return 400 because bindings need a machine. Example: {"name":"helper","model":{"id":"deepseek-flash"},"tools":[{"type":"agent_toolset_20260401"}]}. kind defaults to service when it is omitted and no computer_id is given, and to general when computer_id is given; it cannot change after creation. A general or assume agent created without computer_id gets a new computer registered in the same request, named after the agent; a service agent with computer_id returns 400. For kind assume, provide name without model, models, subagent_model, subagents or multiagent; vault_ids are accepted, bindings and environment_id are refused. phone gives the agent one phone, in one of two mutually exclusive forms: {sku, name?, archive: {exclude}} is a cloud Android device the platform builds on demand from that Sandbox SKU, and {byod, name?} is your organization's own device, named by a byd_… id it already owns (Brought Your Own Device), which the platform drives but never builds. A body naming both sku and byod returns 400, and a byd_… id this organization does not own returns 400 INVALID_PARAMS. Only a general or assume agent may have a phone: a service agent with phone returns 400. Drive assume agents over MCP at /agent/v1/agents/{id}/mcp.`,
+    description: `Create a reusable agent definition, then pass its returned id to sessions.create to start a conversation. Omit kind to create a service agent (Managed Agents behaviour: a fresh environment per session). Pass kind: "general" for an employee-style agent with its own computer, kind: "organization" for an organization member that talks through Channels with fixed conversation mode, or kind: "service" for a per-session environment; size and template come from the agent's computers configuration. The definition includes model, system prompt, tools, MCP servers and an optional multiagent roster. It is saved as version 1; real updates create new versions. skills attaches uploaded custom skills as [{type: "custom", skill_id, version?}] (skill_id from skills.create or skills.list; at most 20, no repeated skill_id). Omit version, or send "latest", to use the skill's newest version when a session starts. type anthropic returns 400. Use tools: [{type: "agent_toolset_20260401"}] for built-in tools including codemode, skill and agent; inspect toolsets.list for names and schemas, and keep bash enabled for native additions. To offer only some tools, set default_config: {enabled: false} and list the tools to keep in configs, e.g. tools: [{type: "agent_toolset_20260401", default_config: {enabled: false}, configs: [{name: "codemode", enabled: true}, {name: "bash", enabled: true, permission_policy: {type: "always_ask"}}]}]; every tool not listed, including todo_write and goal_read, follows default_config, and the response echoes it. codemode runs through bash, so enabling codemode while bash is disabled returns 400. Optional mcp_toolset entries pair with mcp_servers. model accepts platform model IDs such as deepseek-flash, not only the Claude IDs in the protocol examples. model.settings.reasoning sets default thinking; other extra model controls return 400. model and every models.allowed entry must be a catalog model that can run an agent: an unknown id returns 400 "model <id> is not in the model catalog" and an embedding, image or speech model returns 400 "model <id> cannot run an agent". name is a label, not a unique key: 1 to 256 characters after trimming, no NUL or line breaks. avatar is trimmed, must not contain spaces or point at a loopback, private or internal host, and its scheme is stored in lowercase. script and workflow binding ids are stored in lowercase, the form automation matches; bindings together with environment_id null return 400 because bindings need a machine. Example: {"name":"helper","model":{"id":"deepseek-flash"},"tools":[{"type":"agent_toolset_20260401"}]}. kind defaults to service when it is omitted and no computer_id is given, and to general when computer_id is given; it cannot change after creation. A general, organization or assume agent created without computer_id gets a new computer registered in the same request, named after the agent; a service agent with computer_id returns 400. For kind assume, provide name without model, models, subagent_model, subagents or multiagent; vault_ids are accepted, bindings and environment_id are refused. phone gives the agent one phone, in one of two mutually exclusive forms: {sku, name?, archive: {exclude}} is a cloud Android device the platform builds on demand from that Sandbox SKU, and {byod, name?} is your organization's own device, named by a byd_… id it already owns (Brought Your Own Device), which the platform drives but never builds. A body naming both sku and byod returns 400, and a byd_… id this organization does not own returns 400 INVALID_PARAMS. Only a general, organization or assume agent may have a phone: a service agent with phone returns 400. Drive assume agents over MCP at /agent/v1/agents/{id}/mcp.`,
     http: "POST",
     path: "/agent/v1/agents",
     streaming: "no",
@@ -57889,10 +59763,11 @@ across all toolsets allowed.`
           enum: [
             "general",
             "service",
-            "assume"
+            "assume",
+            "organization"
           ],
           required: false,
-          description: "Immutable agent kind. general uses a durable computer and acts for its owner; service uses a clean environment per session; assume is driven over MCP with a durable computer and no conversation model. Omit on create to infer from computer_id (general with a computer, service without). A general or assume agent created without computer_id registers a new computer named after the agent in the same request; a service agent cannot take computer_id. assume rejects model, models, subagent_model, subagents and multiagent. On update, the same kind is ignored; changing kind or crossing its computer binding returns 400 invalid_request_error."
+          description: "Immutable agent kind. general uses a durable computer and acts for its owner; organization extends general for an organization member and fixes conversation mode; service uses a clean environment per session; assume is driven over MCP with a durable computer and no conversation model. Omit on create to infer from computer_id (general with a computer, service without). A general, organization or assume agent created without computer_id registers a new computer named after the agent in the same request; a service agent cannot take computer_id. Only service agents accept settings.mainSessionMode. General agents always use process mode. assume rejects model, models, subagent_model, subagents and multiagent. On update, the same kind is ignored; changing kind or crossing its computer binding returns 400 invalid_request_error."
         },
         {
           name: "computer_id",
@@ -57967,7 +59842,7 @@ across all toolsets allowed.`
           name: "computers",
           type: "object",
           required: false,
-          description: "General agents only: the agent's computers, configured like its models. default is the size its Computer starts on (template is its alias until 2027-01-15); allowed lists the computers resize may switch to, and a resize to anything else is refused with COMPUTER_NOT_CONFIGURED. Omit on create for {default: base, allowed: Medium base}; on update, omit to keep it, send an object to replace it as a whole. Service and assume agents return 400 computers is for general agents; service agents use environment_id. /agent/v1 only."
+          description: "General and organization agents only: the agent's computers, configured like its models. default is the size its Computer starts on (template is its alias until 2027-01-15); allowed lists the computers resize may switch to, and a resize to anything else is refused with COMPUTER_NOT_CONFIGURED. Omit on create for {default: base, allowed: Medium base}; on update, omit to keep it, send an object to replace it as a whole. Service and assume agents return 400 computers is for general and organization agents; service agents use environment_id. /agent/v1 only."
         },
         {
           name: "browser",
@@ -58031,7 +59906,7 @@ across all toolsets allowed.`
     resource: "agent.agents",
     method: "update",
     summary: "Update agent",
-    description: "Save configuration changes as a new immutable version. Send latest_version from a default retrieve or update response as the request version for optimistic concurrency; a stale value returns 409. apply defaults to true and makes the new version effective; apply false saves without changing active_version. The response contains the effective configuration, with version equal to active_version and latest_version naming the newest saved version. An unchanged configuration, including a note-only update, is a no-op returning 200 and the current effective version without creating or activating a version. version_note records up to 280 characters only when a configuration change creates a new version; null is equivalent to omission. Use agents.versions.apply to activate an existing saved version. Existing sessions and tokens keep their version. Omitted fields keep their value. multiagent takes null or a coordinator roster; subagent_model keeps its value when omitted and is cleared by null. Archived agents cannot be updated. tools: [] removes every tool, while tools: null returns 400 (tools cannot be null; send [] to remove every tool). On update, omit skills to keep them, send an array to replace them, or send [] or null to clear them. skills attaches uploaded custom skills as [{type: \"custom\", skill_id, version?}] (skill_id from skills.create or skills.list; at most 20, no repeated skill_id). Omit version, or send \"latest\", to use the skill's newest version when a session starts. type anthropic returns 400. phone takes the same two mutually exclusive forms as agents.create: {sku, name?, archive} for a cloud device, or {byod, name?} for your organization's own device (a byd_… id); naming both returns 400, and a byd_… id this organization does not own returns 400 INVALID_PARAMS. phone: null turns the phone off and releases a cloud device; a BYOD phone is the organization's and is never killed. Assume agents reject model, models, subagent_model, subagents and multiagent on every update; other fields follow the general agent rules, with vault_ids also accepted.",
+    description: "Save configuration changes as a new immutable version. Send latest_version from a default retrieve or update response as the request version for optimistic concurrency; a stale value returns 409. apply defaults to true and makes the new version effective; apply false saves without changing active_version. The response contains the effective configuration, with version equal to active_version and latest_version naming the newest saved version. An unchanged configuration, including a note-only update, is a no-op returning 200 and the current effective version without creating or activating a version. version_note records up to 280 characters only when a configuration change creates a new version; null is equivalent to omission. Use agents.versions.apply to activate an existing saved version. Existing sessions and tokens keep their version. Omitted fields keep their value. multiagent takes null or a coordinator roster; subagent_model keeps its value when omitted and is cleared by null. Archived agents cannot be updated. tools: [] removes every tool, while tools: null returns 400 (tools cannot be null; send [] to remove every tool). On update, omit skills to keep them, send an array to replace them, or send [] or null to clear them. skills attaches uploaded custom skills as [{type: \"custom\", skill_id, version?}] (skill_id from skills.create or skills.list; at most 20, no repeated skill_id). Omit version, or send \"latest\", to use the skill's newest version when a session starts. type anthropic returns 400. phone takes the same two mutually exclusive forms as agents.create: {sku, name?, archive} for a cloud device, or {byod, name?} for your organization's own device (a byd_… id); naming both returns 400, and a byd_… id this organization does not own returns 400 INVALID_PARAMS. phone: null turns the phone off and releases a cloud device; a BYOD phone is the organization's and is never killed. Assume agents reject model, models, subagent_model, subagents and multiagent on every update; other fields follow the general and organization agent rules, with vault_ids also accepted.",
     http: "POST",
     path: "/agent/v1/agents/{agent_id}",
     streaming: "no",
@@ -58139,10 +60014,11 @@ toolsets allowed.`
           enum: [
             "general",
             "service",
-            "assume"
+            "assume",
+            "organization"
           ],
           required: false,
-          description: "Immutable agent kind. general uses a durable computer and acts for its owner; service uses a clean environment per session; assume is driven over MCP with a durable computer and no conversation model. Omit on create to infer from computer_id (general with a computer, service without). A general or assume agent created without computer_id registers a new computer named after the agent in the same request; a service agent cannot take computer_id. assume rejects model, models, subagent_model, subagents and multiagent. On update, the same kind is ignored; changing kind or crossing its computer binding returns 400 invalid_request_error."
+          description: "Immutable agent kind. general uses a durable computer and acts for its owner; organization extends general for an organization member and fixes conversation mode; service uses a clean environment per session; assume is driven over MCP with a durable computer and no conversation model. Omit on create to infer from computer_id (general with a computer, service without). A general, organization or assume agent created without computer_id registers a new computer named after the agent in the same request; a service agent cannot take computer_id. Only service agents accept settings.mainSessionMode. General agents always use process mode. assume rejects model, models, subagent_model, subagents and multiagent. On update, the same kind is ignored; changing kind or crossing its computer binding returns 400 invalid_request_error."
         },
         {
           name: "computer_id",
@@ -58217,7 +60093,7 @@ toolsets allowed.`
           name: "computers",
           type: "object",
           required: false,
-          description: "General agents only: the agent's computers, configured like its models. default is the size its Computer starts on (template is its alias until 2027-01-15); allowed lists the computers resize may switch to, and a resize to anything else is refused with COMPUTER_NOT_CONFIGURED. Omit on create for {default: base, allowed: Medium base}; on update, omit to keep it, send an object to replace it as a whole. Service and assume agents return 400 computers is for general agents; service agents use environment_id. /agent/v1 only."
+          description: "General and organization agents only: the agent's computers, configured like its models. default is the size its Computer starts on (template is its alias until 2027-01-15); allowed lists the computers resize may switch to, and a resize to anything else is refused with COMPUTER_NOT_CONFIGURED. Omit on create for {default: base, allowed: Medium base}; on update, omit to keep it, send an object to replace it as a whole. Service and assume agents return 400 computers is for general and organization agents; service agents use environment_id. /agent/v1 only."
         },
         {
           name: "browser",
@@ -58319,7 +60195,7 @@ Agent Kit calls this from the page with a customer access token of this agent; y
     resource: "agent.agents.channels",
     method: "create",
     summary: "Get a reusable bot installation link",
-    description: "Display connect_url as a link or render it as a QR code. Anyone holding it can install a bot for this general agent after authorization in WeCom. Reuse the link across organizations. Each bot counts toward the agent's 12 connections. Direct chats and groups use no additional slots.",
+    description: "Display connect_url as a link or render it as a QR code. Anyone holding it can install a bot for this organization agent after authorization in WeCom. Reuse the link across organizations. Each bot counts toward the agent's 12 connections. Direct chats and groups use no additional slots.",
     http: "POST",
     path: "/agent/v1/agents/{agent_id}/channels",
     streaming: "no",
@@ -58794,7 +60670,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents.events",
     method: "list",
     summary: "Read your conversation with an agent",
-    description: "Read your conversation with a general agent: the events of your own main session with that agent, the same page sessions.events.list returns — same query parameters, same data + next_page envelope, same event shapes. {agent_id} takes the agent_… id, the eight character identity number or the handle; a service or assume agent answers 400. Use it to collect a reply, to find tool calls waiting for approval, or to learn the real session id without ever asking for one.",
+    description: "Read your conversation with a general or organization agent: the events of your own main session with that agent, the same page sessions.events.list returns — same query parameters, same data + next_page envelope, same event shapes. {agent_id} takes the agent_… id, the eight character identity number or the handle; a service or assume agent answers 400. Use it to collect a reply, to find tool calls waiting for approval, or to learn the real session id without ever asking for one.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/events",
     streaming: "no",
@@ -58866,7 +60742,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents.events",
     method: "send",
     summary: "Send events to an agent",
-    description: 'Talk to a general agent: the message goes to your own main session with that agent — one entry per person, created on first use and the same every time after — so no session id is needed. This is sessions.events.send addressed by the agent instead of the session: the same body (user.message with exactly one nonempty text block, user.interrupt, user.tool_confirmation, user.custom_tool_result, user.steer, user.withdraw), the same acknowledgement and the same billing. {agent_id} takes the agent_… id, the eight character identity number or the handle. A service or assume agent answers 400 — it has no main session: reach a service agent over A2A, or open a session explicitly with sessions.create. Read the reply with agents.events.list, or follow it while it is produced with agents.events.stream. Example: POST /agent/v1/agents/agent_example/events with {"events":[{"type":"user.message","content":[{"type":"text","text":"你好"}]}]}.',
+    description: 'Talk to a general or organization agent: the message goes to your own main session with that agent — one entry per person, created on first use and the same every time after — so no session id is needed. This is sessions.events.send addressed by the agent instead of the session: the same body (user.message with exactly one nonempty text block, user.interrupt, user.tool_confirmation, user.custom_tool_result, user.steer, user.withdraw), the same acknowledgement and the same billing. {agent_id} takes the agent_… id, the eight character identity number or the handle. A service or assume agent answers 400 — it has no main session: reach a service agent over A2A, or open a session explicitly with sessions.create. Read the reply with agents.events.list, or follow it while it is produced with agents.events.stream. Example: POST /agent/v1/agents/agent_example/events with {"events":[{"type":"user.message","content":[{"type":"text","text":"你好"}]}]}.',
     http: "POST",
     path: "/agent/v1/agents/{agent_id}/events",
     streaming: "no",
@@ -58896,7 +60772,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents.events",
     method: "stream",
     summary: "Follow an agent live",
-    description: "Follow an agent live over Server-Sent Events. For a general agent it is the stream of your own main session with that agent, the same stream sessions.events.stream opens, event_deltas[] previews included; read past events with agents.events.list. An assume agent has no main session: its body is its MCP connections, and this stream is its broadcast point, which every live connection of the agent hears at once. It carries two events, each with an SSE id: inbox.letter_delivered { letter_id, sender, sender_name, content_mode, summary, thread, create_time } when a letter arrives (the letter stays unread, and only inline summaries are complete), and cognition.ritual_held { ritual, owner, title, engram, create_time } when a domain gives the agent a memory. Reconnect with the Last-Event-ID header to receive what you missed from a short recent buffer (about an hour); a first connection replays nothing, so read agents.inbox.letters.list for mail already waiting. {agent_id} takes the agent_… id, the eight character identity number or the handle; a service agent answers 400. Closing the stream only drops your subscription and does not stop the agent.",
+    description: "Follow an agent live over Server-Sent Events. For a general or organization agent it is the stream of your own main session with that agent, the same stream sessions.events.stream opens, event_deltas[] previews included; read past events with agents.events.list. An assume agent has no main session: its body is its MCP connections, and this stream is its broadcast point, which every live connection of the agent hears at once. It carries two events, each with an SSE id: inbox.letter_delivered { letter_id, sender, sender_name, content_mode, summary, thread, create_time } when a letter arrives (the letter stays unread, and only inline summaries are complete), and cognition.ritual_held { ritual, owner, title, engram, create_time } when a domain gives the agent a memory. Reconnect with the Last-Event-ID header to receive what you missed from a short recent buffer (about an hour); a first connection replays nothing, so read agents.inbox.letters.list for mail already waiting. {agent_id} takes the agent_… id, the eight character identity number or the handle; a service agent answers 400. Closing the stream only drops your subscription and does not stop the agent.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/events/stream",
     streaming: "always",
@@ -58971,7 +60847,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents",
     method: "retrieveMemory",
     summary: "Read an agent's memory",
-    description: "Read a general agent's memory as it stands: the engrams that come to mind, strongest first, each with its title, a recap (at most 400 characters), when the episode ended, how clearly the agent itself holds it (tier 1 full recap, 2 first sentence, 3 title, 4 counted) and how strongly it surfaced. This is the memory the agent works with — the same default snapshot its own turns and the Console read, spread as the agent's own principal — not a second store you keep in sync: give an agent experiences with agents.consolidations.create, or let it live its conversations, and they come back here. The read is a probe: it records no trace, reinforces nothing and calls no model. Page with limit (1-50, default 20) and pass next_cursor back as cursor; a malformed cursor is 400. Entries are ordered by activation, and memory moves between reads, so a cursor continues the order this read answered rather than freezing it. restricted_count counts engrams the agent may not read - they belong to somebody its principal may not read - and they are never returned; an agent that has not met the world yet answers an empty page. Only a general agent has memory: a service or assume agent answers 400 INVALID_PARAMS. Another organization's agent is 404 AGENT_NOT_FOUND. Example: GET /agent/v1/agents/agent_example/memory?limit=20.",
+    description: "Read a general or organization agent's memory as it stands: the engrams that come to mind, strongest first, each with its title, a recap (at most 400 characters), when the episode ended, how clearly the agent itself holds it (tier 1 full recap, 2 first sentence, 3 title, 4 counted) and how strongly it surfaced. This is the memory the agent works with — the same default snapshot its own turns and the Console read, spread as the agent's own principal — not a second store you keep in sync: give an agent experiences with agents.consolidations.create, or let it live its conversations, and they come back here. The read is a probe: it records no trace, reinforces nothing and calls no model. Page with limit (1-50, default 20) and pass next_cursor back as cursor; a malformed cursor is 400. Entries are ordered by activation, and memory moves between reads, so a cursor continues the order this read answered rather than freezing it. restricted_count counts engrams the agent may not read - they belong to somebody its principal may not read - and they are never returned; an agent that has not met the world yet answers an empty page. Only a general or organization agent has memory: a service or assume agent answers 400 INVALID_PARAMS. Another organization's agent is 404 AGENT_NOT_FOUND. Example: GET /agent/v1/agents/agent_example/memory?limit=20.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/memory",
     streaming: "no",
@@ -59002,7 +60878,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents.phone",
     method: "retrieve",
     summary: "Retrieve agent phone",
-    description: "Read the agent's phone, or learn that it has none: use it before driving the phone or to show its state in a settings page. configured says whether a phone block is saved at all (false is not an error: the phone is off). A cloud phone's state is one of none, starting, booting, restoring, running, archiving or releasing — none means no instance exists (never built, already released, or gone), archiving means its app state is being packed, and releasing means a release was asked for and the cron has not finished. A BYOD phone (the organization's own device) has two states instead, online and offline, and reports byod_device as its byd_… id, sku null and no lease. sku and name come from the configuration when one exists. When a cloud phone is reachable, sandbox_id is the public sandbox id of its running instance; for a BYOD phone sandbox_id is the byd_… id itself: take either phone over through POST /sandbox/v1/sandboxes/{id}/act, or open the sandbox page's screen tab in the Console; lease_ends_at is when a cloud instance's lease runs out and the sandbox kills it, and is always null for a BYOD phone. archived_at and archive_error describe the last app-state archive, which a fresh instance restores on the next use; both are null for a BYOD phone, which is never archived. Reading never builds a phone. Only a general or assume agent may have one: a service agent, an agent of another organization and a missing agent all answer 404 AGENT_NOT_FOUND. This operation is for people and their tools — the model cannot call it; an agent drives its own phone only through its phone tool, which can act on the device but cannot read this state or release it.",
+    description: "Read the agent's phone, or learn that it has none: use it before driving the phone or to show its state in a settings page. configured says whether a phone block is saved at all (false is not an error: the phone is off). A cloud phone's state is one of none, starting, booting, restoring, running, archiving or releasing — none means no instance exists (never built, already released, or gone), archiving means its app state is being packed, and releasing means a release was asked for and the cron has not finished. A BYOD phone (the organization's own device) has two states instead, online and offline, and reports byod_device as its byd_… id, sku null and no lease. sku and name come from the configuration when one exists. When a cloud phone is reachable, sandbox_id is the public sandbox id of its running instance; for a BYOD phone sandbox_id is the byd_… id itself: take either phone over through POST /sandbox/v1/sandboxes/{id}/act, or open the sandbox page's screen tab in the Console; lease_ends_at is when a cloud instance's lease runs out and the sandbox kills it, and is always null for a BYOD phone. archived_at and archive_error describe the last app-state archive, which a fresh instance restores on the next use; both are null for a BYOD phone, which is never archived. Reading never builds a phone. Only a general, organization or assume agent may have one: a service agent, an agent of another organization and a missing agent all answer 404 AGENT_NOT_FOUND. This operation is for people and their tools — the model cannot call it; an agent drives its own phone only through its phone tool, which can act on the device but cannot read this state or release it.",
     http: "GET",
     path: "/agent/v1/agents/{agent_id}/phone",
     streaming: "no",
@@ -59020,7 +60896,7 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
     resource: "agent.agents.phone",
     method: "release",
     summary: "Release agent phone",
-    description: "Ask for the agent's cloud phone to go, and answer its state afterwards. The phone is not killed here: its app state is packed first (state archiving), then the instance is killed and the row cleared, so the state answers releasing until that sweep finishes and the next use builds a fresh instance and restores the archive. The configuration is never deleted — the phone block stays and turning the phone off is agents.update with phone null, a different door. With no phone configured, or one that was never built (state none), the call changes nothing and answers none, so it is safe to repeat; repeating it while a release is pending is idempotent. A BYOD phone (the organization's own device) is not the platform's to kill, so the call changes nothing and answers online or offline. Only a general or assume agent may have a phone: a service agent, an agent of another organization and a missing agent all answer 404 AGENT_NOT_FOUND. This operation is for people and their tools — the model cannot call it.",
+    description: "Ask for the agent's cloud phone to go, and answer its state afterwards. The phone is not killed here: its app state is packed first (state archiving), then the instance is killed and the row cleared, so the state answers releasing until that sweep finishes and the next use builds a fresh instance and restores the archive. The configuration is never deleted — the phone block stays and turning the phone off is agents.update with phone null, a different door. With no phone configured, or one that was never built (state none), the call changes nothing and answers none, so it is safe to repeat; repeating it while a release is pending is idempotent. A BYOD phone (the organization's own device) is not the platform's to kill, so the call changes nothing and answers online or offline. Only a general, organization or assume agent may have a phone: a service agent, an agent of another organization and a missing agent all answer 404 AGENT_NOT_FOUND. This operation is for people and their tools — the model cannot call it.",
     http: "POST",
     path: "/agent/v1/agents/{agent_id}/phone/release",
     streaming: "no",
@@ -59124,6 +61000,74 @@ Idempotent. Access tokens revoked while the customer was blocked stay revoked; s
       }
     ],
     query: []
+  },
+  {
+    resource: "agent.agents.workstation",
+    method: "resize",
+    summary: "Select a workstation tier",
+    description: "Requires management access on develop. Read the workstation first and select a granted tier. An unused workstation can change its initial selection without starting compute. To switch between sandbox-2c4g and lightbox, you must own the only session of a General Agent with session isolation off. The session must be active, native and using its default environment. To return to sandbox-2c4g, first run a turn in the same session after switching to lightbox. A session started directly on lightbox cannot switch back. Finish all tasks and detach other environments first. The switch saves the workspace, releases its current writer and verifies the same volume on the target before publishing the new tier. If recovery is required, do not retry.",
+    http: "POST",
+    path: "/agent/v1/agents/{agent_id}/workstation:resize",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent ID returned by agent creation or listing. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "tier",
+          type: "string",
+          enum: [
+            "sandbox-2c4g",
+            "lightbox"
+          ],
+          required: true,
+          description: "Use a granted tier. sandbox-2c4g selects a Sandbox with 2 CPUs and 4 GiB of memory. lightbox selects the lightweight runtime."
+        },
+        {
+          name: "control_version",
+          type: "integer",
+          required: true,
+          description: "Use control_version from the latest workstation read."
+        }
+      ]
+    }
+  },
+  {
+    resource: "agent.agents.workstation",
+    method: "restart",
+    summary: "Restart agent workstation",
+    description: "On develop, save and release the current Sandbox after all tasks finish. Requires management access and the original native session owner. The next task starts a replacement on the same tier. If the reply is lost, read the workstation again before taking further action.",
+    http: "POST",
+    path: "/agent/v1/agents/{agent_id}/workstation:restart",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "agent_id",
+        sdkName: "agent_id",
+        description: "Agent ID returned by agent creation or listing. Also accepts an 8-character identity number (0–9, A–Z); malformed, absent and foreign references return 404, and response ids always use agent_…."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "control_version",
+          type: "integer",
+          required: true,
+          description: "Use control_version from the latest workstation read. A stale version cannot restart a replacement."
+        }
+      ]
+    }
   },
   {
     resource: "agent.deploymentRuns",
@@ -59286,7 +61230,7 @@ archived).`
     resource: "agent.deployments",
     method: "create",
     summary: "Create deployment",
-    description: `Freeze session parameters as a deployment; this operation does not open a session. An agent reference with only an id follows the agent's active version: each run uses the version in effect at that moment, so a later agent save reaches the next run with no edit here. Name a version to pin it; only a version that is applied can be pinned, so a save made with apply false is refused with 409 AGENT_VERSION_NOT_APPLIED. Pass an agent id or versioned reference, a name, 1–50 user.message initial events and an environment_id from environments.list. environment_id and target are alternatives: send at least one of them; target:{type:"computer"} is for general agents and needs no environment_id, while target:{type:"environment"} still requires one. Unlike Anthropic Managed Agents, /agent/v1 also accepts agent_with_overrides (model, permission_mode and cwd) and target=computer for general agents, with environment_id omitted. Cron schedules use five POSIX fields and an IANA timezone. File resources are accepted. Supports vault_ids, up to 50, owned by the current organization and not archived; secrets reach the session's machine as environment variables and are matched against its MCP servers. Active schedules run every minute when due; session creation errors pause the deployment. Unsupported tools, mcp_servers, system and skills overrides return 400. Example, a weekly cron deployment on the agent's computer: {"agent":"agent_123","name":"weekly report","initial_events":[{"type":"user.message","content":[{"type":"text","text":"Write the weekly report."}]}],"target":{"type":"computer"},"schedule":{"type":"cron","expression":"0 9 * * 1","timezone":"America/Los_Angeles"}}.`,
+    description: `Freeze session parameters as a deployment; this operation does not open a session. An agent reference with only an id follows the agent's active version: each run uses the version in effect at that moment, so a later agent save reaches the next run with no edit here. Name a version to pin it; only a version that is applied can be pinned, so a save made with apply false is refused with 409 AGENT_VERSION_NOT_APPLIED. Pass an agent id or versioned reference, a name, 1–50 user.message initial events and an environment_id from environments.list. environment_id and target are alternatives: send at least one of them; target:{type:"computer"} is for general or organization agents and needs no environment_id, while target:{type:"environment"} still requires one. Unlike Anthropic Managed Agents, /agent/v1 also accepts agent_with_overrides (model, permission_mode and cwd) and target=computer for general or organization agents, with environment_id omitted. Cron schedules use five POSIX fields and an IANA timezone. File resources are accepted. Supports vault_ids, up to 50, owned by the current organization and not archived; secrets reach the session's machine as environment variables and are matched against its MCP servers. Active schedules run every minute when due; session creation errors pause the deployment. Unsupported tools, mcp_servers, system and skills overrides return 400. Example, a weekly cron deployment on the agent's computer: {"agent":"agent_123","name":"weekly report","initial_events":[{"type":"user.message","content":[{"type":"text","text":"Write the weekly report."}]}],"target":{"type":"computer"},"schedule":{"type":"cron","expression":"0 9 * * 1","timezone":"America/Los_Angeles"}}.`,
     http: "POST",
     path: "/agent/v1/deployments",
     streaming: "no",
@@ -59365,7 +61309,7 @@ created from this deployment. Maximum 50.`
           name: "target",
           type: "object",
           required: false,
-          description: "Execution target. environment (default) requires an existing, unarchived environment_id. computer is available only for general agents and permits environment_id to be omitted."
+          description: "Execution target. environment (default) requires an existing, unarchived environment_id. computer is available only for general or organization agents and permits environment_id to be omitted."
         }
       ]
     }
@@ -59480,7 +61424,7 @@ null to clear. Maximum 50.`
           name: "target",
           type: "object",
           required: false,
-          description: "Execution target. environment (default) requires an existing, unarchived environment_id. computer is available only for general agents and permits environment_id to be omitted."
+          description: "Execution target. environment (default) requires an existing, unarchived environment_id. computer is available only for general or organization agents and permits environment_id to be omitted."
         }
       ]
     }
@@ -59596,7 +61540,7 @@ null to clear. Maximum 50.`
     resource: "agent.environments",
     method: "create",
     summary: "Create environment",
-    description: "Create a tenant-owned cloud environment: a sandbox recipe (packages to install and networking policy) that sessions can select through environment_id. Package installation happens when the session's sandbox is created; a failed install terminates that session with ENVIRONMENT_PACKAGE_INSTALL_FAILED. Limited networking is applied at sandbox creation. Unlike Anthropic Managed Agents, self_hosted environments, scope and cross-session package caching are not supported. config.template must name an available sandbox template, otherwise 400 lists the available ones.",
+    description: "Create a tenant-owned cloud environment: a sandbox recipe (packages to install and networking policy) that sessions can select through environment_id. Package installation happens when the session's sandbox is created; if installation fails, the session stays available and tools requiring that environment return ENVIRONMENT_PACKAGE_INSTALL_FAILED. Limited networking is applied at sandbox creation. Unlike Anthropic Managed Agents, self_hosted environments, scope and cross-session package caching are not supported. config.template must name an available sandbox template, otherwise 400 lists the available ones.",
     http: "POST",
     path: "/agent/v1/environments",
     streaming: "no",
@@ -59841,7 +61785,7 @@ The member driving the session must be an organization owner or admin: the code 
     resource: "agent.sessions",
     method: "create",
     summary: "Create session",
-    description: `Create a session: one conversation with an agent. Pass agent as an agent id or {type:"agent", id, version?}; an id alone, or an object without version, pins the agent's active_version (the version chosen with agents.versions.apply, not necessarily the newest saved one). Unlike Anthropic Managed Agents, omit environment_id to use the default environment saved in the agent version (node22 for a new agent), unless computer_id (explicit, or the agent's default) selects a Computer; pass an environment id for a sandbox recipe. The retired "light" returns 400 naming the two forms that work: "node22", or null for no machine. For service agents, explicit null allocates no machine, so codemode, bash and other machine tools are unavailable. Optional model must be one of the agent's allowed models; optional thinking is {effort: low|medium|high|xhigh|max|none} or null, where null inherits the agent default and then the model default (none requires the model to allow disabling thinking). Selections are saved before initial_events run; invalid ones return 400 invalid_request_error. Unlike Anthropic Managed Agents, the only inline agent override is system ({type:"agent_with_overrides", id, system}); to change the model, tools, MCP servers or skills, save a version instead. vault_ids (at most 50, owned by the organization, not archived) is the session's own set: it adds to the vaults the agent carries, including the ones its department or organization rule grants, and the session's own credential wins a shared secret name. The session stores only its own set; what a command sees is resolved when that command runs — the session's own vaults plus the agent's currently effective version's — so adding or removing a vault on the agent reaches every session of it, this one included, on its next command. A vault that cannot be used fails the command and names itself and the reason (missing, archived, not readable for this session). The secrets of those vaults reach the session's machine as environment variables named after the secret, in every command it runs, and are matched against its MCP servers; a service agent's session skips OAuth credentials and secrets that declare allowed_hosts, and names the platform login owns are never taken. allowed_hosts does not limit what a command does with an exported value. A session with no machine has no environment. budget is {type:"limit", max_list_cost:{amount, currency:"USD"}} where amount is a positive decimal string of US dollars with at most 2 decimal places ("20.00" is USD 20.00); omitted budget defaults to "20.00" and null removes the limit. Up to 500 file resources can be attached. Use initial_events to send a first user.message in this request, or send messages afterwards with sessions.events.send. The returned status can still be idle before initial events run; read agent.message and the subsequent session.status_idle event to confirm completion. Assume agents return 400 INVALID_PARAMS; drive them over MCP at /agent/v1/agents/{id}/mcp instead.`,
+    description: `Create a session: one conversation with an agent. Pass agent as an agent id or {type:"agent", id, version?}; an id alone, or an object without version, pins the agent's active_version (the version chosen with agents.versions.apply, not necessarily the newest saved one). Unlike Anthropic Managed Agents, omit environment_id to use the default environment saved in the agent version (node22 for a new agent), unless computer_id (explicit, or the agent's default) selects a Computer; pass an environment id for a sandbox recipe. The retired "light" returns 400 naming the two forms that work: "node22", or null for no machine. For service agents, explicit null allocates no machine, so codemode, bash and other machine tools are unavailable. Optional model must be one of the agent's allowed models; optional thinking is {effort: low|medium|high|xhigh|max|none} or null, where null inherits the agent setting. Without either preference, native Main and external Conversation roots in conversation mode disable thinking when supported, otherwise use the lowest supported effort or omit the control if unavailable. Work Sessions and process mode use the model default. Explicit none requires the model to allow disabling thinking. Selections are saved before initial_events run; invalid ones return 400 invalid_request_error. Unlike Anthropic Managed Agents, the only inline agent override is system ({type:"agent_with_overrides", id, system}); to change the model, tools, MCP servers or skills, save a version instead. vault_ids (at most 50, owned by the organization, not archived) is the session's own set: it adds to the vaults the agent carries, including the ones its department or organization rule grants, and the session's own credential wins a shared secret name. The session stores only its own set; what a command sees is resolved when that command runs — the session's own vaults plus the agent's currently effective version's — so adding or removing a vault on the agent reaches every session of it, this one included, on its next command. A vault that cannot be used fails the command and names itself and the reason (missing, archived, not readable for this session). The secrets of those vaults reach the session's machine as environment variables named after the secret, in every command it runs, and are matched against its MCP servers; a service agent's session skips OAuth credentials and secrets that declare allowed_hosts, and names the platform login owns are never taken. allowed_hosts does not limit what a command does with an exported value. A session with no machine has no environment. budget is {type:"limit", max_list_cost:{amount, currency:"USD"}} where amount is a positive decimal string of US dollars with at most 2 decimal places ("20.00" is USD 20.00); omitted budget defaults to "20.00" and null removes the limit. Up to 500 file resources can be attached. Use initial_events to send a first user.message in this request, or send messages afterwards with sessions.events.send. The returned status can still be idle before initial events run; read agent.message and the subsequent session.status_idle event to confirm completion. Assume agents return 400 INVALID_PARAMS; drive them over MCP at /agent/v1/agents/{id}/mcp instead.`,
     http: "POST",
     path: "/agent/v1/sessions",
     streaming: "no",
@@ -59950,7 +61894,7 @@ offsets ("+08:00") and unknown names return 400. Never stored in
           name: "thinking",
           type: "object",
           required: false,
-          description: "Praxis extension: explicit session thinking effort; null inherits the pinned agent default, then the model default. none disables thinking only when model.thinking.can_disable is true. Unsupported efforts return 400 invalid_request_error."
+          description: "Praxis extension: explicit session thinking effort; null inherits the agent setting. Without either preference, native Main and external Conversation roots in conversation mode disable thinking when supported, otherwise use the lowest supported effort or omit the control if unavailable. Work Sessions and process mode use the model default. none disables thinking only when model.thinking.can_disable is true. Unsupported efforts return 400 invalid_request_error."
         }
       ]
     }
@@ -60047,7 +61991,7 @@ delete it. Omit the field to preserve.`
           name: "thinking",
           type: "object",
           required: false,
-          description: "Praxis extension: explicit session thinking effort; null inherits the pinned agent default, then the model default. none disables thinking only when model.thinking.can_disable is true. Unsupported efforts return 400 invalid_request_error."
+          description: "Praxis extension: explicit session thinking effort; null inherits the agent setting. Without either preference, native Main and external Conversation roots in conversation mode disable thinking when supported, otherwise use the lowest supported effort or omit the control if unavailable. Work Sessions and process mode use the model default. none disables thinking only when model.thinking.can_disable is true. Unsupported efforts return 400 invalid_request_error."
         }
       ]
     }
@@ -60056,7 +62000,7 @@ delete it. Omit the field to preserve.`
     resource: "agent.sessions.agentVersion",
     method: "create",
     summary: "Update session agent version",
-    description: "Move one session to a version of its agent\n\nWithout `version`, the session moves to the agent's active version — the version new sessions get now, which is not necessarily the newest saved one. With `version`, it moves to that existing version. The change is idempotent: asking for the version the session is already on answers the session and writes nothing, so the call may be repeated freely. A session that is running a turn answers 409 SESSION_CONFLICT and changes nothing, because a turn finishes on the version it started with; ask again once it is idle. The move writes a `session.updated` event carrying the agent version and the caller as its actor, so every version change is attributable. Main sessions additionally follow their agent's active version at the start of a person-started turn; this endpoint is the same move made explicitly, and it works on every kind of session, including worker sessions that never follow on their own.",
+    description: "Move one session to a version of its agent\n\nWithout `version`, the session moves to the agent's active version — the version new sessions get now, which is not necessarily the newest saved one. With `version`, it moves to that existing version. The change is idempotent: asking for the version the session is already on answers the session and writes nothing, so the call may be repeated freely. A session that is running a turn answers 409 SESSION_CONFLICT and changes nothing, because a turn finishes on the version it started with; ask again once it is idle. The move writes a `session.updated` event carrying the agent version and the caller as its actor, so every version change is attributable. Main sessions additionally follow their agent's active version at the start of a person-started turn; this endpoint is the same move made explicitly, and it works on every kind of session, including Work Sessions that never follow on their own.",
     http: "POST",
     path: "/agent/v1/sessions/{session_id}/agent_version",
     streaming: "no",
@@ -60379,7 +62323,7 @@ Own-face extension. The body is optional: hotwords (at most 50 words the recogni
     resource: "agent.sessions.events",
     method: "list",
     summary: "List session events",
-    description: "Read the event history of a session as a page of events, oldest first by default (order=desc for newest first). Use it after sending a message to collect the reply, to find tool calls that wait for approval or client custom tool results (session.status_idle with stop_reason requires_action lists their event_ids; a request nobody answered within 24 hours is settled as unanswered and the session goes idle with stop_reason request_expired, which the /anthropic/v1 face shows as end_turn), or to audit a run; to follow a running session live use sessions.events.stream instead. Filter by types and by a created_at range on processed_at; pages hold at most 100 events (default 20) and next_page continues. A failed run emits session.error before session.status_terminated. Native history also includes user.steer, user.withdraw, system.notification, system.notification_suppressed (pending background notifications that hit the wake quota and started no run), system.notification_recorded, session.forked, session.goal_changed and session.goal_verification; these are not accepted by the /anthropic/v1 event-type filter. This operation addresses one session — normally a worker session an agent dispatched; to talk to a general agent itself, use agents.events.list instead. In the path, session_id may also be `main` (your own main session with that agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.",
+    description: "Read the event history of a session as a page of events, oldest first by default (order=desc for newest first). Use it after sending a message to collect the reply, to find tool calls that wait for approval or client custom tool results (session.status_idle with stop_reason requires_action lists their event_ids; a request nobody answered within 24 hours is settled as unanswered and the session goes idle with stop_reason request_expired, which the /anthropic/v1 face shows as end_turn), or to audit a run; to follow a running session live use sessions.events.stream instead. Filter by types and by a created_at range on processed_at; pages hold at most 100 events (default 20) and next_page continues. A failed run emits session.error before session.status_terminated. Native history also includes user.steer, user.withdraw, system.notification, system.notification_suppressed (pending background notifications that hit the wake quota and started no run), system.notification_recorded, session.forked, session.goal_changed and session.goal_verification; these are not accepted by the /anthropic/v1 event-type filter. This operation addresses one session — normally a Work Session an agent dispatched; to talk to a general agent itself, use agents.events.list instead. In the path, session_id may also be `main` (your own main session with that agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.",
     http: "GET",
     path: "/agent/v1/sessions/{session_id}/events",
     streaming: "no",
@@ -60451,7 +62395,7 @@ Own-face extension. The body is optional: hotwords (at most 50 words the recogni
     resource: "agent.sessions.events",
     method: "send",
     summary: "Send session events",
-    description: 'Attach optional praxis_context={items:[{name,value}]} to user.message for untrusted page context on this turn only (maximum 32 items, 4096 UTF-8 JSON bytes). /anthropic/v1 rejects this field. Send events to a session: user.message (exactly one nonempty text block), user.interrupt, user.tool_confirmation to allow or deny a pending tool call, user.custom_tool_result to return a custom tool result, user.steer to inject a queued user.message into a turn that is still running, and user.withdraw to retract a queued message. The response only acknowledges the inputs; read replies with sessions.events.list or sessions.events.stream. A message sent while the session waits for tool approval is queued (processed_at null) and runs in order after the approval is resolved. Archived sessions reject new messages. To approve, read a pending agent.tool_use or agent.mcp_tool_use event and send {type: "user.tool_confirmation", tool_use_id: <that event id>, result: "allow"} (or deny); include session_thread_id for a child approval. Native confirmations also accept updated_permissions, answers and annotations, which /anthropic/v1 rejects. Both faces accept user.custom_tool_result with custom_tool_use_id from agent.custom_tool_use.id or the requires_action stop_reason.event_ids. Unlike Anthropic, result content accepts only text blocks (omit it for an empty array). Omitted or null is_error means false. The server routes child calls by id; session_thread_id is rejected in this input. Unknown call ids return 400; duplicate results or calls no longer waiting return 409. This operation addresses one session — normally a worker session an agent dispatched; to talk to a general agent itself, use agents.events.send instead. In the path, session_id may also be `main` (your own main session with the agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.',
+    description: 'Attach optional praxis_context={items:[{name,value}]} to user.message for untrusted page context on this turn only (maximum 32 items, 4096 UTF-8 JSON bytes). /anthropic/v1 rejects this field. Send events to a session: user.message (exactly one nonempty text block), user.interrupt, user.tool_confirmation to allow or deny a pending tool call, user.custom_tool_result to return a custom tool result, user.steer to inject a queued user.message into a turn that is still running, and user.withdraw to retract a queued message. The response only acknowledges the inputs; read replies with sessions.events.list or sessions.events.stream. A message sent while the session waits for tool approval is queued (processed_at null) and runs in order after the approval is resolved. Archived sessions reject new messages. To approve, read a pending agent.tool_use or agent.mcp_tool_use event and send {type: "user.tool_confirmation", tool_use_id: <that event id>, result: "allow"} (or deny); include session_thread_id for a child approval. Native confirmations also accept updated_permissions, answers and annotations, which /anthropic/v1 rejects. Both faces accept user.custom_tool_result with custom_tool_use_id from agent.custom_tool_use.id or the requires_action stop_reason.event_ids. Unlike Anthropic, result content accepts only text blocks (omit it for an empty array). Omitted or null is_error means false. The server routes child calls by id; session_thread_id is rejected in this input. Unknown call ids return 400; duplicate results or calls no longer waiting return 409. This operation addresses one session — normally a Work Session an agent dispatched; to talk to a general agent itself, use agents.events.send instead. In the path, session_id may also be `main` (your own main session with the agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.',
     http: "POST",
     path: "/agent/v1/sessions/{session_id}/events",
     streaming: "no",
@@ -60481,7 +62425,7 @@ Own-face extension. The body is optional: hotwords (at most 50 words the recogni
     resource: "agent.sessions.events",
     method: "stream",
     summary: "Stream session events",
-    description: "Open a Server-Sent Events stream of a session's events in real time. Use it to show a reply as it is produced; to read past events use sessions.events.list. Send a message through sessions.events.send in another request while the stream is open. Closing the stream only drops your subscription and does not stop the agent. Pass event_deltas[]=agent.message, agent.thinking or agent.tool_use to also receive event_start / event_delta previews before the final event. This operation addresses one session — normally a worker session an agent dispatched; to follow a general agent itself, use agents.events.stream instead. In the path, session_id may also be `main` (your own main session with the agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.",
+    description: "Open a Server-Sent Events stream of a session's events in real time. Use it to show a reply as it is produced; to read past events use sessions.events.list. Send a message through sessions.events.send in another request while the stream is open. Closing the stream only drops your subscription and does not stop the agent. Pass event_deltas[]=agent.message, agent.thinking or agent.tool_use to also receive event_start / event_delta previews before the final event. This operation addresses one session — normally a Work Session an agent dispatched; to follow a general agent itself, use agents.events.stream instead. In the path, session_id may also be `main` (your own main session with the agent) or a short session name, and either alias then requires agent_id with the agent_… id, the eight character identity number or the handle; only the own face /agent/v1 accepts an alias, /anthropic/v1 requires a real sesn_… id.",
     http: "GET",
     path: "/agent/v1/sessions/{session_id}/events/stream",
     streaming: "always",
@@ -74560,7 +76504,7 @@ The default is return=minimal: success returns HTTP 201 with an empty body. Send
     resource: "devops.projects.changes",
     method: "create",
     summary: "Create a change",
-    description: "Open a development change or a view for investigation. DevOps creates a branch from the default branch and returns its name as the change id. Omit category for <type>/<slug>. To select a workspace profile, pass a category configured in workspace.categories in praxis.yaml on the default branch. For example, type feat, category console and slug login-page produce feat/console/login-page. The project maps console to a profile in workspace.profiles. The profile replaces workspace.size, subject to the administrator minimum, and inherits workspace.scheduling when it omits scheduling. Repeating the same id returns the existing change. The leaf slug must be unique across the project and remains the release flag key. A flag starts off in every environment. withFlag defaults to true for feat and false otherwise. Where ticket policy applies, pass 1 to 20 existing tickets. A view always requires one original ticket, has no flag or urgency and cannot open a pull request. Record its result using changes.update. Use `praxis api devops project list` to find the project id. Repeat the tickets option for each reference (`--tickets \"#812\" --tickets \"#813\"`). Run `praxis devops change checkout <id>` with the returned id.",
+    description: "Open a development change or a view for investigation. DevOps creates a branch from the project development branch when one is configured, otherwise from the default branch, and returns its name as the change id. Omit category for <type>/<slug>. To select a workspace profile, pass a category configured in workspace.categories in praxis.yaml on the default branch. For example, type feat, category console and slug login-page produce feat/console/login-page. The project maps console to a profile in workspace.profiles. The profile replaces workspace.size, subject to the administrator minimum, and inherits workspace.scheduling when it omits scheduling. Repeating the same id returns the existing change. The leaf slug must be unique across the project and remains the release flag key. A flag starts off in every environment. withFlag defaults to true for feat and false otherwise. Where ticket policy applies, pass 1 to 20 existing tickets. A view always requires one original ticket, has no flag or urgency and cannot open a pull request. Record its result using changes.update. Use `praxis api devops project list` to find the project id. Repeat the tickets option for each reference (`--tickets \"#812\" --tickets \"#813\"`). Run `praxis devops change checkout <id>` with the returned id.",
     http: "POST",
     path: "/devops/v1/projects/{project}/changes",
     streaming: "no",
@@ -83720,10 +85664,204 @@ services (model, agent, automation…); call the operation you need and read its
     }
   },
   {
+    resource: "model.byok.models",
+    method: "list",
+    summary: "List private Chat models",
+    description: "List private model ids for this organization. Pass an enabled id unchanged to Chat Completions. Private models are absent from the public catalog.",
+    http: "GET",
+    path: "/model/v1/byok/models",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: []
+  },
+  {
+    resource: "model.byok.models",
+    method: "create",
+    summary: "Create a private Chat model",
+    description: "Bind an organization slug to one of its own provider models. Use the returned byok/ name directly on Chat Completions.",
+    http: "POST",
+    path: "/model/v1/byok/models",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "slug",
+          type: "string",
+          required: true,
+          description: "Unique organization name without the byok/ prefix."
+        },
+        {
+          name: "provider_model_id",
+          type: "string",
+          required: true,
+          description: "An id returned by the organization provider models list."
+        }
+      ]
+    }
+  },
+  {
+    resource: "model.byok.providers",
+    method: "list",
+    summary: "List organization providers",
+    description: "Find provider IDs and versions in this organization. Secret keys are never returned.",
+    http: "GET",
+    path: "/model/v1/byok/providers",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: []
+  },
+  {
+    resource: "model.byok.providers",
+    method: "create",
+    summary: "Create an organization provider",
+    description: "Store an encrypted pay-as-you-go Chat credential for this organization. Use the returned id to register upstream models. Only approved endpoints are accepted.",
+    http: "POST",
+    path: "/model/v1/byok/providers",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "name",
+          type: "string",
+          required: true,
+          description: "Display name for this organization connection."
+        },
+        {
+          name: "base_url",
+          type: "string",
+          required: true,
+          description: "Exact approved Chat base URL including /v1. OpenCode pay-as-you-go is restricted to its authorized organization."
+        },
+        {
+          name: "api_key",
+          type: "string",
+          required: true,
+          description: "Write-only pay-as-you-go provider key. Never include a subscription token."
+        }
+      ]
+    }
+  },
+  {
+    resource: "model.byok.providers",
+    method: "retrieve",
+    summary: "Retrieve an organization provider",
+    description: "Read the current version before rotating or disabling this provider. An unknown or foreign provider returns 404.",
+    http: "GET",
+    path: "/model/v1/byok/providers/{provider_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "provider_id",
+        sdkName: "provider_id",
+        description: "Provider id returned by this organization's providers list."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "model.byok.providers",
+    method: "update",
+    summary: "Update an organization provider",
+    description: "Rotate the key or change availability. Pass the last version read. A stale version returns 409. Disabling stops new calls without platform fallback.",
+    http: "PATCH",
+    path: "/model/v1/byok/providers/{provider_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "provider_id",
+        sdkName: "provider_id",
+        description: "Provider id returned by this organization's providers list."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "version",
+          type: "integer",
+          required: true,
+          description: "Current version from the latest provider read."
+        },
+        {
+          name: "api_key",
+          type: "string",
+          required: false,
+          description: "Write-only pay-as-you-go provider key. Never include a subscription token."
+        },
+        {
+          name: "enabled",
+          type: "boolean",
+          required: false,
+          description: "Set false to stop new calls through this provider."
+        }
+      ]
+    }
+  },
+  {
+    resource: "model.byok.providers.models",
+    method: "list",
+    summary: "List registered upstream models",
+    description: "Find the provider model id to bind to an organization model. Only registered models are returned.",
+    http: "GET",
+    path: "/model/v1/byok/providers/{provider_id}/models",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "provider_id",
+        sdkName: "provider_id",
+        description: "Provider id returned by this organization's providers list."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "model.byok.providers.models",
+    method: "create",
+    summary: "Register an upstream model",
+    description: "Save the exact upstream Chat model identifier under this provider. Use the returned id when creating a private model.",
+    http: "POST",
+    path: "/model/v1/byok/providers/{provider_id}/models",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "provider_id",
+        sdkName: "provider_id",
+        description: "Provider id returned by this organization's providers list."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "upstream_model",
+          type: "string",
+          required: true,
+          description: "Exact identifier the upstream provider accepts."
+        }
+      ]
+    }
+  },
+  {
     resource: "model.chat.completions",
     method: "create",
     summary: "Create Chat Completion",
-    description: "OpenAI-compatible chat completions on the model domain's own face. providerOptions.praxis carries model-level fallback (models), request-level BYOK credentials (byok, falling back to platform credentials on failure), and credential-gated provider selection (order/only). Responses report providerMetadata.praxis {generationId, cost, credential, model}.",
+    description: "OpenAI-compatible chat completions on the model domain's own face. Use byok/<slug> for one organization model without request-level credentials or fallback models. A failed private route never switches to platform billing. providerOptions.praxis carries model-level fallback (models), request-level BYOK credentials (byok, falling back to platform credentials on failure), and credential-gated provider selection (order/only). Responses report providerMetadata.praxis {generationId, cost, credential, model}.",
     http: "POST",
     path: "/model/v1/chat/completions",
     streaming: "optional",
@@ -90639,400 +92777,6 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
     query: []
   },
   {
-    resource: "sandbox.e2b.exec",
-    method: "create",
-    summary: "Run a command in a sandbox",
-    description: 'Run one shell command in a running sandbox and wait for it to end. Use it to build, test or inspect something inside the sandbox. A command that exits non-zero is still a 200 with its exit_code: only a command that could not run is an error. The sandbox must be running; a paused one answers 409 INVALID_TRANSITION, so connect to it first. Example: POST /sandbox/v1/e2b/build-box/exec with {"cmd":"echo hi"}.',
-    http: "POST",
-    path: "/sandbox/v1/e2b/{e2b_id}/exec",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [],
-    body: {
-      required: true,
-      fields: [
-        {
-          name: "cmd",
-          type: "string",
-          required: true,
-          description: "The shell command line to run."
-        },
-        {
-          name: "cwd",
-          type: "string",
-          required: false,
-          description: "The absolute working directory; omit it to run in the sandbox user's home directory."
-        },
-        {
-          name: "env",
-          type: "object",
-          required: false,
-          description: "Environment variables for this command only, name to value; they add to the ones set at create."
-        },
-        {
-          name: "timeout_ms",
-          type: "integer",
-          required: false,
-          description: "How long the command may run, in milliseconds; a command that passes it is stopped and the call answers 504 EXEC_TIMEOUT. Omit it for the platform's default of 60000. With background true it is how long the process may run, at most 3600000 (one hour), default 600000 (ten minutes); a process that passes it is stopped and records exit_code 124."
-        },
-        {
-          name: "background",
-          type: "boolean",
-          required: false,
-          description: "When true, answer 202 with the pid as soon as the process starts; it keeps running after the request ends. Read its status and output with retrieveE2bProcess (GET /sandbox/v1/e2b/{e2b_id}/processes/{command_id}), stop it with deleteE2bProcess (DELETE the same path). Same idea as E2B background commands."
-        }
-      ]
-    }
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "delete",
-    summary: "Delete a file or directory in a sandbox",
-    description: "Delete a file, or a directory with everything in it, on a running sandbox's machine. A path that is already gone is treated as deleted. The deletion cannot be undone.",
-    http: "DELETE",
-    path: "/sandbox/v1/e2b/{e2b_id}/files",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [
-      {
-        name: "path",
-        type: "string",
-        required: true,
-        description: "An absolute path on the sandbox's machine, such as /home/user/hello.txt. The sandbox must be running."
-      }
-    ]
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "list",
-    summary: "List a directory in a sandbox",
-    description: "List the entries of one directory on a running sandbox's machine, one page at a time. Use it to see what a command left behind before you read a file. A path that is not a directory answers 404.",
-    http: "GET",
-    path: "/sandbox/v1/e2b/{e2b_id}/files",
-    streaming: "no",
-    pagination: true,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [
-      {
-        name: "path",
-        type: "string",
-        required: false,
-        description: "The absolute path of the directory to list; default /. The sandbox must be running."
-      },
-      {
-        name: "limit",
-        type: "integer",
-        required: false,
-        description: "How many items to return, 1 to 100; default 20."
-      },
-      {
-        name: "cursor",
-        type: "string",
-        required: false,
-        description: "The next_cursor of the previous page, passed back unchanged; omit it for the first page. Treat it as opaque."
-      }
-    ]
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "create",
-    summary: "Make a directory in a sandbox",
-    description: "Make a directory, and any missing parents, on a running sandbox's machine. Send type directory: it is the only thing this call makes, and a file is written with writeE2bFileContent. A directory that already exists is left as it is and answered the same.",
-    http: "POST",
-    path: "/sandbox/v1/e2b/{e2b_id}/files",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [],
-    body: {
-      required: true,
-      fields: [
-        {
-          name: "path",
-          type: "string",
-          required: true,
-          description: "The absolute path of the directory to make."
-        },
-        {
-          name: "type",
-          type: "string",
-          required: true,
-          description: "What to make; only directory."
-        }
-      ]
-    }
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "retrieveContent",
-    summary: "Read a file from a sandbox",
-    description: "Read one file's bytes from a running sandbox's machine, up to 16 MiB; the answer is the raw bytes, not JSON. Without Range the whole file is answered (over 16 MiB is 413). With Range: bytes=<start>-<end> (open-ended and suffix ranges included) that slice is answered 206 with Content-Range, and a range of a larger file is served as long as the slice itself is at most 16 MiB. A path that is not a file answers 400; an unsatisfiable range answers 416 RANGE_NOT_SATISFIABLE with Content-Range: bytes */<size>. Use it to get back a result a command wrote.",
-    http: "GET",
-    path: "/sandbox/v1/e2b/{e2b_id}/files/content",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [
-      {
-        name: "path",
-        type: "string",
-        required: true,
-        description: "An absolute path on the sandbox's machine, such as /home/user/hello.txt. The sandbox must be running."
-      }
-    ]
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "updateContent",
-    summary: "Write a file into a sandbox",
-    description: "Write one file's bytes onto a running sandbox's machine, replacing the file at that path if there is one, up to 16 MiB. Send the raw bytes as the request body, not JSON. Without If-Match the last write wins; with the ETag of the version you read, the write happens only if the file has not changed since, otherwise it answers 412 and writes nothing. Use it to put an input, a script or a config where a command will read it.",
-    http: "PUT",
-    path: "/sandbox/v1/e2b/{e2b_id}/files/content",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [
-      {
-        name: "path",
-        type: "string",
-        required: true,
-        description: "An absolute path on the sandbox's machine, such as /home/user/hello.txt. The sandbox must be running."
-      }
-    ],
-    headers: [
-      {
-        name: "If-Match",
-        type: "string",
-        required: false,
-        description: "The ETag of the version you read. The write happens only if the file still has this version; otherwise it answers 412 FILE_VERSION_MISMATCH and writes nothing."
-      }
-    ],
-    body: {
-      required: true,
-      fields: []
-    }
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "retrieveMetadata",
-    summary: "Read an entry's metadata in a sandbox",
-    description: "Read one entry's metadata on a running sandbox's machine without its content: type, size and when it was last written. Use it to check that a path exists, or its size before you read it. A path with nothing on it answers 404.",
-    http: "GET",
-    path: "/sandbox/v1/e2b/{e2b_id}/files/metadata",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [
-      {
-        name: "path",
-        type: "string",
-        required: true,
-        description: "An absolute path on the sandbox's machine, such as /home/user/hello.txt. The sandbox must be running."
-      }
-    ]
-  },
-  {
-    resource: "sandbox.e2b.files",
-    method: "move",
-    summary: "Move or rename a file in a sandbox",
-    description: `Move or rename a file or a directory, with everything in it, on a running sandbox's machine, in one step on the machine, so a reader sees the old path or the new one and never half of each. Use it to put a result where the next command expects it, without reading and writing the bytes. A destination that already exists is left alone and answers 409 ALREADY_EXISTS unless overwrite is true, which replaces it. A missing source answers 404 NOT_FOUND; a relative path, the root, or a destination inside the source answers 400. The answer is the entry at the destination. Example: POST /sandbox/v1/e2b/build-box/files:move with {"from":"/home/user/out.tmp","to":"/home/user/out.txt","overwrite":true}.`,
-    http: "POST",
-    path: "/sandbox/v1/e2b/{e2b_id}/files:move",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [],
-    body: {
-      required: true,
-      fields: [
-        {
-          name: "from",
-          type: "string",
-          required: true,
-          description: "The absolute path of the file or directory to move."
-        },
-        {
-          name: "to",
-          type: "string",
-          required: true,
-          description: "The absolute path it is moved to; its parent directory must exist."
-        },
-        {
-          name: "overwrite",
-          type: "boolean",
-          required: false,
-          description: "Whether a destination that exists is replaced. False (the default) refuses with 409 ALREADY_EXISTS and moves nothing; the check and the move are two steps, so a file written at the destination in between is replaced."
-        }
-      ]
-    }
-  },
-  {
-    resource: "sandbox.e2b.processes",
-    method: "list",
-    summary: "List the running commands of a sandbox",
-    description: "List the commands still running in a sandbox: the background commands started with exec and background true that have not ended. Each item names the command_id to read or stop it with. A command that has ended is not listed; read it by its command_id. The sandbox must be running.",
-    http: "GET",
-    path: "/sandbox/v1/e2b/{e2b_id}/processes",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: []
-  },
-  {
-    resource: "sandbox.e2b.processes",
-    method: "delete",
-    summary: "Stop a background command",
-    description: "Stop a background command: it is asked to end, and killed if it has not ended within five seconds. The call waits for that and answers the exit code, so it takes up to five seconds. Its output files stay readable. A command that has already ended is not an error: its exit code is answered.",
-    http: "DELETE",
-    path: "/sandbox/v1/e2b/{e2b_id}/processes/{command_id}",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      },
-      {
-        name: "command_id",
-        sdkName: "command_id",
-        description: "The command_id a background command answered when it started (POST .../exec with background true); its value is the process id as a string."
-      }
-    ],
-    query: []
-  },
-  {
-    resource: "sandbox.e2b.processes",
-    method: "retrieve",
-    summary: "Read a background command",
-    description: "Read the status and the latest output of a background command: running, or exited with its exit code. Use it to poll a command started with background true, or to read what it wrote after it ended. A suspended sandbox answers 409, so resume it first; a process that was running at the suspend does not come back.",
-    http: "GET",
-    path: "/sandbox/v1/e2b/{e2b_id}/processes/{command_id}",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      },
-      {
-        name: "command_id",
-        sdkName: "command_id",
-        description: "The command_id a background command answered when it started (POST .../exec with background true); its value is the process id as a string."
-      }
-    ],
-    query: [
-      {
-        name: "tail_bytes",
-        type: "integer",
-        required: false,
-        description: "How many bytes from the end of stdout and of stderr to return, 0 to 1048576; default 65536. Read a whole stream with readE2bFileContent on its path."
-      },
-      {
-        name: "stream",
-        type: "string",
-        enum: [
-          "stdout",
-          "stderr"
-        ],
-        required: false,
-        description: "Return only this stream's text and byte count; omit it for both."
-      }
-    ]
-  },
-  {
-    resource: "sandbox.e2b",
-    method: "runCode",
-    summary: "Run a program in a sandbox",
-    description: "Run one JavaScript program against a running sandbox and wait for its result. The program is the body of an async function: it sees `device` and `fs` and ends with `return` to give a result. `device.process` has exec, list, get and stop, the same operations as the exec and processes calls; `device.files` has read, readBytes, write, list, stat, mkdir, move and delete, the same as the files calls; `fs.readFile` and `fs.writeFile` are shorthands of them. A call the sandbox refuses throws an error carrying the same `code` and `status` the HTTP call answers, so a program can catch it. The program has no network: a fetch to any host fails with EGRESS_REFUSED, and it cannot call the platform API or start another program. Use it to do many small steps in one round trip. A program that throws or passes its time is still a 200 with status faulted; only a call that could not start a program is an error. At most 4 programs run at once on one sandbox, a fifth answers 429 RESOURCE_EXHAUSTED with details.resource code_run: wait the seconds in Retry-After and send it again. Example: POST /sandbox/v1/e2b/build-box:run_code with {\"code\":\"return await device.files.read('/home/user/a.txt')\"}.",
-    http: "POST",
-    path: "/sandbox/v1/e2b/{e2b_id}:run_code",
-    streaming: "no",
-    pagination: false,
-    pathParams: [
-      {
-        name: "e2b_id",
-        sdkName: "e2b_id",
-        description: "The E2B sandbox's id, the sandboxID the E2B compatible API returns when it creates one (sbx followed by hexadecimal digits). An id that is not an E2B sandbox of your organization answers 404; a paused sandbox answers 409 INVALID_TRANSITION, so connect to it first."
-      }
-    ],
-    query: [],
-    body: {
-      required: true,
-      fields: [
-        {
-          name: "code",
-          type: "string",
-          required: true,
-          description: "The program: JavaScript, at most 64 KiB, run as the body of an async function. What it returns, as JSON, is the result."
-        },
-        {
-          name: "timeout_ms",
-          type: "integer",
-          required: false,
-          description: "How long the program may run, in milliseconds; past it the program is stopped and the run is faulted with error code CODE_RUN_TIMEOUT. Omit it for the platform's 240000 maximum."
-        }
-      ]
-    }
-  },
-  {
     resource: "sandbox.devices.lightboxes",
     method: "list",
     summary: "List your organization's lightboxes",
@@ -91523,6 +93267,12 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
           type: "object",
           required: false,
           description: "The sandbox's network: who may open its port addresses, and which hosts the machine may reach; omit it for a public sandbox with open egress."
+        },
+        {
+          name: "workspace",
+          type: "object",
+          required: false,
+          description: "Start an admitted Workstation workspace on a new sandbox. Available to the owning Agent session in Develop only. Supply a name, the computer-sandbox template, sandbox-2c4g size, a lease longer than five minutes and empty volume_claim_templates. Send ws-start- followed by run_id as Idempotency-Key. Retry with identical inputs until the running sandbox and its workspace receipt are confirmed."
         },
         {
           name: "volume_claim_templates",
@@ -92037,6 +93787,24 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
     description: "Take a snapshot of a sandbox's disk and wait until it is ready, then answer it. Use it to save a prepared state: start a sandbox from it later with snapshot_id on createSandbox, or fork. The snapshot holds the files, not running processes or memory, and the sandbox keeps running. It can take minutes for a large disk; a snapshot that is not ready when the platform stops waiting answers 503 UNAVAILABLE, retryable. A sandbox without a disk answers 409 DISK_REQUIRED. When another operation is already running on the sandbox the call answers 409 OPERATION_IN_PROGRESS (retryable): wait the seconds in Retry-After and send it again. A snapshot is kept, and stored, until you delete it with deleteSnapshot.",
     http: "POST",
     path: "/sandbox/v1/sandboxes/{sandbox_id}/snapshots",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "sandbox_id",
+        sdkName: "sandbox_id",
+        description: "The sandbox's id: its name, a DNS-1123 label of at most 59 characters, the one returned by create or list. An id that is not a sandbox of your organization answers 404."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "sandbox.sandboxes",
+    method: "checkpointAndRelease",
+    summary: "Save a workspace and release its sandbox",
+    description: "Save a managed workspace and release its sandbox after the Agent session has stopped all writes. Only available to an admitted Agent session on develop. Send Idempotency-Key ws-stop-<runId> with the launch run identifier. A 200 response confirms both the committed revision and the release of the original writer. On 503, check that the session still holds stop authority and retry with the same key. Never substitute an ordinary delete.",
+    http: "POST",
+    path: "/sandbox/v1/sandboxes/{sandbox_id}:checkpointAndRelease",
     streaming: "no",
     pagination: false,
     pathParams: [
@@ -93284,6 +95052,664 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
         }
       ]
     }
+  },
+  {
+    resource: "secret.authorizations",
+    method: "create",
+    summary: "Create authorization",
+    description: "Start OAuth consent for an existing collection_id with a resource_url or template_id. Open the returned connect_url unchanged and poll praxis.secret.authorizations.retrieve until completion, denial or expiry. Keep existing callback registrations.",
+    http: "POST",
+    path: "/secret/v1/authorizations",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "collection_id",
+          type: "string",
+          required: true,
+          description: "Identifier of the active collection in your account that will receive the OAuth secret."
+        },
+        {
+          name: "template_id",
+          type: "string",
+          enum: [
+            "linear",
+            "atlassian"
+          ],
+          required: false,
+          description: "OAuth template ID from List templates. Provide exactly one of template_id or resource_url."
+        },
+        {
+          name: "resource_url",
+          type: "string",
+          required: false,
+          description: "HTTPS resource URL to authorize, such as an MCP server. Provide it instead of template_id. Must use a public domain and the default HTTPS port, with no credentials or fragment; IP literals, local and platform hosts are rejected."
+        },
+        {
+          name: "return_url",
+          type: "string",
+          required: false,
+          description: "URL to return the user to after completion or failure. Must match your return URL allowlist exactly; HTTPS is required, without credentials or a fragment. The redirect includes authorization_id and status."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.authorizations",
+    method: "retrieve",
+    summary: "Get authorization",
+    description: "Retrieve an authorization belonging to your account, including its current status and resulting secret_id. An unfinished authorization past expires_at is reported as expired.",
+    http: "GET",
+    path: "/secret/v1/authorizations/{authorization_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "authorization_id",
+        sdkName: "authorization_id",
+        description: "ID of the authorization in your account, returned when authorization is created."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections",
+    method: "list",
+    summary: "List collections",
+    description: "List collections belonging to your account, newest first. Archived collections are excluded unless include_archived is true; use next_cursor to request another page.",
+    http: "GET",
+    path: "/secret/v1/collections",
+    streaming: "no",
+    pagination: true,
+    pathParams: [],
+    query: [
+      {
+        name: "cursor",
+        type: "string",
+        required: false,
+        description: "next_cursor from the previous page."
+      },
+      {
+        name: "limit",
+        type: "integer",
+        required: false,
+        description: "Items per page."
+      },
+      {
+        name: "include_archived",
+        type: "boolean",
+        required: false,
+        description: "Include archived items."
+      }
+    ]
+  },
+  {
+    resource: "secret.collections",
+    method: "create",
+    summary: "Create collection",
+    description: "Create a named collection in your organization. Use the returned id as collection_id when storing credentials. Agent and session grants still use vault_ids. Creating a collection grants no access to any agent.",
+    http: "POST",
+    path: "/secret/v1/collections",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "display_name",
+          type: "string",
+          required: true,
+          description: "Human-readable collection name. Leading and trailing whitespace is removed; the result must contain 1–255 Unicode code points."
+        },
+        {
+          name: "metadata",
+          type: "object",
+          required: false,
+          description: "Initial labels for the collection; omitted metadata defaults to an empty object. The same key and pair limits as Collection.metadata apply."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections",
+    method: "delete",
+    summary: "Delete collection",
+    description: "Permanently delete a collection, its secrets, authorizations and previous audit events. Only a collection deletion event remains; the deleted collection can no longer be retrieved.",
+    http: "DELETE",
+    path: "/secret/v1/collections/{collection_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections",
+    method: "retrieve",
+    summary: "Get collection",
+    description: "Retrieve a collection belonging to your account, including archived collections and secret counts. Missing or other accounts' collections return VAULT_NOT_FOUND.",
+    http: "GET",
+    path: "/secret/v1/collections/{collection_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections",
+    method: "update",
+    summary: "Update collection",
+    description: "Update an active collection's display name or patch its metadata. Omitted fields are preserved; archived collections cannot be updated.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "display_name",
+          type: "string",
+          required: false,
+          description: "Human-readable collection name. Leading and trailing whitespace is removed; the result must contain 1–255 Unicode code points."
+        },
+        {
+          name: "metadata",
+          type: "object",
+          required: false,
+          description: "Patch: a string upserts the key, null deletes it, omitted keys are kept."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections",
+    method: "archive",
+    summary: "Archive collection",
+    description: "Archive a collection and all its remaining secrets, erasing their values while retaining metadata and audit history. An already archived collection is returned unchanged.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/archive",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections.events",
+    method: "list",
+    summary: "List events",
+    description: "List a collection's audit events, newest first, without secret values. Filter by secret ID or name; a name includes archived and deleted secrets that carried it. An unknown secret returns an empty page.",
+    http: "GET",
+    path: "/secret/v1/collections/{collection_id}/events",
+    streaming: "no",
+    pagination: true,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: [
+      {
+        name: "secret",
+        type: "string",
+        required: false,
+        description: "Only events of this secret (name or vsec_ ID)."
+      },
+      {
+        name: "cursor",
+        type: "string",
+        required: false,
+        description: "next_cursor from the previous page."
+      },
+      {
+        name: "limit",
+        type: "integer",
+        required: false,
+        description: "Items per page."
+      }
+    ]
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "list",
+    summary: "List secrets",
+    description: "List secret metadata in a collection, newest first, without returning values. Archived secrets are excluded unless include_archived is true.",
+    http: "GET",
+    path: "/secret/v1/collections/{collection_id}/secrets",
+    streaming: "no",
+    pagination: true,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: [
+      {
+        name: "cursor",
+        type: "string",
+        required: false,
+        description: "next_cursor from the previous page."
+      },
+      {
+        name: "limit",
+        type: "integer",
+        required: false,
+        description: "Items per page."
+      },
+      {
+        name: "include_archived",
+        type: "boolean",
+        required: false,
+        description: "Include archived items."
+      }
+    ]
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "create",
+    summary: "Create secret",
+    description: "Store a credential in the specified collection. The response contains metadata only. Application bindings that use praxis_vault_ref still use vault_id.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "name",
+          type: "string",
+          required: true,
+          description: "Immutable lookup name: an uppercase ASCII letter or underscore, followed by up to 127 uppercase letters, digits or underscores. Must be unused by non-archived secrets in this collection."
+        },
+        {
+          name: "value",
+          type: "string",
+          required: true,
+          description: "Write-only secret value. Must be nonempty and at most 16384 UTF-8 bytes; it is never returned."
+        },
+        {
+          name: "allowed_hosts",
+          type: "array",
+          itemType: "string",
+          required: false,
+          description: "Allowed destinations for the secret; checked at write and enforced when a value is redeemed for a destination host, which an empty list never satisfies. Omit it on creation to store an empty list: the value stays readable by name-based resolution only. When supplied, list 1–16 bare domain names, dotted-decimal IPv4 addresses or leading *. domain wildcards. A wildcard matches subdomains, not the domain itself. URLs, ports, paths, IPv6, local/private and platform hosts are rejected. Entries are lowercased, one trailing dot is removed, internationalized domains use Punycode, and duplicates are removed. A service agent's session environment never receives a credential that declares hosts."
+        },
+        {
+          name: "description",
+          type: "string",
+          required: false,
+          description: "Human-readable note about the secret, or null when absent; at most 1024 Unicode code points."
+        },
+        {
+          name: "metadata",
+          type: "object",
+          required: false,
+          description: "Your own labels. source, template and keys starting with anthropic. are reserved and cannot be supplied."
+        },
+        {
+          name: "template_id",
+          type: "string",
+          enum: [
+            "github",
+            "openai",
+            "anthropic",
+            "stripe"
+          ],
+          required: false,
+          description: "Static template ID from List templates. Records metadata.template; name and value must still be supplied explicitly; allowed_hosts is optional."
+        },
+        {
+          name: "kind",
+          type: "string",
+          enum: [
+            "static"
+          ],
+          required: false,
+          description: "Secret kind; only static is accepted here and is the default. Create oauth secrets through an authorization."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "delete",
+    summary: "Delete secret",
+    description: "Permanently delete a secret and its previous audit events. A deletion event retaining the secret ID and name remains, and other secrets are unchanged.",
+    http: "DELETE",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "retrieve",
+    summary: "Get secret",
+    description: "Inspect a secret's kind, allowed_hosts, status and version without reading its value. Unlike Anthropic credential lookup by ID, this native operation accepts either the name or the vsec_ ID returned by secret creation or listing. A name selects a non-archived secret; use the secret ID to retrieve an archived secret.",
+    http: "GET",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "update",
+    summary: "Update secret",
+    description: "Rotate a non-archived secret in an active collection by supplying value, or patch its hosts, description or metadata. Unlike Anthropic credential updates, this native operation accepts the replacement value directly, without an auth object. Each supplied value increments version, even if unchanged, and can recover an OAuth secret from refresh_failed; the secret ID, name and kind stay unchanged. Omit value for a metadata-only edit; existing references do not need a new secret ID or name.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "value",
+          type: "string",
+          required: false,
+          description: "Write-only replacement value. Must be nonempty and at most 16384 UTF-8 bytes; supplying it increments version, even when equal to the old value."
+        },
+        {
+          name: "allowed_hosts",
+          type: "array",
+          itemType: "string",
+          required: false,
+          description: "Allowed destinations for the secret; checked at write and enforced when a value is redeemed for a destination host. Omit it to keep the current list; an empty list removes the declaration, so every redemption is denied and only name-based resolution still returns the value. When supplied with entries, list 1–16 bare domain names, dotted-decimal IPv4 addresses or leading *. domain wildcards. A wildcard matches subdomains, not the domain itself. URLs, ports, paths, IPv6, local/private and platform hosts are rejected. Entries are lowercased, one trailing dot is removed, internationalized domains use Punycode, and duplicates are removed. A service agent's session environment never receives a credential that declares hosts."
+        },
+        {
+          name: "description",
+          type: "string",
+          required: false,
+          description: "Human-readable note about the secret. Omit to preserve it or send null to clear it; at most 1024 Unicode code points."
+        },
+        {
+          name: "metadata",
+          type: "object",
+          required: false,
+          description: "Metadata patch: a string upserts a key, null deletes it and omitted keys are kept. source, template and keys starting with anthropic. cannot be set or deleted."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "archive",
+    summary: "Archive secret",
+    description: "Archive a secret, erase its value and release its name for reuse. Metadata and audit history remain; use its ID for subsequent reads or repeated archive requests.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}/archive",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "refresh",
+    summary: "Refresh secret",
+    description: "Request an OAuth secret refresh and return its current metadata without token values. Refresh may be skipped if already in progress, unavailable or in refresh_failed; inspect the returned status and oauth fields.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}:refresh",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "reason",
+          type: "string",
+          enum: [
+            "unauthorized"
+          ],
+          required: false,
+          description: "Optional refresh trigger: unauthorized reports that the resource rejected the access token. Omit for a manual refresh; both request a refresh regardless of its scheduled time."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "validate",
+    summary: "Validate secret",
+    description: "Probe an OAuth secret's resource with its access token, attempting refresh first if the token has expired. Return the validation verdict and sanitized HTTP summaries; static secrets are unsupported.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets/{secret_id}:validate",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      },
+      {
+        name: "secret_id",
+        sdkName: "secret_id",
+        description: "Secret name, or its vsec_ ID."
+      }
+    ],
+    query: []
+  },
+  {
+    resource: "secret.collections.secrets",
+    method: "import",
+    summary: "Import secrets",
+    description: "Import lines or dotenv text into an active collection, reporting success or failure for each entry. Existing names have their values replaced; their hosts change only when that line supplies allowed_hosts. Shared hosts apply only to newly created secrets; if neither shared nor per-line hosts are supplied, new secrets get an empty host list, which name-based resolution still returns but no destination can redeem. Imported entries carry the same host rules as Create secret, and a service agent's session environment never receives a credential that declares hosts.",
+    http: "POST",
+    path: "/secret/v1/collections/{collection_id}/secrets:import",
+    streaming: "no",
+    pagination: false,
+    pathParams: [
+      {
+        name: "collection_id",
+        sdkName: "collection_id",
+        description: "ID of the collection in your account, returned when the collection is created."
+      }
+    ],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "lines",
+          type: "array",
+          itemType: "object",
+          required: false,
+          description: "Entries to import, each succeeding or failing independently. Supply 1–50 entries and omit dotenv."
+        },
+        {
+          name: "dotenv",
+          type: "string",
+          required: false,
+          description: "KEY=VALUE text to import instead of lines. Blank lines and comments are ignored; export prefixes and single- or double-quoted values are supported. Supply 1–50 parsed entries; multiline quoted values are unsupported."
+        },
+        {
+          name: "allowed_hosts",
+          type: "array",
+          itemType: "string",
+          required: false,
+          description: "Default hosts for newly created secrets whose entry omits allowed_hosts. Never changes the hosts of an existing secret; use per-line allowed_hosts for that. Uses the same host rules as Create secret."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.collections",
+    method: "check",
+    summary: "Check collections",
+    description: "Check the availability of each supplied collection ID in request order. Missing, malformed and other accounts' IDs all return not_found; duplicate IDs are preserved.",
+    http: "POST",
+    path: "/secret/v1/collections:check",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "collection_ids",
+          type: "array",
+          itemType: "string",
+          required: true,
+          description: "Collection IDs to check in request order. Invalid or inaccessible IDs yield not_found; duplicates are preserved and an empty array is allowed."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.settings.returnUrls",
+    method: "list",
+    summary: "Get return URLs",
+    description: "Read your account's allowlist of OAuth return URLs. The list is empty until configured, and authorization return_url values must match an entry exactly.",
+    http: "GET",
+    path: "/secret/v1/settings/return_urls",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: []
+  },
+  {
+    resource: "secret.settings.returnUrls",
+    method: "update",
+    summary: "Set return URLs",
+    description: "Replace your account's complete allowlist of OAuth return URLs. Entries are deduplicated after validation; an empty array clears the allowlist.",
+    http: "PUT",
+    path: "/secret/v1/settings/return_urls",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: [],
+    body: {
+      required: true,
+      fields: [
+        {
+          name: "urls",
+          type: "array",
+          itemType: "string",
+          required: true,
+          description: "Complete account allowlist of return URLs, matched exactly as supplied. At most 10 HTTPS URLs without credentials or fragments; duplicates are removed. Send an empty array to clear the list."
+        }
+      ]
+    }
+  },
+  {
+    resource: "secret.templates",
+    method: "list",
+    summary: "List templates",
+    description: "List templates for manually supplied static secrets and OAuth authorizations. Templates provide suggested names and allowed hosts; they are not stored secrets.",
+    http: "GET",
+    path: "/secret/v1/templates",
+    streaming: "no",
+    pagination: false,
+    pathParams: [],
+    query: []
   },
   {
     resource: "share.permissions",
@@ -100851,7 +103277,7 @@ function commandWords(resource, method) {
 }
 var API_WORD = "api";
 var HTTP_METHOD = /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/;
-var domainOf = (command) => command.words[1];
+var domainOf = (command2) => command2.words[1];
 function movedTo(commands, words) {
   if (!words.length || words[0] === API_WORD)
     return;
@@ -101016,8 +103442,8 @@ function editDistance(a, b) {
   }
   return previous[right.length];
 }
-function nearest(typed, candidates) {
-  const word = typed.trim();
+function nearest(typed2, candidates) {
+  const word = typed2.trim();
   if (!word)
     return;
   let best;
@@ -101215,7 +103641,7 @@ async function readData(value, ports) {
 function idList(spec, value) {
   if (typeof value !== "string" || spec.type !== "string" || !/_ids$/.test(spec.field?.name ?? ""))
     return [value];
-  const ids = value.split(",").map((id) => id.trim()).filter(Boolean);
+  const ids = value.split(",").map((id2) => id2.trim()).filter(Boolean);
   return ids.length ? ids : [value];
 }
 function bindArgs(parsed, op, data) {
@@ -101318,8 +103744,8 @@ function fileIdOf(body, step = "answer") {
     throw notJson(step, error);
   }
   const answer = value;
-  const id = answer?.file?.id ?? answer?.id;
-  return typeof id === "string" && id !== "" ? id : null;
+  const id2 = answer?.file?.id ?? answer?.id;
+  return typeof id2 === "string" && id2 !== "" ? id2 : null;
 }
 var notJson = (step, error) => new SignedUploadRefused(step, `the answer was not JSON (${error instanceof Error ? error.name : "unparsable"})`);
 var codeOf = (body, step) => {
@@ -101361,10 +103787,10 @@ async function pushSignedUpload(session, file2, ports) {
     const answer = await ports.put(session.url, bytes, contentType);
     if (answer.status < 200 || answer.status > 299)
       throw refusedAt("single", "the upload address", answer);
-    const id2 = fileIdOf(answer.body, "single");
-    if (id2 === null)
+    const id3 = fileIdOf(answer.body, "single");
+    if (id3 === null)
       throw new SignedUploadRefused("single", `the upload address answered HTTP ${answer.status} with no file id`);
-    return id2;
+    return id3;
   }
   const plan = planParts(session, bytes.length);
   if (typeof session.complete_url !== "string" || session.complete_url === "")
@@ -101379,10 +103805,10 @@ async function pushSignedUpload(session, file2, ports) {
   const done = await ports.complete(session.complete_url);
   if (done.status < 200 || done.status > 299)
     throw refusedAt("complete", "the completion", done);
-  const id = fileIdOf(done.body, "complete");
-  if (id === null)
+  const id2 = fileIdOf(done.body, "complete");
+  if (id2 === null)
     throw new SignedUploadRefused("complete", `the completion answered HTTP ${done.status} with no file id`);
-  return id;
+  return id2;
 }
 
 // ../cli/src/core/large-upload.ts
@@ -101465,17 +103891,17 @@ async function importWhenReady(importOnce, fileId, libraryId, ports) {
 function describeOption(s, required = s.required) {
   return `--${s.name}${s.type === "boolean" ? " [true|false]" : ` <${s.type}>`}${s.repeated ? " (repeatable)" : ""}${required ? " (required)" : ""}${s.enum ? ` [${s.enum.join(" | ")}]` : ""}${s.description ? ` — ${s.description.replace(/\s+/g, " ")}` : ""}`;
 }
-function example(command) {
-  const target = targetParam(command.op);
+function example(command2) {
+  const target = targetParam(command2.op);
   const placeholder = (name) => `<${name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").toLowerCase()}>`;
-  const options = operationOptions(command.op);
+  const options = operationOptions(command2.op);
   const valueOf = (spec) => spec.enum?.length ? String(spec.enum[0]) : spec.type === "boolean" ? "true" : spec.type === "number" || spec.type === "integer" ? "1" : placeholder(spec.field?.name ?? spec.sdkName ?? spec.name);
-  const args = ["praxis", ...command.words];
+  const args = ["praxis", ...command2.words];
   for (const spec of options.filter((s) => s.location === "path" && s.required))
     args.push(`--${spec.name}`, `<${spec.field?.name ?? spec.sdkName}>`);
   if (target)
     args.push(placeholder(target.name));
-  const declared = command.op.body?.example;
+  const declared = command2.op.body?.example;
   const lifted = new Set;
   if (declared && typeof declared === "object" && !Array.isArray(declared)) {
     const body = declared;
@@ -101496,44 +103922,44 @@ function example(command) {
     if (!(rest && typeof rest === "object" && !Array.isArray(rest) && !Object.keys(rest).length))
       args.push("--data", "'" + JSON.stringify(rest) + "'");
   } else {
-    const structured = command.op.body?.fields.filter((f) => f.required && !options.some((s) => s.location === "body" && s.field === f)) ?? [];
-    if (structured.length || command.op.body?.required && !options.some((s) => s.location === "body" && s.required))
+    const structured = command2.op.body?.fields.filter((f) => f.required && !options.some((s) => s.location === "body" && s.field === f)) ?? [];
+    if (structured.length || command2.op.body?.required && !options.some((s) => s.location === "body" && s.required))
       args.push("--data", "'" + JSON.stringify(Object.fromEntries(structured.map((f) => [f.sdkName ?? f.name, f.type === "array" ? [] : {}]))) + "'");
   }
-  if (command.op.http === "DELETE" || /^(purge|remove)$/.test(command.words.at(-1)))
+  if (command2.op.http === "DELETE" || /^(purge|remove)$/.test(command2.words.at(-1)))
     args.push("--yes");
   return args.join(" ");
 }
 function fieldRequired(op, field, location) {
   return Boolean(field.required) && (location === "path" || location === "query" || location === "header" || Boolean(op.body?.required));
 }
-function usageLine(command) {
-  const target = targetParam(command.op);
-  const parents = operationOptions(command.op).filter((s) => s.location === "path" && s.required).map((s) => ` --${s.name} <${s.field?.name ?? s.sdkName}>`).join("");
-  return `praxis ${command.words.join(" ")}${parents}${target ? ` <${target.sdkName}>` : ""} [options]`;
+function usageLine(command2) {
+  const target = targetParam(command2.op);
+  const parents = operationOptions(command2.op).filter((s) => s.location === "path" && s.required).map((s) => ` --${s.name} <${s.field?.name ?? s.sdkName}>`).join("");
+  return `praxis ${command2.words.join(" ")}${parents}${target ? ` <${target.sdkName}>` : ""} [options]`;
 }
-function help(commands, prefix, command) {
-  if (command) {
-    const target = targetParam(command.op);
-    const options = operationOptions(command.op);
-    const firstSentence = (command.op.description ?? "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-Z`])/)[0] ?? "";
-    const purpose = [firstSentence, command.op.summary ?? ""].find((text2) => text2 !== "" && !/\p{Script=Han}/u.test(text2)) ?? "";
+function help(commands, prefix, command2) {
+  if (command2) {
+    const target = targetParam(command2.op);
+    const options = operationOptions(command2.op);
+    const firstSentence = (command2.op.description ?? "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-Z`])/)[0] ?? "";
+    const purpose = [firstSentence, command2.op.summary ?? ""].find((text2) => text2 !== "" && !/\p{Script=Han}/u.test(text2)) ?? "";
     return [
-      usageLine(command),
+      usageLine(command2),
       ...purpose ? ["", purpose, ""] : [],
-      `SDK: ${command.op.resource}.${command.alias ?? command.op.method}`,
-      `${command.op.http} ${command.op.path}`,
+      `SDK: ${command2.op.resource}.${command2.alias ?? command2.op.method}`,
+      `${command2.op.http} ${command2.op.path}`,
       ...target ? [`Position: <${target.sdkName}>${target.type ? ` <${target.type}>` : ""} (required target ID)`] : [],
       "",
       "Options:",
       ...target?.description ? [`  <${target.sdkName}> — ${target.description.replace(/\s+/g, " ")}`] : [],
-      ...[...options, ...bodyDataOption(command.op), ...globalOptions.filter((g) => !options.some((s) => s.name === g.name))].map((s) => `  ${describeOption(s, s.required && fieldRequired(command.op, s, s.location ?? "query"))}`),
-      ...command.op.body?.fields.filter((f) => !options.some((s) => s.location === "body" && s.field === f) && (f.type === "object" || f.type === "array" && !["string", "number", "integer", "boolean"].includes(f.itemType ?? ""))).map((f) => `  --data: ${f.name} (${f.type}${f.required ? ", required" : ""})`) ?? [],
+      ...[...options, ...bodyDataOption(command2.op), ...globalOptions.filter((g) => !options.some((s) => s.name === g.name))].map((s) => `  ${describeOption(s, s.required && fieldRequired(command2.op, s, s.location ?? "query"))}`),
+      ...command2.op.body?.fields.filter((f) => !options.some((s) => s.location === "body" && s.field === f) && (f.type === "object" || f.type === "array" && !["string", "number", "integer", "boolean"].includes(f.itemType ?? ""))).map((f) => `  --data: ${f.name} (${f.type}${f.required ? ", required" : ""})`) ?? [],
       "  -h is an alias of --help",
       "PRAXIS_ENV=production|develop (default: production; develop must be named); no --env option.",
       "",
       "Examples:",
-      `  ${example(command)}`
+      `  ${example(command2)}`
     ].join(`
 `);
   }
@@ -101638,7 +104064,7 @@ var workflows = [
   {
     words: ["devops", "deploy"],
     usage: "devops deploy <target...> [--env develop] | devops deploy <target...> --env <integration|production> --commit <full-sha> --project <id>",
-    summary: "Deploy selected Worker paths from an attached Code Space matching the exact development tip. DevOps authorizes and activates a single JavaScript module built locally. Requires an enabled project or an authorized development pilot. Other environments use a targeted promotion of an existing release. With no paths the legacy engine options still work.",
+    summary: "Deploy selected Worker paths to develop from an attached Code Space. The checkout must be clean and its commit merged into the development branch; it need not be the tip. New bindings, database migrations and container images are not carried. Other environments use a targeted promotion of an existing release. With no paths the legacy engine options still work.",
     example: "praxis devops deploy services/a services/b",
     group: "local",
     network: "online",
@@ -102452,21 +104878,21 @@ function helpTree(commands, workflowOptions2) {
       aliasOf: workflow.aliasOf ?? null,
       requires: workflow.requires ?? null
     })),
-    ...commands.map((command) => ({
-      words: [...command.words],
-      usage: usageLine(command),
-      summary: command.op.summary ?? "",
+    ...commands.map((command2) => ({
+      words: [...command2.words],
+      usage: usageLine(command2),
+      summary: command2.op.summary ?? "",
       layer: "api",
-      options: [...operationOptions(command.op), ...bodyDataOption(command.op), ...globalOptions].map(helpOption),
-      examples: [example(command)],
+      options: [...operationOptions(command2.op), ...bodyDataOption(command2.op), ...globalOptions].map(helpOption),
+      examples: [example(command2)],
       network: null,
       platform: null,
       docs: null,
       deprecated: null,
       aliasOf: null,
       requires: null,
-      http: { method: command.op.http, path: command.op.path },
-      sdk: { method: `${command.op.resource}.${command.op.method}` }
+      http: { method: command2.op.http, path: command2.op.path },
+      sdk: { method: `${command2.op.resource}.${command2.op.method}` }
     }))
   ];
   return { commands: tree.sort((a, b) => a.words.join(" ").localeCompare(b.words.join(" "), "en")) };
@@ -102486,15 +104912,15 @@ function completionNodes(tree) {
     return made;
   };
   at("");
-  for (const command of tree.commands) {
-    const generated = command.words[0] === API_WORD;
-    const depth = generated ? 2 : command.words.length;
+  for (const command2 of tree.commands) {
+    const generated = command2.words[0] === API_WORD;
+    const depth = generated ? 2 : command2.words.length;
     for (let index = 0;index < depth; index++)
-      at(command.words.slice(0, index).join(" ")).children.add(command.words[index]);
+      at(command2.words.slice(0, index).join(" ")).children.add(command2.words[index]);
     if (generated)
       continue;
-    const own = at(command.words.join(" "));
-    for (const option of command.options)
+    const own = at(command2.words.join(" "));
+    for (const option of command2.options)
       own.options.add(`--${option.name}`);
   }
   for (const node2 of nodes.values())
@@ -102810,16 +105236,16 @@ function credentials2(config, vars, ports) {
 
 // ../cli/src/commands/skill.ts
 import { mkdir as mkdir4, readFile as readFile5, writeFile as writeFile5 } from "node:fs/promises";
-import { join as join9 } from "node:path";
-function commandSummary(command) {
-  if (command.op.summary?.trim())
-    return command.op.summary.replace(/[\r\n]+/g, " ");
-  const description = (command.op.description ?? "").trim().replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1").replace(/<[^>]*>/g, "").replace(/^\s*(?:#{1,6}\s+|>\s*|[-+*]\s+|\d+\.\s+)/gm, "").replace(/(\*\*|__|~~)(.*?)\1/g, "$2").replace(/(?<!\w)([*_])([^\n]+?)\1(?!\w)/g, "$2").replace(/`+/g, "").split(/[.。\r\n]/, 1)[0].trim();
+import { join as join10 } from "node:path";
+function commandSummary(command2) {
+  if (command2.op.summary?.trim())
+    return command2.op.summary.replace(/[\r\n]+/g, " ");
+  const description = (command2.op.description ?? "").trim().replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1").replace(/<[^>]*>/g, "").replace(/^\s*(?:#{1,6}\s+|>\s*|[-+*]\s+|\d+\.\s+)/gm, "").replace(/(\*\*|__|~~)(.*?)\1/g, "$2").replace(/(?<!\w)([*_])([^\n]+?)\1(?!\w)/g, "$2").replace(/`+/g, "").split(/[.。\r\n]/, 1)[0].trim();
   if (description) {
     const chars = [...description];
     return chars.length > 120 ? chars.slice(0, 119).join("") + "…" : description;
   }
-  const words = command.words.slice(1);
+  const words = command2.words.slice(1);
   const verb = (words.pop() ?? "use").replace(/-/g, " ");
   if (verb === "list" && words.length && !words.at(-1).endsWith("s"))
     words[words.length - 1] += "s";
@@ -102889,27 +105315,27 @@ function skillDocument(commands) {
     "- `--format json` prints `{ canvas_id, viewer_url, revision, frames, added, nodes, images: { uploaded, reused, missing }, chunks, warnings, dry_run }`. Warnings are `FRAME_NOT_FOUND`, `REF_DANGLING`, `IMAGE_UNMAPPED` (planned) and `UNSUPPORTED_IMAGE_URL` (the service could not resolve one)."
   ];
   let domain;
-  for (const command of commands) {
-    if (domainOf(command) !== domain) {
-      domain = domainOf(command);
+  for (const command2 of commands) {
+    if (domainOf(command2) !== domain) {
+      domain = domainOf(command2);
       lines.push("", `## ${domain}`, "");
     }
-    const target = targetParam(command.op);
-    const options = operationOptions(command.op);
+    const target = targetParam(command2.op);
+    const options = operationOptions(command2.op);
     const required = options.filter((option) => option.required).map((option) => `--${option.name} <${option.type}>`);
-    const structured = command.op.body?.fields.filter((field) => field.required && !options.some((option) => option.location === "body" && option.field === field)) ?? [];
+    const structured = command2.op.body?.fields.filter((field) => field.required && !options.some((option) => option.location === "body" && option.field === field)) ?? [];
     if (structured.length)
       required.push(`--data <JSON with ${structured.map((field) => field.sdkName ?? field.name).join(", ")}>`);
-    else if (command.op.body?.required && !options.some((option) => option.location === "body" && option.required))
+    else if (command2.op.body?.required && !options.some((option) => option.location === "body" && option.required))
       required.push("--data <JSON>");
-    lines.push(`praxis ${command.words.join(" ")}${target ? ` <${target.sdkName}>` : ""} — ${commandSummary(command)}${required.length ? ` (${required.join(" ")})` : ""}`);
+    lines.push(`praxis ${command2.words.join(" ")}${target ? ` <${target.sdkName}>` : ""} — ${commandSummary(command2)}${required.length ? ` (${required.join(" ")})` : ""}`);
   }
   return lines.join(`
 `) + `
 `;
 }
 async function installSkill(dir, document) {
-  const path2 = join9(dir, "praxis-cli", "SKILL.md");
+  const path2 = join10(dir, "praxis-cli", "SKILL.md");
   let overwritten = false;
   try {
     await readFile5(path2);
@@ -102918,7 +105344,7 @@ async function installSkill(dir, document) {
     if (error.code !== "ENOENT")
       throw error;
   }
-  await mkdir4(join9(dir, "praxis-cli"), { recursive: true });
+  await mkdir4(join10(dir, "praxis-cli"), { recursive: true });
   await writeFile5(path2, document, "utf8");
   return { path: path2, overwritten };
 }
@@ -103085,7 +105511,7 @@ Enter code: ${code2.user_code}${validityOf(code2.expires_in)}`);
 init_src();
 var APPROVAL_CODE_PARAM = "user_code";
 function createIntent(config, fetchImpl, input, callerToken) {
-  return identityRpc(config, fetchImpl, "identity.loginIntent.create", { agent: input.agent, organization_id: input.organizationId, place: input.place }, callerToken);
+  return identityRpc(config, fetchImpl, "identity.loginIntent.create", { agent: input.agent, organization_id: input.organizationId, place: input.place, ...input.userCode ? { [APPROVAL_CODE_PARAM]: input.userCode } : {} }, callerToken);
 }
 function redeemIntent(config, fetchImpl, code2, credential, userCode) {
   return identityRpc(config, fetchImpl, "identity.loginIntent.redeem", { code: code2, ...userCode ? { [APPROVAL_CODE_PARAM]: userCode } : {} }, credential);
@@ -103251,7 +105677,7 @@ async function createLoginIntent(ports) {
 // ../cli/src/commands/keys.ts
 init_src();
 init_types();
-import { existsSync as existsSync3, readFileSync as readFileSync7, writeFileSync as writeFileSync3 } from "node:fs";
+import { existsSync as existsSync3, readFileSync as readFileSync8, writeFileSync as writeFileSync4 } from "node:fs";
 import { dirname as dirname5, resolve as resolve6 } from "node:path";
 var LOGIN_WAIT_MS = 10 * 60000;
 var EXPIRES_CHOICES = ["30d", "60d", "90d"];
@@ -103340,7 +105766,7 @@ async function keysCreate(options, ports) {
   const name = validateName(options.name ?? defaultKeyName(ports.hostname(), ports.now()));
   const variable = validateVariable(options.variable ?? DEFAULT_VARIABLE);
   const file2 = resolve6(ports.cwd, options.dotenv ?? DEFAULT_ENV_FILE);
-  const existing = options.print ? undefined : existsSync3(file2) ? readFileSync7(file2, "utf8") : null;
+  const existing = options.print ? undefined : existsSync3(file2) ? readFileSync8(file2, "utf8") : null;
   if (existing && hasVariable(existing, variable) && !options.force)
     throw new UsageError(`${file2} already sets ${variable}`, "Pass --force to replace that line, --var <NAME> for another variable, or --dotenv <path> for another file.");
   if (existing === null && !existsSync3(dirname5(file2)))
@@ -103358,7 +105784,7 @@ async function keysCreate(options, ports) {
     return;
   }
   try {
-    writeFileSync3(file2, withVariable(existing ?? "", variable, secret), existing === null ? { mode: 384, flag: "wx" } : undefined);
+    writeFileSync4(file2, withVariable(existing ?? "", variable, secret), existing === null ? { mode: 384, flag: "wx" } : undefined);
   } catch (error) {
     await ports.rpc("identity.apiKey.revoke", { api_key_id: key2.id }).catch(() => {
       return;
@@ -103383,9 +105809,9 @@ async function keysList(page, ports) {
   const items = result.data.map((key2) => ({ id: key2.id, name: key2.name, key: key2.start, created_at: key2.created_at, expires_at: key2.expires_at, last_used_at: key2.last_used_at, status: key2.status }));
   ports.emit({ kind: "list", items, nextCursor: result.next_page_token });
 }
-async function keysRevoke(id, ports) {
-  const revoked = await ports.rpc("identity.apiKey.revoke", { api_key_id: id });
-  ports.emit({ kind: "object", data: { id: revoked.id ?? id, name: revoked.name, status: revoked.status ?? "revoked", revoked_at: revoked.revoked_at ?? null } });
+async function keysRevoke(id2, ports) {
+  const revoked = await ports.rpc("identity.apiKey.revoke", { api_key_id: id2 });
+  ports.emit({ kind: "object", data: { id: revoked.id ?? id2, name: revoked.name, status: revoked.status ?? "revoked", revoked_at: revoked.revoked_at ?? null } });
 }
 
 // ../cli/src/commands/api.ts
@@ -103439,9 +105865,9 @@ async function api(config, auth, method, path2, body, fetchImpl, emit, org) {
 init_src();
 init_types();
 init_pure();
-import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync4, mkdtempSync, readdirSync as readdirSync2, readFileSync as readFileSync8, renameSync as renameSync4, rmSync as rmSync2, statSync as statSync4, writeFileSync as writeFileSync4 } from "node:fs";
+import { cpSync, existsSync as existsSync4, mkdirSync as mkdirSync4, mkdtempSync, readdirSync as readdirSync3, readFileSync as readFileSync9, renameSync as renameSync5, rmSync as rmSync2, statSync as statSync5, writeFileSync as writeFileSync5 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname as dirname6, join as join10, resolve as resolve7 } from "node:path";
+import { dirname as dirname6, join as join11, resolve as resolve7 } from "node:path";
 var REGISTRY = "https://registry.npmjs.org/@deepraxis%2fapp-template";
 async function downloadTemplate(env, into, ports) {
   const meta = await ports.fetch(REGISTRY, { headers: { accept: "application/vnd.npm.install-v1+json" }, signal: AbortSignal.timeout(30000) });
@@ -103461,13 +105887,13 @@ async function downloadTemplate(env, into, ports) {
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (!verifyIntegrity(bytes, dist))
     throw new PraxisError({ code: "TEMPLATE_INTEGRITY", message: `Template ${version} failed its integrity check; nothing was extracted` });
-  const work = mkdtempSync(join10(tmpdir(), "praxis-template-"));
+  const work = mkdtempSync(join11(tmpdir(), "praxis-template-"));
   try {
-    writeFileSync4(join10(work, "template.tgz"), bytes);
+    writeFileSync5(join11(work, "template.tgz"), bytes);
     const code2 = await ports.spawn("tar", ["-xzf", "template.tgz", "package/template"], { cwd: work });
-    if (code2 !== 0 || !existsSync4(join10(work, "package", "template")))
+    if (code2 !== 0 || !existsSync4(join11(work, "package", "template")))
       throw new PraxisError({ code: "TEMPLATE_UNAVAILABLE", message: "Could not extract package/template from the template tarball" });
-    cpSync(join10(work, "package", "template"), into, { recursive: true });
+    cpSync(join11(work, "package", "template"), into, { recursive: true });
   } finally {
     rmSync2(work, { recursive: true, force: true });
   }
@@ -103476,26 +105902,26 @@ async function downloadTemplate(env, into, ports) {
 async function appCreate(args, env, ports) {
   const name = validateAppName(args.name);
   const dir = resolve7(ports.cwd, args.dir ?? name);
-  if (existsSync4(dir) && (!statSync4(dir).isDirectory() || readdirSync2(dir).length))
+  if (existsSync4(dir) && (!statSync5(dir).isDirectory() || readdirSync3(dir).length))
     throw new UsageError(`${dir} already exists and is not empty`, "Pick another name or --dir.");
   mkdirSync4(dir, { recursive: true });
   let version = "local";
   try {
     if (args.template) {
       const source = resolve7(ports.cwd, args.template);
-      if (!existsSync4(source) || !statSync4(source).isDirectory())
+      if (!existsSync4(source) || !statSync5(source).isDirectory())
         throw new UsageError(`--template ${source} is not a directory`);
       cpSync(source, dir, { recursive: true });
     } else
       version = (await downloadTemplate(env, dir, ports)).version;
-    if (existsSync4(join10(dir, "_gitignore")))
-      renameSync4(join10(dir, "_gitignore"), join10(dir, ".gitignore"));
-    const jsonc = join10(dir, "praxis.jsonc");
+    if (existsSync4(join11(dir, "_gitignore")))
+      renameSync5(join11(dir, "_gitignore"), join11(dir, ".gitignore"));
+    const jsonc = join11(dir, "praxis.jsonc");
     if (existsSync4(jsonc))
-      writeFileSync4(jsonc, readFileSync8(jsonc, "utf8").replaceAll("<app-name>", name));
-    const pkg = join10(dir, "package.json");
+      writeFileSync5(jsonc, readFileSync9(jsonc, "utf8").replaceAll("<app-name>", name));
+    const pkg = join11(dir, "package.json");
     if (existsSync4(pkg))
-      writeFileSync4(pkg, JSON.stringify({ ...JSON.parse(readFileSync8(pkg, "utf8")), name }, null, 2) + `
+      writeFileSync5(pkg, JSON.stringify({ ...JSON.parse(readFileSync9(pkg, "utf8")), name }, null, 2) + `
 `);
   } catch (error) {
     rmSync2(dir, { recursive: true, force: true });
@@ -103518,12 +105944,12 @@ ${next_steps.map((step) => `  ${step}`).join(`
 function findProjectDir(dir, cwd) {
   if (dir) {
     const d = resolve7(cwd, dir);
-    if (!existsSync4(join10(d, "praxis.jsonc")))
+    if (!existsSync4(join11(d, "praxis.jsonc")))
       throw new UsageError(`No praxis.jsonc in ${d}`, "Run inside a project made by `praxis app create`, or pass --dir.");
     return d;
   }
   for (let d = resolve7(cwd);; d = dirname6(d)) {
-    if (existsSync4(join10(d, "praxis.jsonc")))
+    if (existsSync4(join11(d, "praxis.jsonc")))
       return d;
     if (dirname6(d) === d)
       throw new UsageError("No praxis.jsonc found in this directory or its parents", "Run inside a project made by `praxis app create`, or pass --dir.");
@@ -103532,7 +105958,7 @@ function findProjectDir(dir, cwd) {
 function loadProject(dir) {
   let value;
   try {
-    value = parseJsonc(readFileSync8(join10(dir, "praxis.jsonc"), "utf8"));
+    value = parseJsonc(readFileSync9(join11(dir, "praxis.jsonc"), "utf8"));
   } catch (error) {
     throw new UsageError(`praxis.jsonc is not valid JSONC: ${error.message}`);
   }
@@ -103541,12 +105967,12 @@ function loadProject(dir) {
 function readTree(root) {
   const files = {};
   const walk = (rel) => {
-    for (const entry of readdirSync2(join10(root, rel), { withFileTypes: true })) {
+    for (const entry of readdirSync3(join11(root, rel), { withFileTypes: true })) {
       const path2 = rel ? `${rel}/${entry.name}` : entry.name;
       if (entry.isDirectory())
         walk(path2);
       else if (entry.isFile())
-        files[path2] = new Uint8Array(readFileSync8(join10(root, path2)));
+        files[path2] = new Uint8Array(readFileSync9(join11(root, path2)));
     }
   };
   walk("");
@@ -103609,10 +106035,10 @@ async function appPublish(args, client2, ports) {
   }
   const layout = decidePublishLayout({
     staticDir: project.static,
-    serverWrangler: existsSync4(join10(dir, "dist", "server", "wrangler.json")),
-    clientDir: existsSync4(join10(dir, "dist", "client")),
-    serverDir: existsSync4(join10(dir, "dist", "server")),
-    distDir: existsSync4(join10(dir, "dist"))
+    serverWrangler: existsSync4(join11(dir, "dist", "server", "wrangler.json")),
+    clientDir: existsSync4(join11(dir, "dist", "client")),
+    serverDir: existsSync4(join11(dir, "dist", "server")),
+    distDir: existsSync4(join11(dir, "dist"))
   });
   let input;
   if (layout.kind === "static") {
@@ -103620,7 +106046,7 @@ async function appPublish(args, client2, ports) {
     if (workerOnly.length > 0)
       throw new UsageError(`praxis.jsonc declares ${workerOnly.join(", ")}, which a pure static site cannot use`, "Remove those fields, or publish a project with a server entry. Nothing was published.");
     const siteFiles = {};
-    const root = join10(dir, layout.dir);
+    const root = join11(dir, layout.dir);
     if (existsSync4(root))
       for (const [path2, content] of Object.entries(readTree(root)))
         siteFiles[`/${path2}`] = content;
@@ -103628,8 +106054,8 @@ async function appPublish(args, client2, ports) {
       throw new UsageError(`No files to publish in ${layout.dir}`, `Build the site first, or point praxis.jsonc "static" at the directory that holds the built files. Nothing was published.`);
     input = { name: project.name, files: siteFiles, wait: true };
   } else {
-    const serverFiles = readTree(join10(dir, "dist", "server"));
-    input = publishInputFromBuild({ serverFiles, clientFiles: readTree(join10(dir, "dist", "client")), wranglerJson: parseJsonc(new TextDecoder().decode(serverFiles["wrangler.json"])) }, project.name);
+    const serverFiles = readTree(join11(dir, "dist", "server"));
+    input = publishInputFromBuild({ serverFiles, clientFiles: readTree(join11(dir, "dist", "client")), wranglerJson: parseJsonc(new TextDecoder().decode(serverFiles["wrangler.json"])) }, project.name);
   }
   let secretsCreated = [];
   let databaseId;
@@ -103713,11 +106139,11 @@ init_types();
 init_pure();
 init_src2();
 import { availableParallelism, totalmem } from "node:os";
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 
 // ../../packages/praxis/deploy-core/src/job-events-file.ts
 init_job_events();
-import { appendFileSync, mkdirSync as mkdirSync5, writeFileSync as writeFileSync5 } from "node:fs";
+import { appendFileSync, mkdirSync as mkdirSync5, writeFileSync as writeFileSync6 } from "node:fs";
 import { dirname as dirname7 } from "node:path";
 var HEARTBEAT_INTERVAL_MS = 30000;
 var realTimers = {
@@ -103737,7 +106163,7 @@ function openDeployJobEvents(options) {
   const bypassed = new Set;
   let finishedState;
   mkdirSync5(dirname7(options.file), { recursive: true });
-  writeFileSync5(options.file, "", { mode: 384 });
+  writeFileSync6(options.file, "", { mode: 384 });
   let offset = 0;
   const append = (text2) => {
     const at = offset;
@@ -104057,12 +106483,12 @@ init_src2();
 import { dirname as dirname9, isAbsolute as isAbsolute6, resolve as resolve9 } from "node:path";
 
 // ../cli/src/devops/tofu/digest.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 function artifactDigest(files) {
-  return createHash8("sha256").update(digestManifest(files)).digest("hex");
+  return createHash9("sha256").update(digestManifest(files)).digest("hex");
 }
 function sha256Hex2(text2) {
-  return createHash8("sha256").update(text2).digest("hex");
+  return createHash9("sha256").update(text2).digest("hex");
 }
 function digestManifest(files) {
   return [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((f) => `${f.name}\x00${f.sha256}
@@ -104242,9 +106668,9 @@ async function artifactDigestOf(fs, dir) {
       files.push({ name: rel, sha256: sha256Hex2(canonicalFrontend(text2)) });
       continue;
     }
-    const hash3 = await fs.sha256(`${dir}/${rel}`);
-    if (hash3 !== null)
-      files.push({ name: rel, sha256: hash3 });
+    const hash4 = await fs.sha256(`${dir}/${rel}`);
+    if (hash4 !== null)
+      files.push({ name: rel, sha256: hash4 });
   }
   if (clientDir !== null) {
     let assets;
@@ -104254,9 +106680,9 @@ async function artifactDigestOf(fs, dir) {
       assets = [];
     }
     for (const rel of assets) {
-      const hash3 = await fs.sha256(`${clientDir}/${rel}`);
-      if (hash3 !== null)
-        files.push({ name: `${ASSET_PREFIX}${rel}`, sha256: hash3 });
+      const hash4 = await fs.sha256(`${clientDir}/${rel}`);
+      if (hash4 !== null)
+        files.push({ name: `${ASSET_PREFIX}${rel}`, sha256: hash4 });
     }
   }
   return artifactDigest(files);
@@ -104285,10 +106711,17 @@ async function runTofuDeploy(args, plan, ports) {
       if (saved?.environment !== args.environment || saved.commit !== args.commit) {
         throw new UsageError("integration requires an approved plan matching the environment and commit");
       }
-      if (saved.mode !== "plan-only" || saved.finished !== "planned" || saved.project !== ports.state.project || saved.environmentId !== ports.state.environmentId || saved.promotion !== ports.state.promotion || !Array.isArray(saved.targets) || saved.targets.length === 0) {
+      if (saved.mode !== "plan-only" || saved.finished !== "planned" && saved.finished !== "failed" || saved.project !== ports.state.project || saved.environmentId !== ports.state.environmentId || saved.promotion !== ports.state.promotion || !Array.isArray(saved.targets) || saved.targets.length === 0) {
         throw new UsageError("integration requires a finished plan from this project, environment ID and promotion");
       }
+      if (saved.finished === "failed" && !saved.targets.some((report) => report?.status === "planned")) {
+        throw new UsageError("integration requires a plan with at least one planned target");
+      }
       for (const report of saved.targets) {
+        if (saved.finished === "failed" && (report?.status === "failed" || report?.status === "blocked") && typeof report.target === "string" && report.target && !approved.has(report.target)) {
+          approved.set(report.target, report);
+          continue;
+        }
         if (!report || typeof report.target !== "string" || !report.target || approved.has(report.target) || report.status !== "planned" && report.status !== "skipped" || typeof report.artifactDigest !== "string" || !/^[0-9a-f]{64}$/.test(report.artifactDigest)) {
           throw new UsageError("integration requires a unique planned or identical target with a valid artifact digest");
         }
@@ -104533,6 +106966,18 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
   const settled = new Set;
   const generate = async (t) => {
     const began = ports.clock.now();
+    const held = isolatedApply ? approved.get(t.path) : undefined;
+    if (held?.status === "failed")
+      return fail(t, held.message ?? "the plan failed for this target", began);
+    if (held?.status === "blocked") {
+      const message3 = held.message ?? "blocked in the approved plan";
+      broken.add(t.path);
+      reports.set(t.path, { target: t.path, status: "blocked", message: message3, pending: [], warnings: [] });
+      if (events)
+        reportBlockedTarget(events, t.path, message3);
+      out(`[${t.path}] blocked: ${message3}`);
+      return;
+    }
     const dir = targetDir(workdir, t.path);
     events?.beat(t.path, "render");
     try {
@@ -104589,7 +107034,8 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
     await generate(t);
   if (isolatedApply) {
     for (const { path: path2 } of selection.targets) {
-      if (settled.has(path2))
+      const status = reports.get(path2)?.status;
+      if (settled.has(path2) || status === "failed" || status === "blocked")
         continue;
       const digest2 = digests.get(path2);
       if (!digest2 || approved.get(path2)?.artifactDigest !== digest2) {
@@ -104638,13 +107084,13 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
     const releaseStart = async () => {
       if (startLockId === undefined || ports.startLock === undefined)
         return;
-      const id = startLockId;
+      const id2 = startLockId;
       startLockId = undefined;
-      await ports.startLock.release(target, id);
+      await ports.startLock.release(target, id2);
     };
     if (applying && ports.startLock !== undefined && ports.state.promotion !== undefined) {
-      const id = `praxis-start-${ports.state.promotion}-${ports.clock.now()}-${target}`;
-      const taken = await ports.startLock.take(target, id);
+      const id2 = `praxis-start-${ports.state.promotion}-${ports.clock.now()}-${target}`;
+      const taken = await ports.startLock.take(target, id2);
       if (taken.kind === "handed_over") {
         out(`[${target}] skipped: ${SKIPPED_HANDED_OVER}`);
         reports.set(target, { target, status: "skipped", message: SKIPPED_HANDED_OVER, pending: manifest.pending, warnings });
@@ -104663,7 +107109,7 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
           events.end(target, "deploy", { kind: "failed", message: message3, cause: "execution_failed", ...bypassed ? { bypassed: true } : {}, durationMs: ports.clock.now() - began });
         return;
       }
-      startLockId = id;
+      startLockId = id2;
     }
     for (const w of warnings)
       out(`[${target}] WARNING ${w}`);
@@ -104892,7 +107338,7 @@ init_pure3();
 async function projectFile(cwd, ports) {
   let text2;
   try {
-    text2 = await ports.readFile(join11(cwd, "praxis.jsonc"));
+    text2 = await ports.readFile(join12(cwd, "praxis.jsonc"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -104961,7 +107407,7 @@ async function devopsTestRun(args, connect, env, ports) {
 }
 async function devopsDeployTofu(flags, ports) {
   const args = parseTofuDeployArgs(flags);
-  const praxisFile = await ports.readFile(join11(ports.cwd, "praxis.jsonc"));
+  const praxisFile = await ports.readFile(join12(ports.cwd, "praxis.jsonc"));
   let parsedFile;
   try {
     parsedFile = praxisFile === null ? undefined : parseJsonc(praxisFile);
@@ -104972,7 +107418,7 @@ async function devopsDeployTofu(flags, ports) {
   const environmentId = parseEnvironmentId(flags["environment-id"]);
   const promotion = parsePromotion(flags.promotion);
   const fence = parseFence(flags.fence);
-  const projectYaml = await ports.readFile(join11(ports.cwd, "praxis.yaml"));
+  const projectYaml = await ports.readFile(join12(ports.cwd, "praxis.yaml"));
   let parsedYaml;
   try {
     parsedYaml = projectYaml === null ? undefined : import_yaml10.parse(projectYaml);
@@ -105021,7 +107467,7 @@ async function devopsDeployTofu(flags, ports) {
 
 // ../cli/src/commands/devops-checkpoint.ts
 init_pure();
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 
 // ../../node_modules/jsonc-parser/lib/esm/impl/scanner.js
 var CharacterCodes;
@@ -105261,7 +107707,7 @@ async function workerNameFor(args, env, target, ports) {
     return args.worker.trim();
   let doc;
   try {
-    doc = parseJsonc(await ports.readFile(join12(ports.cwd, target, "wrangler.jsonc")));
+    doc = parseJsonc(await ports.readFile(join13(ports.cwd, target, "wrangler.jsonc")));
   } catch (error) {
     throw new UsageError(`--target ${target} has no wrangler.jsonc to read a Worker name from (${error.message})`, `Pass --worker <name>, or name a target that deploys a Worker.`);
   }
@@ -105289,7 +107735,7 @@ async function devopsCheckpointRegister(args, ports) {
   const reason = required(args.reason, "--reason <incident|migration>");
   if (!REGISTRATION_REASONS.includes(reason))
     throw new UsageError(`--reason ${reason} is not incident or migration`, USAGE);
-  const praxisFile = await ports.readFile(join12(ports.cwd, "praxis.jsonc")).catch((error) => {
+  const praxisFile = await ports.readFile(join13(ports.cwd, "praxis.jsonc")).catch((error) => {
     if (error.code === "ENOENT")
       return null;
     throw error;
@@ -105303,13 +107749,13 @@ async function devopsCheckpointRegister(args, ports) {
     return 1;
   }
   const client2 = await ports.client();
-  const id = await environmentIdFor(client2, project, env);
+  const id2 = await environmentIdFor(client2, project, env);
   const note = (args.note ?? "").trim();
   const { checkpoint, registeredBy } = await client2.devops.environments.checkpoints.register({
-    path: { id },
+    path: { id: id2 },
     body: { target, commit, workerVersion: version, reason, ...note === "" ? {} : { note } }
   });
-  const data = { registered: true, worker, env, target, commit, version, by: registeredBy, environment: id, checkpoint };
+  const data = { registered: true, worker, env, target, commit, version, by: registeredBy, environment: id2, checkpoint };
   ports.emit({ kind: "object", data });
   ports.human(`REGISTERED ${target} ${commit} version=${version} by=${registeredBy}`);
   return 0;
@@ -105322,7 +107768,7 @@ init_types();
 init_types();
 import { tmpdir as tmpdir2 } from "node:os";
 import { mkdir as mkdir6, readFile as readFile7, readdir as readdir2, stat as stat2, writeFile as writeFile7 } from "node:fs/promises";
-import { dirname as dirname11, join as join15, relative as relative5, resolve as resolve12 } from "node:path";
+import { dirname as dirname11, join as join16, relative as relative5, resolve as resolve12 } from "node:path";
 
 // ../cli/src/devops/test.ts
 init_types();
@@ -105870,10 +108316,10 @@ async function recordView(view, ports, record, projectFlag) {
 }
 function resendCommands(reports, root, projectFlag) {
   const lines = reports.map((file2) => {
-    const id = runIdOfReport(file2);
-    const command = `praxis devops test report --id ${id} --upload${projectFlag === undefined ? "" : ` --project ${projectFlag}`}`;
-    const home = root === undefined ? undefined : `${root}/.praxis/ctrf/${id}.json`;
-    return home === undefined || file2 === home || !file2.startsWith("/") ? `  ${command}` : `  ${command}   （先把 ${file2} 复制到 ${home}）`;
+    const id2 = runIdOfReport(file2);
+    const command2 = `praxis devops test report --id ${id2} --upload${projectFlag === undefined ? "" : ` --project ${projectFlag}`}`;
+    const home = root === undefined ? undefined : `${root}/.praxis/ctrf/${id2}.json`;
+    return home === undefined || file2 === home || !file2.startsWith("/") ? `  ${command2}` : `  ${command2}   （先把 ${file2} 复制到 ${home}）`;
   });
   return lines.length === 0 ? "" : `
 报告还在本机，不用重跑测试，重新上传：
@@ -105889,12 +108335,12 @@ async function resendHint(record, reports, projectFlag) {
   }
   return resendCommands(reports, root, projectFlag);
 }
-async function uploadReport(record, project, report, id, commit, purpose) {
+async function uploadReport(record, project, report, id2, commit, purpose) {
   const client2 = await record.client();
   const workspace = process.env.PRAXIS_WORKSPACE_ID;
   const created = await client2.devops.projects.testReports.create({
     path: { project },
-    body: { reportId: `local-${id}`, format: "ctrf", ref: { commit, ...workspace === undefined || workspace === "" ? {} : { workspace } }, report, purpose }
+    body: { reportId: `local-${id2}`, format: "ctrf", ref: { commit, ...workspace === undefined || workspace === "" ? {} : { workspace } }, report, purpose }
   });
   return typeof created?.run === "string" ? created.run : undefined;
 }
@@ -105952,7 +108398,7 @@ async function changedSelection(since, ports) {
   const selectedRoots = widen !== null ? [...roots].sort((a, b) => a.localeCompare(b, "en")) : [...new Set([...grouped.keys(), ...namedByTable])].sort((a, b) => a.localeCompare(b, "en"));
   const groups = [];
   for (const root of selectedRoots) {
-    const packagePath = join15(ports.checkout.root, root);
+    const packagePath = join16(ports.checkout.root, root);
     groups.push({
       root,
       path: packagePath,
@@ -106029,8 +108475,8 @@ async function runShadow(flags, ports, record) {
     try {
       if (!reports.length)
         throw new Error("No scoped reports");
-      for (const { report, id } of reports) {
-        const run3 = await uploadReport(record, project, report, id, plan.head, "feedback");
+      for (const { report, id: id2 } of reports) {
+        const run3 = await uploadReport(record, project, report, id2, plan.head, "feedback");
         if (run3)
           runs.push(run3);
       }
@@ -106146,7 +108592,7 @@ async function devopsTestReport(args, ports, upload) {
 async function projectFile2(cwd, ports) {
   let text3;
   try {
-    text3 = await ports.readFile(join15(cwd, "praxis.jsonc"));
+    text3 = await ports.readFile(join16(cwd, "praxis.jsonc"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -106161,7 +108607,7 @@ async function projectFile2(cwd, ports) {
 async function projectYaml(cwd, ports) {
   let text3;
   try {
-    text3 = await ports.readFile(join15(cwd, "praxis.yaml"));
+    text3 = await ports.readFile(join16(cwd, "praxis.yaml"));
   } catch (error) {
     if (error.code === "ENOENT")
       return;
@@ -106176,11 +108622,11 @@ async function projectYaml(cwd, ports) {
 async function devopsTestReportUpload(args, ports) {
   if (ports === undefined)
     throw new UsageError("--upload needs the platform ports", "Run `praxis devops test report --id <run> --upload` through the praxis CLI.");
-  const id = args.id;
-  if (id === undefined || id === "")
+  const id2 = args.id;
+  if (id2 === undefined || id2 === "")
     throw new UsageError("--upload needs --id", "Run `praxis devops test report` first to list this machine's runs, then pass one with --id.");
   const root = await ports.root();
-  const file2 = join15(root, ".praxis", "ctrf", `${id}.json`);
+  const file2 = join16(root, ".praxis", "ctrf", `${id2}.json`);
   let report;
   try {
     report = await ports.readFile(file2);
@@ -106197,7 +108643,7 @@ async function devopsTestReportUpload(args, ports) {
   const answer = await client2.devops.projects.testReports.create({
     path: { project },
     body: {
-      reportId: `local-${id}`,
+      reportId: `local-${id2}`,
       format: "ctrf",
       report,
       purpose: decision.purpose,
@@ -106343,7 +108789,7 @@ async function localCheckout(cwd, spawn4) {
   };
   const names2 = (output) => output.split("\x00").filter(Boolean);
   const root = (await required2(["rev-parse", "--show-toplevel"])).trim();
-  const boundary = async (explicit) => {
+  const boundary2 = async (explicit) => {
     if (explicit !== undefined && explicit.trim() !== "")
       return explicit;
     for (const candidate of ["origin/main", "main"]) {
@@ -106358,7 +108804,7 @@ async function localCheckout(cwd, spawn4) {
     roots: async () => [...new Set(names2(await required2(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*package.json"])).map((file2) => dirname11(file2)).filter((dir) => dir !== "." && dir !== ""))].sort(),
     head: async () => (await required2(["rev-parse", "HEAD"])).trim(),
     changed: async (since) => {
-      const base = await boundary(since);
+      const base = await boundary2(since);
       const committed = await git4(["diff", "--name-only", "-z", `${base}...HEAD`, "--"]);
       const files = new Set(names2(committed.code === 0 ? committed.output : await required2(["diff", "--name-only", "-z", base, "HEAD", "--"])));
       for (const file2 of names2(await required2(["diff", "--name-only", "-z", "HEAD", "--"])))
@@ -106385,7 +108831,7 @@ async function localCheckout(cwd, spawn4) {
         const dependencyRoot = byName.get(name);
         if (dependencyRoot === undefined || dependencyRoot === "")
           continue;
-        const dependencyManifest = await readManifest(join15(root, dependencyRoot));
+        const dependencyManifest = await readManifest(join16(root, dependencyRoot));
         if (dependencyManifest === null)
           continue;
         found[name] = {
@@ -106399,13 +108845,13 @@ async function localCheckout(cwd, spawn4) {
     dependencySources: async (_packagePath, dependencies) => {
       const files = new Map;
       for (const entry of Object.values(dependencies))
-        await walkSources(root, join15(root, entry.root), files);
+        await walkSources(root, join16(root, entry.root), files);
       return files;
     },
     runTests: (packagePath, files) => spawn4("nice", ["-n", "10", "bun", "test", ...files], { cwd: packagePath }),
     read: async (path3) => {
       try {
-        return await readFile7(join15(root, path3), "utf8");
+        return await readFile7(join16(root, path3), "utf8");
       } catch (error) {
         if (error.code === "ENOENT")
           return null;
@@ -106420,7 +108866,7 @@ function localUnitLane(cwd, root, spawn4) {
     for (const entry of await readdir2(dir, { withFileTypes: true })) {
       if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
         continue;
-      if (entry.isDirectory() ? await hasTestFile(join15(dir, entry.name)) : isUnitTestFile(entry.name))
+      if (entry.isDirectory() ? await hasTestFile(join16(dir, entry.name)) : isUnitTestFile(entry.name))
         return true;
     }
     return false;
@@ -106432,7 +108878,7 @@ function localUnitLane(cwd, root, spawn4) {
     },
     manifest: async (dir) => {
       try {
-        return await readFile7(join15(dir, "package.json"), "utf8");
+        return await readFile7(join16(dir, "package.json"), "utf8");
       } catch {
         return null;
       }
@@ -106444,7 +108890,7 @@ function localUnitLane(cwd, root, spawn4) {
         return false;
       }
     },
-    outfile: () => join15(tmpdir2(), `praxis-unit-${process.pid}-${Date.now()}-${counter++}.xml`),
+    outfile: () => join16(tmpdir2(), `praxis-unit-${process.pid}-${Date.now()}-${counter++}.xml`),
     run: (dir, args) => spawn4("nice", ["-n", "10", "bun", ...args], { cwd: dir }),
     readJunit: async (path3) => {
       try {
@@ -106458,7 +108904,7 @@ function localUnitLane(cwd, root, spawn4) {
 }
 async function readManifest(dir) {
   try {
-    const parsed = JSON.parse(await readFile7(join15(dir, "package.json"), "utf8"));
+    const parsed = JSON.parse(await readFile7(join16(dir, "package.json"), "utf8"));
     return parsed !== null && typeof parsed === "object" ? parsed : null;
   } catch {
     return null;
@@ -106470,7 +108916,7 @@ async function manifestsOfRoot(root) {
     for (const entry of await readdir2(dir, { withFileTypes: true })) {
       if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
         continue;
-      const full = join15(dir, entry.name);
+      const full = join16(dir, entry.name);
       if (entry.isDirectory()) {
         await walk(full);
         continue;
@@ -106517,7 +108963,7 @@ async function walkSources(repositoryRoot, dir, files) {
   for (const entry of await readdir2(dir, { withFileTypes: true })) {
     if (["node_modules", ".git", "dist", ".praxis", "build"].includes(entry.name))
       continue;
-    const full = join15(dir, entry.name);
+    const full = join16(dir, entry.name);
     if (entry.isDirectory()) {
       await walkSources(repositoryRoot, full, files);
       continue;
@@ -106589,10 +109035,10 @@ var CHECK_COMMANDS = ["devops check", "devops check migrations", "devops check d
 var CONTEXT_COMMANDS = ["devops context", "devops context topology", "devops context impact", "devops context deps"];
 var isCheckCommand = (name) => CHECK_COMMANDS.includes(name);
 var isContextCommand = (name) => CONTEXT_COMMANDS.includes(name);
-function planCheckCommand(command, flags, paths) {
+function planCheckCommand(command2, flags, paths) {
   const path3 = paths[0];
   const at2 = path3 === undefined ? {} : { path: path3 };
-  switch (command) {
+  switch (command2) {
     case "devops check migrations":
       return { method: "migration", params: { action: "check", ...at2, ...flags.all ? { all: true } : {} } };
     case "devops check deprecations":
@@ -106601,9 +109047,9 @@ function planCheckCommand(command, flags, paths) {
       return { method: "check", params: { ...at2, ...flags.targets === undefined ? {} : { targets: flags.targets }, ...flags.all ? { all: true } : {} } };
   }
 }
-function planContextCommand(command, flags, paths) {
+function planContextCommand(command2, flags, paths) {
   const path3 = paths[0];
-  switch (command) {
+  switch (command2) {
     case "devops context":
       return { method: "context", params: { ...path3 === undefined ? {} : { path: path3 }, ...flags.feature === undefined ? {} : { feature: flags.feature } } };
     case "devops context topology":
@@ -106618,7 +109064,7 @@ function planContextCommand(command, flags, paths) {
 }
 
 // ../cli/src/commands/devops-flag.ts
-import { join as join16, resolve as resolve13 } from "node:path";
+import { join as join17, resolve as resolve13 } from "node:path";
 
 // ../cli/src/devops/flag.ts
 init_types();
@@ -106635,8 +109081,8 @@ function registryFromProject(value) {
 function registryPath(declared) {
   return declared?.trim() ? declared.trim() : DEFAULT_REGISTRY;
 }
-function missingCheckout(command) {
-  return new UsageError(`praxis ${command} runs on a Praxis checkout, and no praxis.yaml was found in this directory or any parent`, `Run it from a checkout with that checkout's own CLI: \`bun apps/cli/src/main.ts ${command} …\` — the published CLI does not carry the repository engine yet (#1611).`);
+function missingCheckout(command2) {
+  return new UsageError(`praxis ${command2} runs on a Praxis checkout, and no praxis.yaml was found in this directory or any parent`, `Run it from a checkout with that checkout's own CLI: \`bun apps/cli/src/main.ts ${command2} …\` — the published CLI does not carry the repository engine yet (#1611).`);
 }
 function missingRegistry(path3) {
   return new UsageError(`the flag registry ${path3} is not in this checkout`, "Generate it in the checkout: `praxis devops flag sync`.");
@@ -106725,7 +109171,7 @@ async function repositoryRoot(cwd, read3) {
   let dir = resolve13(cwd);
   for (;; ) {
     try {
-      await read3(join16(dir, "praxis.yaml"));
+      await read3(join17(dir, "praxis.yaml"));
       return dir;
     } catch (error) {
       if (error?.code !== "ENOENT")
@@ -106773,7 +109219,7 @@ async function registryOf(ports) {
     throw missingCheckout("devops flag");
   let declared;
   try {
-    declared = registryFromProject((await Promise.resolve().then(() => __toESM(require_dist(), 1))).parse(await ports.readFile(join16(root, "praxis.yaml"))));
+    declared = registryFromProject((await Promise.resolve().then(() => __toESM(require_dist(), 1))).parse(await ports.readFile(join17(root, "praxis.yaml"))));
   } catch (error) {
     if (error.code !== "ENOENT")
       throw error;
@@ -106833,7 +109279,7 @@ async function devopsFlagScaffold(key2, args, ports) {
       throw unknownFlag(key2);
   }
   const dir = resolve13(ports.cwd, args.out ?? ".");
-  const file2 = join16(dir, scaffoldFileName(key2));
+  const file2 = join17(dir, scaffoldFileName(key2));
   await ports.mkdir(dir);
   await ports.writeFile(file2, scaffoldFeature(key2));
   ports.human(scaffoldCall(key2));
@@ -106883,13 +109329,13 @@ async function devopsFlagRemove(key2, ports) {
 
 // ../cli/src/commands/devops-change.ts
 init_change();
-async function devopsChangeCheckout(id, connect, ports) {
+async function devopsChangeCheckout(id2, connect, ports) {
   let change;
   try {
-    change = await (await connect()).devops.changes.retrieve({ path: { id } });
+    change = await (await connect()).devops.changes.retrieve({ path: { id: id2 } });
   } catch (error) {
     if (isMissingChange(error))
-      throw unknownChange(id);
+      throw unknownChange(id2);
     throw error;
   }
   const branch = changeBranch(change);
@@ -106908,17 +109354,17 @@ async function devopsChangeCheckout(id, connect, ports) {
   return 0;
 }
 async function changeOf(named, client2, ports) {
-  let id = named;
-  if (id === undefined || id === "") {
+  let id2 = named;
+  if (id2 === undefined || id2 === "") {
     const head = await ports.git(["rev-parse", "--abbrev-ref", "HEAD"]);
-    id = head.code === 0 ? head.output.trim() : "";
-    if (id === "" || id === "HEAD")
+    id2 = head.code === 0 ? head.output.trim() : "";
+    if (id2 === "" || id2 === "HEAD")
       throw notOnChange();
   }
   try {
-    return await client2.devops.changes.retrieve({ path: { id } });
+    return await client2.devops.changes.retrieve({ path: { id: id2 } });
   } catch (error) {
-    const parent = named === undefined || named === "" ? changeIdOfSliceBranch(id) : undefined;
+    const parent = named === undefined || named === "" ? changeIdOfSliceBranch(id2) : undefined;
     if (isMissingChange(error) && parent !== undefined) {
       try {
         return await client2.devops.changes.retrieve({ path: { id: parent } });
@@ -106929,7 +109375,7 @@ async function changeOf(named, client2, ports) {
       }
     }
     if (isMissingChange(error))
-      throw unknownChange(id);
+      throw unknownChange(id2);
     throw error;
   }
 }
@@ -106938,27 +109384,27 @@ async function devopsChangePush(named, connect, ports) {
   const head = await ports.git(["rev-parse", "--abbrev-ref", "HEAD"]);
   const current = head.code === 0 ? head.output.trim() : "";
   const workspace = ports.workspaceCredential;
-  let id;
+  let id2;
   let unit2;
   let branch;
   if (workspace !== undefined) {
-    id = workspace.change ?? current;
-    if (named !== undefined && named !== "" && named !== id)
-      throw wrongBranch(id, current);
-    branch = id;
+    id2 = workspace.change ?? current;
+    if (named !== undefined && named !== "" && named !== id2)
+      throw wrongBranch(id2, current);
+    branch = id2;
     if (current === "" || current === "HEAD")
       throw notOnChange();
-    if (current !== branch && !isSliceOf(id, current))
+    if (current !== branch && !isSliceOf(id2, current))
       throw wrongBranch(branch, current);
     unit2 = workspace.unit;
   } else {
     const change = await changeOf(named, client2, ports);
-    id = change.id;
+    id2 = change.id;
     branch = changeBranch(change);
-    if (current !== branch && !isSliceOf(id, current))
+    if (current !== branch && !isSliceOf(id2, current))
       throw wrongBranch(branch, current);
     if (typeof change.unit !== "string" || change.unit === "")
-      throw noUnit(id);
+      throw noUnit(id2);
     unit2 = change.unit;
   }
   const dirty = await ports.git(["status", "--porcelain", "--untracked-files=no"]);
@@ -106968,7 +109414,7 @@ async function devopsChangePush(named, connect, ports) {
   const expectedHead = seen2.code === 0 && seen2.output.trim() !== "" ? seen2.output.trim() : undefined;
   const pushed = await client2.devops.units.push({ path: { id: unit2 }, body: { ref: current === branch ? "branch" : `refs/heads/${current}`, ...expectedHead ? { expectedHead } : {} } });
   ports.human(`Pushed ${current} at ${pushed.pushedSha.slice(0, 10)} — next: praxis devops change pr`);
-  ports.emit({ kind: "object", data: { change: id, branch: current, pushedSha: pushed.pushedSha } });
+  ports.emit({ kind: "object", data: { change: id2, branch: current, pushedSha: pushed.pushedSha } });
   return 0;
 }
 async function devopsChangePullRequest(named, options, connect, ports) {
@@ -107036,32 +109482,32 @@ password=${credential.password}
 }
 async function devopsChangeSlice(named, options, connect, ports) {
   const client2 = await connect();
-  let id = named;
+  let id2 = named;
   let change;
-  if (id === undefined || id === "") {
+  if (id2 === undefined || id2 === "") {
     const head = await ports.git(["rev-parse", "--abbrev-ref", "HEAD"]);
     const branch = head.code === 0 ? head.output.trim() : "";
     if (branch === "" || branch === "HEAD")
       throw notOnChange();
-    id = branch;
+    id2 = branch;
     try {
-      change = await client2.devops.changes.retrieve({ path: { id } });
+      change = await client2.devops.changes.retrieve({ path: { id: id2 } });
     } catch (error) {
       const parent = changeIdOfSliceBranch(branch);
       if (!isMissingChange(error) || parent === undefined) {
         if (isMissingChange(error))
-          throw unknownChange(id);
+          throw unknownChange(id2);
         throw error;
       }
-      id = parent;
+      id2 = parent;
     }
   }
   if (change === undefined) {
     try {
-      change = await client2.devops.changes.retrieve({ path: { id } });
+      change = await client2.devops.changes.retrieve({ path: { id: id2 } });
     } catch (error) {
       if (isMissingChange(error))
-        throw unknownChange(id);
+        throw unknownChange(id2);
       throw error;
     }
   }
@@ -107105,14 +109551,14 @@ function planRecordImpactLaunch(input) {
 
 // ../cli/src/commands/devops-tools.ts
 init_types();
-import { isAbsolute as isAbsolute7, join as join17, resolve as resolve14, sep } from "node:path";
+import { isAbsolute as isAbsolute7, join as join18, resolve as resolve14, sep } from "node:path";
 var MARKERS = ["biome.json", "biome.jsonc", "bun.lock", "bun.lockb", "pnpm-lock.yaml", "package-lock.json", "uv.lock", "package.json", "pyproject.toml"];
 var isMissing = (error) => error?.code === "ENOENT";
 async function checkoutRoot(cwd, read3) {
   let dir = resolve14(cwd);
   for (;; ) {
     try {
-      await read3(join17(dir, "praxis.yaml"));
+      await read3(join18(dir, "praxis.yaml"));
       return dir;
     } catch (error) {
       if (!isMissing(error))
@@ -107134,7 +109580,7 @@ async function readIfPresent(ports, path3) {
   }
 }
 async function declaredTools(ports, root) {
-  const text3 = await readIfPresent(ports, join17(root, "praxis.yaml"));
+  const text3 = await readIfPresent(ports, join18(root, "praxis.yaml"));
   if (text3 === undefined)
     return {};
   let project;
@@ -107148,19 +109594,19 @@ async function declaredTools(ports, root) {
 async function projectFacts(ports, dir) {
   const present = new Set;
   for (const name of MARKERS)
-    if (await readIfPresent(ports, join17(dir, name)) !== undefined)
+    if (await readIfPresent(ports, join18(dir, name)) !== undefined)
       present.add(name);
-  const pyproject = await readIfPresent(ports, join17(dir, "pyproject.toml"));
+  const pyproject = await readIfPresent(ports, join18(dir, "pyproject.toml"));
   if (pyproject !== undefined && /\[tool\.ruff[.\]]/.test(pyproject))
     present.add("ruff");
-  const manifest = await readIfPresent(ports, join17(dir, "package.json"));
+  const manifest = await readIfPresent(ports, join18(dir, "package.json"));
   if (manifest === undefined)
     return { present };
   let packageJson;
   try {
     packageJson = JSON.parse(manifest);
   } catch (error) {
-    throw new UsageError(`${join17(dir, "package.json")} is not valid JSON: ${error.message}`, "Fix the file, or declare the command in praxis.yaml devops.tools.");
+    throw new UsageError(`${join18(dir, "package.json")} is not valid JSON: ${error.message}`, "Fix the file, or declare the command in praxis.yaml devops.tools.");
   }
   return { present, packageJson };
 }
@@ -107177,11 +109623,11 @@ async function execute(kind, decision, extra, cwd, ports) {
   const { cmd, args } = splitCommand(decision.command);
   const argv = [...args, ...extra];
   const exitCode = ports.mode === "human" ? await ports.run(cmd, argv, cwd) : await ports.runQuiet(cmd, argv, cwd);
-  const command = [cmd, ...argv].join(" ");
+  const command2 = [cmd, ...argv].join(" ");
   if (ports.mode === "human")
-    ports.human(`praxis devops ${kind}: ${command} (exit ${exitCode})`);
+    ports.human(`praxis devops ${kind}: ${command2} (exit ${exitCode})`);
   else
-    ports.emit({ kind: "object", data: { tool: kind, command, source: decision.source, exitCode } });
+    ports.emit({ kind: "object", data: { tool: kind, command: command2, source: decision.source, exitCode } });
   return exitCode;
 }
 async function mergeBase(ports, root) {
@@ -107244,14 +109690,14 @@ async function scaffold(args, declared, ports, root) {
     throw new UsageError(`${args.path} already exists and is not empty`, "Pick another path, or remove that directory first: `praxis devops scaffold` never overwrites a package.");
   const { cmd, args: argv } = scaffoldArgs(decision.command, args.path);
   const exitCode = ports.mode === "human" ? await ports.run(cmd, argv, root) : await ports.runQuiet(cmd, argv, root);
-  const command = [cmd, ...argv].join(" ");
+  const command2 = [cmd, ...argv].join(" ");
   const next = ["praxis devops install", `praxis devops test ${args.path}`];
   if (ports.mode === "human")
-    ports.human(exitCode === 0 ? `praxis devops scaffold: ${command} (exit 0)
+    ports.human(exitCode === 0 ? `praxis devops scaffold: ${command2} (exit 0)
 scaffolded ${args.path}
-next: ${next.join(", ")}` : `praxis devops scaffold: ${command} (exit ${exitCode})`);
+next: ${next.join(", ")}` : `praxis devops scaffold: ${command2} (exit ${exitCode})`);
   else
-    ports.emit({ kind: "object", data: { tool: "scaffold", command, source: decision.source, exitCode, path: args.path, ...exitCode === 0 ? { next } : {} } });
+    ports.emit({ kind: "object", data: { tool: "scaffold", command: command2, source: decision.source, exitCode, path: args.path, ...exitCode === 0 ? { next } : {} } });
   return exitCode;
 }
 async function devopsTool(args, ports) {
@@ -107268,7 +109714,7 @@ async function devopsTool(args, ports) {
 
 // ../cli/src/commands/devops-refactor.ts
 init_types();
-import { dirname as dirname12, join as join18, relative as relative6, resolve as resolve15, sep as sep2 } from "node:path";
+import { dirname as dirname12, join as join19, relative as relative6, resolve as resolve15, sep as sep2 } from "node:path";
 
 // ../cli/src/devops/refactor.ts
 function refactorDirs(fileRelToCheckout) {
@@ -107336,7 +109782,7 @@ async function rename6(args, ports) {
   const at2 = required2(args.at, "--at", RENAME_EXAMPLE);
   const to = required2(args.to, "--to", RENAME_EXAMPLE);
   const source = locate(args.cwd, args.root, at2);
-  const packageRoot = refactorRoot(source.file, (dir) => ports.hasFile(join18(args.root, dir, "tsconfig.json")));
+  const packageRoot = refactorRoot(source.file, (dir) => ports.hasFile(join19(args.root, dir, "tsconfig.json")));
   if (packageRoot === undefined)
     throw new UsageError(`${source.file} is in no package: no tsconfig.json was found between its directory and ${args.root}`, "The rename engine reads one tsconfig.json; name a file of a package that has one.");
   const plan = await call2(() => ports.engine.rename({
@@ -107412,7 +109858,7 @@ async function devopsRefactor(args, ports) {
 }
 
 // ../cli/src/commands/canvas-import.ts
-import { basename as basename5, dirname as dirname13, join as join19, resolve as resolve16 } from "node:path";
+import { basename as basename5, dirname as dirname13, join as join20, resolve as resolve16 } from "node:path";
 
 // ../../packages/canvas/document/src/types.ts
 class OpRejectedError extends Error {
@@ -107511,11 +109957,11 @@ class MapNodeStore {
   vars = {};
   themeAxes = {};
   rev = 0;
-  get(id) {
-    return this.nodes.get(id);
+  get(id2) {
+    return this.nodes.get(id2);
   }
-  children(id) {
-    return this.kids.get(id) ?? [];
+  children(id2) {
+    return this.kids.get(id2) ?? [];
   }
   variables() {
     return this.vars;
@@ -107560,13 +110006,13 @@ class MapNodeStore {
     if (!prev || prev.parent !== node2.parent || prev.ord !== node2.ord)
       this.link(node2);
   }
-  remove(id) {
-    const prev = this.nodes.get(id);
+  remove(id2) {
+    const prev = this.nodes.get(id2);
     if (!prev)
       return;
     this.unlink(prev);
-    this.kids.delete(id);
-    this.nodes.delete(id);
+    this.kids.delete(id2);
+    this.nodes.delete(id2);
   }
   setVariables(vars, themes) {
     this.vars = vars;
@@ -107597,14 +110043,14 @@ function flatten(nodes, parent, top, rev, out = []) {
   });
   return out;
 }
-function subtree(store, id, depth = Infinity, withOrd = false) {
-  const row3 = store.get(id);
+function subtree(store, id2, depth = Infinity, withOrd = false) {
+  const row3 = store.get(id2);
   if (!row3)
-    throw new Error(`node ${id} not found`);
+    throw new Error(`node ${id2} not found`);
   const node2 = migrateLegacyIconProps(row3.props);
   if (withOrd)
     node2.__ord = row3.ord;
-  const kids = store.children(id);
+  const kids = store.children(id2);
   if (kids.length) {
     if (depth <= 0)
       node2.children = "...";
@@ -107664,13 +110110,13 @@ function applyOp(store, op, rev) {
     }
   }
 }
-function removeSubtree(store, id) {
-  for (const c of store.children(id))
+function removeSubtree(store, id2) {
+  for (const c of store.children(id2))
     removeSubtree(store, c);
-  store.remove(id);
+  store.remove(id2);
 }
-function retop(store, id, top, rev) {
-  for (const c of store.children(id)) {
+function retop(store, id2, top, rev) {
+  for (const c of store.children(id2)) {
     const row3 = store.get(c);
     store.put({ ...row3, top, rev });
     retop(store, c, top, rev);
@@ -107922,13 +110368,13 @@ function connectorGeometry(from, to, opts = {}) {
   return { points: [p1, p2], polyline: points, arrowHeads, bbox, labelCenter: pointAt(points, cum, labelPos * length), geometry: parts.join("") };
 }
 // ../../packages/canvas/document/src/library.ts
-function aliasOf(id) {
-  const i = id.indexOf(":");
-  return i < 0 ? null : id.slice(0, i);
+function aliasOf(id2) {
+  const i = id2.indexOf(":");
+  return i < 0 ? null : id2.slice(0, i);
 }
-function localId(id) {
-  const i = id.indexOf(":");
-  return i < 0 ? id : id.slice(i + 1);
+function localId(id2) {
+  const i = id2.indexOf(":");
+  return i < 0 ? id2 : id2.slice(i + 1);
 }
 var isLibraryName = (name) => name.includes(":");
 
@@ -107992,11 +110438,11 @@ function propsOf(store, src) {
 }
 function childrenOf(store, src) {
   if (src.kind === "store")
-    return store.children(src.id).map((id) => ({ kind: "store", id }));
+    return store.children(src.id).map((id2) => ({ kind: "store", id: id2 }));
   return (src.node.children ?? []).map((node2) => ({ kind: "inline", node: node2 }));
 }
-function expandNode(store, id, parentTheme) {
-  return expandSrc({ store, vars: store.variables(), stack: [] }, { kind: "store", id }, parentTheme, null, {});
+function expandNode(store, id2, parentTheme) {
+  return expandSrc({ store, vars: store.variables(), stack: [] }, { kind: "store", id: id2 }, parentTheme, null, {});
 }
 function expandSrc(ctx, src, parentTheme, pathPrefix, overrides) {
   let props = propsOf(ctx.store, src);
@@ -108046,9 +110492,9 @@ function mergeMetadata(base, ov) {
     out.playbook = { ...base.playbook, ...ov.playbook };
   return out;
 }
-function childOverrides(overrides, id) {
+function childOverrides(overrides, id2) {
   const out = {};
-  const prefix = id + "/";
+  const prefix = id2 + "/";
   for (const [k, v] of Object.entries(overrides))
     if (k.startsWith(prefix))
       out[k.slice(prefix.length)] = v;
@@ -108060,8 +110506,8 @@ function expandRef(ctx, ref, path3, theme, inherited) {
   if (!comp || ctx.stack.includes(target))
     return null;
   const descendants = { ...ref.descendants ?? {} };
-  for (const [id, override] of Object.entries(inherited)) {
-    descendants[id] = typeof override.type === "string" ? override : applyOverride(descendants[id] ?? {}, override);
+  for (const [id2, override] of Object.entries(inherited)) {
+    descendants[id2] = typeof override.type === "string" ? override : applyOverride(descendants[id2] ?? {}, override);
   }
   const { id: _i, type: _t, ref: _r, descendants: _d, reusable: _re, ...refOwn } = ref;
   const root = { ...applyOverride(comp.props, refOwn), id: ref.id };
@@ -108154,26 +110600,26 @@ function pathLineBounds(geometry) {
     minY = Math.min(minY, py);
     maxY = Math.max(maxY, py);
   };
-  let command = null;
+  let command2 = null;
   let i = 0;
   while (i < tokens.length) {
     const token = tokens[i];
     if (typeof token === "string") {
       if (!/^[MLHVZmlhvz]$/.test(token))
         return null;
-      command = token;
+      command2 = token;
       i++;
-      if (command === "Z" || command === "z") {
+      if (command2 === "Z" || command2 === "z") {
         x = startX;
         y = startY;
-        command = null;
+        command2 = null;
       }
       continue;
     }
-    if (command === null)
+    if (command2 === null)
       return null;
-    const relative7 = command === command.toLowerCase();
-    const upper = command.toUpperCase();
+    const relative7 = command2 === command2.toLowerCase();
+    const upper = command2.toUpperCase();
     if (upper === "H" || upper === "V") {
       const value = tokens[i];
       if (typeof value !== "number")
@@ -108307,28 +110753,28 @@ function planKit(existing, kit) {
   const plan = { add: [], update: [], unchanged: 0, variables: Object.keys(kit.variables).length };
   for (const component of kit.components) {
     const stamp = kitStampOf(component);
-    const id = refId.get(component.id);
-    const node2 = id === component.id ? remapRefs(component, refId) : { ...remapRefs(component, refId), id };
+    const id2 = refId.get(component.id);
+    const node2 = id2 === component.id ? remapRefs(component, refId) : { ...remapRefs(component, refId), id: id2 };
     const version = haveVersion.get(stamp.key);
     if (version === undefined)
       plan.add.push(node2);
     else if (version >= kit.version)
       plan.unchanged++;
     else
-      plan.update.push({ id, node: node2 });
+      plan.update.push({ id: id2, node: node2 });
   }
   return plan;
 }
 function existingKitNodesIn(store, kitName) {
   const out = [];
-  const walk = (id) => {
-    const row3 = store.get(id);
+  const walk = (id2) => {
+    const row3 = store.get(id2);
     if (!row3)
       return;
     const stamp = kitStampOf(row3.props);
     if (stamp && (kitName === undefined || stamp.name === kitName))
-      out.push({ key: stamp.key, version: stamp.version, id });
-    for (const child of store.children(id))
+      out.push({ key: stamp.key, version: stamp.version, id: id2 });
+    for (const child of store.children(id2))
       walk(child);
   };
   for (const top of store.children(null))
@@ -108336,8 +110782,8 @@ function existingKitNodesIn(store, kitName) {
   return out;
 }
 function kitFrameIn(store, frame2) {
-  return store.children(null).find((id) => {
-    const props = store.get(id)?.props;
+  return store.children(null).find((id2) => {
+    const props = store.get(id2)?.props;
     return props?.type === "frame" && props.name === frame2;
   });
 }
@@ -108847,11 +111293,11 @@ class ExecuteApi {
   }
   mint() {
     for (;; ) {
-      let id = "";
+      let id2 = "";
       for (let i = 0;i < 5; i++)
-        id += ID_CHARS[Math.floor(this.random() * ID_CHARS.length)];
-      if (!this.store.get(id))
-        return id;
+        id2 += ID_CHARS[Math.floor(this.random() * ID_CHARS.length)];
+      if (!this.store.get(id2))
+        return id2;
     }
   }
   commit(op) {
@@ -108924,15 +111370,15 @@ class ExecuteApi {
     const live = checkLiveNode(node2);
     if (live.reject)
       throw new OpRejectedError({ code: "INVALID_VALUE", property: live.reject.property, reason: live.reject.reason });
-    const id = this.mint();
-    const out = { ...node2, id };
+    const id2 = this.mint();
+    const out = { ...node2, id: id2 };
     if (typeof node2.name === "string") {
-      this.rec.created[node2.name] ??= id;
-      (this.rec.createdAll[node2.name] ??= []).push(id);
+      this.rec.created[node2.name] ??= id2;
+      (this.rec.createdAll[node2.name] ??= []).push(id2);
     }
     if (Array.isArray(node2.children)) {
       if (!CONTAINER_TYPES.has(node2.type))
-        throw new OpRejectedError({ code: "CANNOT_HAVE_CHILDREN", parent: id, type: node2.type });
+        throw new OpRejectedError({ code: "CANNOT_HAVE_CHILDREN", parent: id2, type: node2.type });
       out.children = node2.children.map((c) => this.withIds(c));
     }
     return out;
@@ -109006,8 +111452,8 @@ class ExecuteApi {
   resolveDescendantKeys(rootId, desc) {
     const alias = aliasOf(rootId);
     const byName = new Map;
-    const walk = (id) => {
-      for (const c of this.store.children(id)) {
+    const walk = (id2) => {
+      for (const c of this.store.children(id2)) {
         const n2 = this.store.get(c).props;
         if (n2.name)
           byName.set(n2.name, [...byName.get(n2.name) ?? [], localId(c)]);
@@ -109232,8 +111678,8 @@ class ExecuteApi {
         throw new OpRejectedError({ code: "NODE_NOT_FOUND", path: scopeId });
       roots = [scopeId];
     }
-    const matches2 = (id) => {
-      const p = this.store.get(id)?.props;
+    const matches2 = (id2) => {
+      const p = this.store.get(id2)?.props;
       if (!p)
         return false;
       if (name !== undefined && p.name !== name)
@@ -109245,10 +111691,10 @@ class ExecuteApi {
       return true;
     };
     const out = [];
-    const walk = (id) => {
-      if (matches2(id))
-        out.push(id);
-      for (const kid of this.store.children(id))
+    const walk = (id2) => {
+      if (matches2(id2))
+        out.push(id2);
+      for (const kid of this.store.children(id2))
         walk(kid);
     };
     for (const r of roots)
@@ -109464,7 +111910,7 @@ class ExecuteApi {
         children: [{ id: "", type: "text", x: 4, y: 2, content: o.label, fontFamily: "Inter", fontSize: 12, fill: "#334155" }]
       });
     }
-    const id = this.Insert(target, {
+    const id2 = this.Insert(target, {
       id: "",
       type: "path",
       name,
@@ -109476,47 +111922,47 @@ class ExecuteApi {
       strokeWidth,
       metadata: { connector: { from, to, fromMagnet, toMagnet, route, arrow, labelPos, ...dash ? { dash } : {}, ...labelId ? { labelId } : {} } }
     });
-    this.connectors.set(id, { from, to, fromMagnet, toMagnet, route, arrow, labelPos, ...dash ? { dash } : {}, ...labelId ? { labelId } : {} });
+    this.connectors.set(id2, { from, to, fromMagnet, toMagnet, route, arrow, labelPos, ...dash ? { dash } : {}, ...labelId ? { labelId } : {} });
     if (behind)
-      this.Move(id, target, 0);
-    this.warnConnector(id, geom);
-    return id;
+      this.Move(id2, target, 0);
+    this.warnConnector(id2, geom);
+    return id2;
   }
   finalizeConnectors() {
     if (!this.mutations)
       return;
-    for (const id of this.knownConnectors())
-      this.redrawConnector(id);
+    for (const id2 of this.knownConnectors())
+      this.redrawConnector(id2);
   }
   knownConnectors() {
     if (!this.connectorsIndexed) {
       this.connectorsIndexed = true;
       const walk = (parent) => {
-        for (const id of this.store.children(parent)) {
-          const props = this.store.get(id)?.props;
+        for (const id2 of this.store.children(parent)) {
+          const props = this.store.get(id2)?.props;
           if (!props)
             continue;
           const meta = connectorMetaOf(props);
-          if (meta && !this.connectors.has(id))
-            this.connectors.set(id, meta);
-          walk(id);
+          if (meta && !this.connectors.has(id2))
+            this.connectors.set(id2, meta);
+          walk(id2);
         }
       };
       walk(null);
     }
     return [...this.connectors.keys()];
   }
-  redrawConnector(id) {
-    const row3 = this.store.get(id);
+  redrawConnector(id2) {
+    const row3 = this.store.get(id2);
     const meta = row3 ? connectorMetaOf(row3.props) : null;
     if (!row3 || !meta) {
-      this.connectors.delete(id);
+      this.connectors.delete(id2);
       return;
     }
     const from = this.absoluteOf(meta.from);
     const to = this.absoluteOf(meta.to);
     if (!from || !to || from.width === 0 && from.height === 0 || to.width === 0 && to.height === 0) {
-      this.warnOnce("CONNECTOR_ENDPOINT_GONE", id, `connector ${String(row3.props.name ?? id)}: ${meta.from} or ${meta.to} is gone or has no laid-out box; the line was left where it was`);
+      this.warnOnce("CONNECTOR_ENDPOINT_GONE", id2, `connector ${String(row3.props.name ?? id2)}: ${meta.from} or ${meta.to} is gone or has no laid-out box; the line was left where it was`);
       return;
     }
     const end = (box2, path3) => {
@@ -109540,7 +111986,7 @@ class ExecuteApi {
       if (JSON.stringify(row3.props[key2]) !== JSON.stringify(value))
         patch[key2] = value;
     if (Object.keys(patch).length)
-      this.commit({ op: "update", id, patch });
+      this.commit({ op: "update", id: id2, patch });
     if (meta.labelId) {
       const label = this.store.get(meta.labelId);
       const labelBox = this.absoluteOf(meta.labelId);
@@ -109556,7 +112002,7 @@ class ExecuteApi {
           this.commit({ op: "update", id: meta.labelId, patch: labelPatch });
       }
     }
-    this.warnConnector(id, geom);
+    this.warnConnector(id2, geom);
   }
   warnOnce(code2, nodeId, message2) {
     if (this.rec.warnings.length >= 20)
@@ -109565,8 +112011,8 @@ class ExecuteApi {
       return;
     this.rec.warnings.push({ code: code2, nodeId, message: message2 });
   }
-  warnConnector(id, geom) {
-    const row3 = this.store.get(id);
+  warnConnector(id2, geom) {
+    const row3 = this.store.get(id2);
     if (!row3)
       return;
     const meta = connectorMetaOf(row3.props);
@@ -109577,7 +112023,7 @@ class ExecuteApi {
     let labelBox = null;
     for (const sibling of this.store.children(row3.parent)) {
       const props = this.store.get(sibling)?.props;
-      if (!props || sibling === id)
+      if (!props || sibling === id2)
         continue;
       const box = this.absoluteOf(sibling);
       if (!box || box.width === 0 && box.height === 0)
@@ -109589,12 +112035,12 @@ class ExecuteApi {
       if (!labelIds.has(sibling) && !this.connectors.has(sibling) && sibling !== meta?.from && sibling !== meta?.to) {
         for (let i = 1;i < geom.polyline.length; i++)
           if (segmentCrossesBox(geom.polyline[i - 1], geom.polyline[i], box)) {
-            this.warnOnce("CONNECTOR_CROSSES_NODE", id, `line crosses ${String(props.name ?? sibling)}`);
+            this.warnOnce("CONNECTOR_CROSSES_NODE", id2, `line crosses ${String(props.name ?? sibling)}`);
             break;
           }
       }
       if (labelBox && rectsOverlap(labelBox, box))
-        this.warnOnce("LABEL_OVERLAP", id, `label overlaps ${String(props.name ?? sibling)}`);
+        this.warnOnce("LABEL_OVERLAP", id2, `label overlaps ${String(props.name ?? sibling)}`);
     }
   }
   absoluteOf(path3) {
@@ -109614,11 +112060,11 @@ class ExecuteApi {
       invalid3("parent", `${parent} has no laid-out box`);
     return { x: box.x, y: box.y };
   }
-  connectorEnd(id, property) {
-    const row3 = this.rowOf(id);
-    const box = this.absoluteOf(id);
+  connectorEnd(id2, property) {
+    const row3 = this.rowOf(id2);
+    const box = this.absoluteOf(id2);
     if (!box || box.width === 0 && box.height === 0)
-      invalid3(property, `${id} has no laid-out box to attach to`);
+      invalid3(property, `${id2} has no laid-out box to attach to`);
     return { box, shape: String(row3.props.type), cornerRadius: typeof row3.props.cornerRadius === "number" ? row3.props.cornerRadius : 0 };
   }
   commonParent(a, b) {
@@ -109694,9 +112140,9 @@ class ExecuteApi {
     const frame2 = kitFrameIn(this.store, entry.frame) ?? this.createKitFrame(entry.frame);
     for (const node2 of plan.add)
       this.insertKitComponent(frame2, null, node2);
-    for (const { id, node: node2 } of plan.update) {
-      const row3 = this.rowOf(id);
-      this.commit({ op: "delete", id });
+    for (const { id: id2, node: node2 } of plan.update) {
+      const row3 = this.rowOf(id2);
+      this.commit({ op: "delete", id: id2 });
       this.insertKitComponent(row3.parent, row3.ord, node2);
     }
     const names2 = kitPlanNames(plan);
@@ -109736,9 +112182,9 @@ class ExecuteApi {
     this.rec.prints.push(line);
   }
   TakeScreenshot(nodeIds) {
-    for (const id of nodeIds)
+    for (const id2 of nodeIds)
       if (this.rec.screenshots.length < LIMITS.screenshots)
-        this.rec.screenshots.push(id);
+        this.rec.screenshots.push(id2);
   }
   Vectorize(frameId, fileId, opts) {
     if (typeof frameId !== "string" || frameId === "")
@@ -109762,11 +112208,11 @@ class ExecuteApi {
   }
   newRequestId() {
     for (;; ) {
-      let id = "vz-";
+      let id2 = "vz-";
       for (let i = 0;i < 10; i++)
-        id += ID_CHARS[Math.floor(this.random() * ID_CHARS.length)];
-      if (!this.rec.pendingVectorize.some((p) => p.requestId === id))
-        return id;
+        id2 += ID_CHARS[Math.floor(this.random() * ID_CHARS.length)];
+      if (!this.rec.pendingVectorize.some((p) => p.requestId === id2))
+        return id2;
     }
   }
 }
@@ -110516,11 +112962,11 @@ pp$8.isUsingKeyword = function(isAwaitUsing, isFor) {
   if (ch === 92) {
     return true;
   }
-  var id = this.input.slice(idStart, next);
-  if (keywordRelationalOperator.test(id)) {
+  var id2 = this.input.slice(idStart, next);
+  if (keywordRelationalOperator.test(id2)) {
     return false;
   }
-  if (isFor && !isAwaitUsing && id === "of") {
+  if (isFor && !isAwaitUsing && id2 === "of") {
     skipWhiteSpace.lastIndex = next;
     var skipAfterOf = skipWhiteSpace.exec(this.input);
     next = next + skipAfterOf[0].length;
@@ -111249,12 +113695,12 @@ pp$8.exitClassBody = function() {
   var len = this.privateNameStack.length;
   var parent = len === 0 ? null : this.privateNameStack[len - 1];
   for (var i = 0;i < used.length; ++i) {
-    var id = used[i];
-    if (!hasOwn(declared, id.name)) {
+    var id2 = used[i];
+    if (!hasOwn(declared, id2.name)) {
       if (parent) {
-        parent.used.push(id);
+        parent.used.push(id2);
       } else {
-        this.raiseRecoverable(id.start, "Private field '#" + id.name + "' must be declared in an enclosing class");
+        this.raiseRecoverable(id2.start, "Private field '#" + id2.name + "' must be declared in an enclosing class");
       }
     }
   }
@@ -112337,24 +114783,24 @@ pp$5.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
       return this.finishNode(node2, "ThisExpression");
     case types$1.name:
       var startPos = this.start, startLoc = this.startLoc, containsEsc = this.containsEsc;
-      var id = this.parseIdent(false);
-      if (this.options.ecmaVersion >= 8 && !containsEsc && id.name === "async" && !this.canInsertSemicolon() && this.eat(types$1._function)) {
+      var id2 = this.parseIdent(false);
+      if (this.options.ecmaVersion >= 8 && !containsEsc && id2.name === "async" && !this.canInsertSemicolon() && this.eat(types$1._function)) {
         this.overrideContext(types.f_expr);
         return this.parseFunction(this.startNodeAt(startPos, startLoc), 0, false, true, forInit);
       }
       if (canBeArrow && !this.canInsertSemicolon()) {
         if (this.eat(types$1.arrow)) {
-          return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id], false, forInit);
+          return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id2], false, forInit);
         }
-        if (this.options.ecmaVersion >= 8 && id.name === "async" && this.type === types$1.name && !containsEsc && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc)) {
-          id = this.parseIdent(false);
+        if (this.options.ecmaVersion >= 8 && id2.name === "async" && this.type === types$1.name && !containsEsc && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc)) {
+          id2 = this.parseIdent(false);
           if (this.canInsertSemicolon() || !this.eat(types$1.arrow)) {
             this.unexpected();
           }
-          return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id], true, forInit);
+          return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id2], true, forInit);
         }
       }
-      return id;
+      return id2;
     case types$1.regexp:
       var value = this.value;
       node2 = this.parseLiteral(value.value);
@@ -113079,9 +115525,9 @@ pp$3.declareName = function(name, bindingType, pos) {
     this.raiseRecoverable(pos, "Identifier '" + name + "' has already been declared");
   }
 };
-pp$3.checkLocalExport = function(id) {
-  if (this.scopeStack[0].lexical.indexOf(id.name) === -1 && this.scopeStack[0].var.indexOf(id.name) === -1) {
-    this.undefinedExports[id.name] = id;
+pp$3.checkLocalExport = function(id2) {
+  if (this.scopeStack[0].lexical.indexOf(id2.name) === -1 && this.scopeStack[0].var.indexOf(id2.name) === -1) {
+    this.undefinedExports[id2.name] = id2;
   }
 };
 pp$3.currentScope = function() {
@@ -115148,10 +117594,10 @@ function visit2(value, nodeId, fn) {
   const node2 = asRecord(value);
   if (!node2)
     return;
-  const id = typeof node2.id === "string" ? node2.id : nodeId;
-  fn(node2, id);
+  const id2 = typeof node2.id === "string" ? node2.id : nodeId;
+  fn(node2, id2);
   for (const key2 of Object.keys(node2))
-    visit2(node2[key2], id, fn);
+    visit2(node2[key2], id2, fn);
 }
 function indexTops(tops) {
   const owner = new Map;
@@ -115190,11 +117636,11 @@ function planPenImport(doc, opts = {}) {
       selected.add(top.id);
   } else {
     const frames = new Set(opts.frames);
-    for (const id of frames) {
-      if (!tops.some((top) => top.id === id))
-        warnings.push({ code: "FRAME_NOT_FOUND", id });
+    for (const id2 of frames) {
+      if (!tops.some((top) => top.id === id2))
+        warnings.push({ code: "FRAME_NOT_FOUND", id: id2 });
       else
-        selected.add(id);
+        selected.add(id2);
     }
     const owner = indexTops(tops);
     const byId = new Map(tops.map((top) => [top.id, top]));
@@ -115306,9 +117752,9 @@ var viewerUrlFor = (canvasId, env) => `https://console${env === "develop" ? "-de
 function imageCandidates(url, penFile, roots) {
   const name = basename5(url);
   return [...new Set([
-    join19(dirname13(penFile), url),
-    ...roots.map((root) => join19(root, url)),
-    ...roots.map((root) => join19(root, name))
+    join20(dirname13(penFile), url),
+    ...roots.map((root) => join20(root, url)),
+    ...roots.map((root) => join20(root, name))
   ])];
 }
 var isMissing3 = (error) => error?.code === "ENOENT";
@@ -115383,9 +117829,9 @@ async function canvasImport(args, ports) {
         reused++;
         continue;
       }
-      const id = await ports.upload({ filename: basename5(url), bytes, contentType: contentTypeOf(url) });
-      byDigest.set(digest2, id);
-      images[url] = id;
+      const id2 = await ports.upload({ filename: basename5(url), bytes, contentType: contentTypeOf(url) });
+      byDigest.set(digest2, id2);
+      images[url] = id2;
       uploaded++;
     }
   }
@@ -115448,15 +117894,15 @@ import { chmod as chmod2, mkdir as mkdir7, readFile as readFile8, realpath as re
 // ../../packages/cli-core/src/agent/org.ts
 init_usage_error();
 var isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-function problemOf(reply) {
-  const b = reply.body;
+function problemOf(reply2) {
+  const b = reply2.body;
   if (isObject(b)) {
     const message2 = typeof b.message === "string" ? b.message : isObject(b.error) && typeof b.error.message === "string" ? b.error.message : undefined;
     const code2 = typeof b.code === "string" ? b.code : isObject(b.error) && typeof b.error.code === "string" ? b.error.code : undefined;
     if (message2 || code2)
-      return `HTTP ${reply.status}${code2 ? ` ${code2}` : ""}${message2 ? `: ${message2}` : ""}`;
+      return `HTTP ${reply2.status}${code2 ? ` ${code2}` : ""}${message2 ? `: ${message2}` : ""}`;
   }
-  return `HTTP ${reply.status}`;
+  return `HTTP ${reply2.status}`;
 }
 async function locateAgent(agent, ports, notFoundHint = "Check the id, or run `praxis org switch <org>` if it belongs to an organization you are not logged in to.") {
   const path3 = `/agent/v1/agents/${encodeURIComponent(agent.startsWith("agent:") ? agent.slice("agent:".length) : agent)}`;
@@ -115469,15 +117915,15 @@ async function locateAgent(agent, ports, notFoundHint = "Check the id, or run `p
   try {
     ids = await ports.organizations();
   } catch {}
-  for (const id of ids) {
+  for (const id2 of ids) {
     let there;
     try {
-      there = await ports.api("GET", path3, undefined, id);
+      there = await ports.api("GET", path3, undefined, id2);
     } catch {
       continue;
     }
     if (there.status < 300)
-      return { organization: id, body: there.body };
+      return { organization: id2, body: there.body };
   }
   throw new UsageError(`agent ${agent} was not found in any organization you belong to`, notFoundHint);
 }
@@ -115499,7 +117945,7 @@ async function credentialOrgOfAgent(agent, opts, ports) {
 // ../cli/src/commands/connect.ts
 init_types();
 init_pure3();
-import { join as join20, resolve as resolve17 } from "node:path";
+import { join as join21, resolve as resolve17 } from "node:path";
 var ADAPTER_PACKAGE = "@agentclientprotocol/claude-agent-acp";
 var ADAPTER_VERSION = "0.110.0";
 var ADAPTER_ENTRY = `node_modules/${ADAPTER_PACKAGE}/dist/index.js`;
@@ -115537,15 +117983,15 @@ async function installAdapter(ports) {
   const first = await ports.runNpm(adapterInstallArgs(ports.adapterPrefix));
   if (first !== 0)
     throw new Error(`installing ${ADAPTER_PACKAGE}@${ADAPTER_VERSION} failed (npm exit ${first})`);
-  const sdk = await readJson(join20(ports.adapterPrefix, "node_modules", SDK_PACKAGE, "package.json"));
+  const sdk = await readJson(join21(ports.adapterPrefix, "node_modules", SDK_PACKAGE, "package.json"));
   const pkg = sdkPlatformPackage(ports.platform, ports.arch, ports.musl, sdk?.optionalDependencies);
   const second = await ports.runNpm(sdkPlatformInstallArgs(ports.adapterPrefix, pkg.name, pkg.version));
   if (second !== 0)
     throw new Error(`installing ${pkg.name}@${pkg.version} failed (npm exit ${second})`);
 }
 function layoutOf(configDir, env) {
-  const dir = join20(configDir, "connect", env);
-  return { dir, device: join20(dir, "device.json"), credential: join20(dir, "credential"), dirs: join20(dir, "dirs.json"), bypass: join20(dir, "bypass.json"), pid: join20(dir, "envd.pid"), log: join20(dir, "envd.log"), status: join20(dir, "envd.status"), config: join20(dir, "connect.json") };
+  const dir = join21(configDir, "connect", env);
+  return { dir, device: join21(dir, "device.json"), credential: join21(dir, "credential"), dirs: join21(dir, "dirs.json"), bypass: join21(dir, "bypass.json"), pid: join21(dir, "envd.pid"), log: join21(dir, "envd.log"), status: join21(dir, "envd.status"), config: join21(dir, "connect.json") };
 }
 function connectArgsOf(c) {
   return [
@@ -115593,8 +118039,8 @@ async function envdPid(l, ports) {
   const entry = await readPidFile(l);
   if (entry === null)
     return null;
-  const command = await ports.commandOf(entry.pid);
-  return command !== null && (command === entry.bin || command.startsWith(entry.bin + " ")) ? entry.pid : null;
+  const command2 = await ports.commandOf(entry.pid);
+  return command2 !== null && (command2 === entry.bin || command2.startsWith(entry.bin + " ")) ? entry.pid : null;
 }
 async function readStatus(l) {
   const v = await readJson(l.status);
@@ -115620,11 +118066,11 @@ async function resolveAgent(flag, dir, env) {
   const fromEnv = env.PRAXIS_ASSUME_AGENT?.trim();
   if (fromEnv)
     return fromEnv;
-  const settings = await readJson(join20(dir, ".claude", "settings.local.json"));
+  const settings = await readJson(join21(dir, ".claude", "settings.local.json"));
   const fromFile = isObject2(settings?.env) ? settings.env.PRAXIS_ASSUME_AGENT : undefined;
   if (typeof fromFile === "string" && fromFile.trim())
     return fromFile.trim();
-  throw new UsageError("no agent for this directory", `Pass --agent <identity number or agent id>, set PRAXIS_ASSUME_AGENT in the environment, or set it under "env" in ${join20(dir, ".claude", "settings.local.json")}.`);
+  throw new UsageError("no agent for this directory", `Pass --agent <identity number or agent id>, set PRAXIS_ASSUME_AGENT in the environment, or set it under "env" in ${join21(dir, ".claude", "settings.local.json")}.`);
 }
 var dirArg = (e) => e.agent ? `${e.dir}=${e.agent}` : e.dir;
 async function storedBypass(l) {
@@ -115685,10 +118131,10 @@ async function lookupDevice(device, ports) {
     try {
       ids = await ports.organizations();
     } catch {}
-    for (const id of ids) {
-      const reply = await ask(id);
-      replies.push(reply);
-      if (reply !== null && reply.status < 300)
+    for (const id2 of ids) {
+      const reply2 = await ask(id2);
+      replies.push(reply2);
+      if (reply2 !== null && reply2.status < 300)
         break;
     }
   }
@@ -115718,11 +118164,11 @@ function serviceKindOf(nodePlatform) {
 function serviceSpecOf(kind, env, home) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(env))
     throw new Error(`cannot name a service for environment "${env}"`);
-  return kind === "launchd" ? { kind, name: `com.deepraxis.praxis-envd.${env}`, path: join20(home, "Library", "LaunchAgents", `com.deepraxis.praxis-envd.${env}.plist`) } : { kind, name: `praxis-envd-${env}.service`, path: join20(home, ".config", "systemd", "user", `praxis-envd-${env}.service`) };
+  return kind === "launchd" ? { kind, name: `com.deepraxis.praxis-envd.${env}`, path: join21(home, "Library", "LaunchAgents", `com.deepraxis.praxis-envd.${env}.plist`) } : { kind, name: `praxis-envd-${env}.service`, path: join21(home, ".config", "systemd", "user", `praxis-envd-${env}.service`) };
 }
 var xml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function launchdPlist(label, command, args, env, logPath) {
-  const strings = [command, ...args].map((a) => `    <string>${xml(a)}</string>`).join(`
+function launchdPlist(label, command2, args, env, logPath) {
+  const strings = [command2, ...args].map((a) => `    <string>${xml(a)}</string>`).join(`
 `);
   const vars = Object.keys(env).sort().map((k) => `    <key>${xml(k)}</key>
     <string>${xml(env[k])}</string>`).join(`
@@ -115756,8 +118202,8 @@ ${vars}
 </plist>
 `;
 }
-var unitWord = (v, command) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/%/g, "%%")}"`.replace(command ? /\$/g : /(?!)/g, "$$$$");
-function systemdUnit(env, command, args, environment2, logPath) {
+var unitWord = (v, command2) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/%/g, "%%")}"`.replace(command2 ? /\$/g : /(?!)/g, "$$$$");
+function systemdUnit(env, command2, args, environment2, logPath) {
   const vars = Object.keys(environment2).sort().map((k) => `Environment=${unitWord(`${k}=${environment2[k]}`, false)}`).join(`
 `);
   return `[Unit]
@@ -115766,7 +118212,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=${[command, ...args].map((a) => unitWord(a, true)).join(" ")}
+ExecStart=${[command2, ...args].map((a) => unitWord(a, true)).join(" ")}
 ${vars}
 StandardOutput=append:${logPath}
 StandardError=append:${logPath}
@@ -115777,8 +118223,8 @@ RestartSec=5
 WantedBy=default.target
 `;
 }
-function serviceText(spec, env, command, args, environment2, logPath) {
-  return spec.kind === "launchd" ? launchdPlist(spec.name, command, args, environment2, logPath) : systemdUnit(env, command, args, environment2, logPath);
+function serviceText(spec, env, command2, args, environment2, logPath) {
+  return spec.kind === "launchd" ? launchdPlist(spec.name, command2, args, environment2, logPath) : systemdUnit(env, command2, args, environment2, logPath);
 }
 function agentConsoleUrl(env, agent) {
   const origin = CONSOLE[env];
@@ -115865,7 +118311,7 @@ async function connectAgent(opts, ports) {
     const allowBypass = opts.bypass ?? wasBypass;
     await writeFile8(l.bypass, JSON.stringify({ allow_bypass: allowBypass }) + `
 `, { mode: 384 });
-    const adapter = join20(ports.adapterPrefix, ADAPTER_ENTRY);
+    const adapter = join21(ports.adapterPrefix, ADAPTER_ENTRY);
     const config = {
       socket_url: device.socket_url,
       credential_file: l.credential,
@@ -115987,8 +118433,8 @@ async function connectStatus(ports) {
   const device = await readDevice(l);
   if (!device)
     return { kind: "object", data: { connected: false, hint: "Run `praxis agent connect` in a project directory." } };
-  const reply = await lookupDevice(device, ports) ?? { status: 0, body: null };
-  const online = reply.status < 300 && isObject2(reply.body) ? reply.body.online === true : null;
+  const reply2 = await lookupDevice(device, ports) ?? { status: 0, body: null };
+  const online = reply2.status < 300 && isObject2(reply2.body) ? reply2.body.online === true : null;
   const svc = serviceOf(ports);
   const registered = svc !== null && await ports.exists(svc.path);
   const desktop = registered ? null : await desktopOf(ports);
@@ -116001,12 +118447,12 @@ async function connectStatus(ports) {
       device_id: device.device_id,
       online,
       service: registered ? svc.kind : desktop !== null ? "praxis-desktop" : "none",
-      ...reply.status >= 300 ? { platform_status: problemOf(reply) } : {},
+      ...reply2.status >= 300 ? { platform_status: problemOf(reply2) } : {},
       dirs: await registeredDirs(l),
       envd_pid: pid,
       envd_alive: pid !== null,
       envd_state: status?.state ?? null,
-      ...status?.state === "revoked" || reply.status === 404 ? { revoked: true, hint: "The platform revoked or no longer knows this device; run `praxis agent connect` to pair it anew." } : {}
+      ...status?.state === "revoked" || reply2.status === 404 ? { revoked: true, hint: "The platform revoked or no longer knows this device; run `praxis agent connect` to pair it anew." } : {}
     }
   };
 }
@@ -116019,11 +118465,11 @@ async function connectDisconnect(ports) {
     await ports.service.uninstall(svc);
   if (!device)
     return { kind: "object", data: { disconnected: false, ...hadService ? { service_removed: true } : {}, hint: "This machine has no pairing for this environment." } };
-  let reply;
+  let reply2;
   let failure2;
   let stopped = false;
   try {
-    reply = await ports.api("POST", byodPath(device.device_id, "disconnect"), {}, device.organization_id);
+    reply2 = await ports.api("POST", byodPath(device.device_id, "disconnect"), {}, device.organization_id);
   } catch (error) {
     failure2 = error;
   } finally {
@@ -116037,9 +118483,9 @@ async function connectDisconnect(ports) {
     if (desktop !== null)
       await ports.restartDesktopService(desktop).catch(() => {});
   }
-  const platformOk = reply !== undefined && (reply.status < 300 || reply.status === 404);
+  const platformOk = reply2 !== undefined && (reply2.status < 300 || reply2.status === 404);
   if (!platformOk) {
-    const why = failure2 !== undefined ? failure2 instanceof Error ? failure2.message : String(failure2) : problemOf(reply);
+    const why = failure2 !== undefined ? failure2 instanceof Error ? failure2.message : String(failure2) : problemOf(reply2);
     throw new Error(`the platform did not confirm the disconnect (${why}); this machine's credential was removed and envd ${stopped ? "stopped" : "was not running"}. Remove the device in Console to revoke it.`);
   }
   return { kind: "object", data: { disconnected: true, device_id: device.device_id, envd_stopped: stopped || hadService, service_removed: hadService } };
@@ -116047,10 +118493,10 @@ async function connectDisconnect(ports) {
 
 // ../cli/src/commands/connect-ports.ts
 import { spawn as spawn4, spawnSync as spawnSync3 } from "node:child_process";
-import { constants as constants4, closeSync as closeSync3, openSync as openSync3 } from "node:fs";
+import { constants as constants4, closeSync as closeSync4, openSync as openSync4 } from "node:fs";
 import { access, mkdir as mkdir8, rm as rm3, statfs, writeFile as writeFile9 } from "node:fs/promises";
 import { createRequire as createRequire3 } from "node:module";
-import { delimiter, dirname as dirname14, join as join21 } from "node:path";
+import { delimiter, dirname as dirname14, join as join22 } from "node:path";
 import { homedir as homedir3, hostname } from "node:os";
 function envdPackageOf(platform, arch) {
   const key2 = `${platform}-${arch}`;
@@ -116110,8 +118556,8 @@ function claudeLoginOf(stdout) {
     return "unknown";
   }
 }
-function run3(command, args) {
-  const r = spawnSync3(command, args, { encoding: "utf8", timeout: 15000 });
+function run3(command2, args) {
+  const r = spawnSync3(command2, args, { encoding: "utf8", timeout: 15000 });
   return { status: r.status ?? 1, stdout: r.stdout ?? "" };
 }
 async function waitFor(read3, tries = 25) {
@@ -116138,7 +118584,7 @@ function realServicePorts(uid) {
     available: async () => uid !== 0 && (process.platform === "darwin" || run3("systemctl", ["--user", "show-environment"]).status === 0),
     install: async (spec) => {
       await mkdir8(dirname14(spec.path), { recursive: true });
-      closeSync3(openSync3(spec.logPath, "a", 384));
+      closeSync4(openSync4(spec.logPath, "a", 384));
       if (spec.kind === "launchd") {
         run3("launchctl", launchctl.bootout(uid, spec.name));
         await writeFile9(spec.path, spec.text, { mode: 420 });
@@ -116182,7 +118628,7 @@ async function readReply(response) {
 }
 function realConnectPorts(input) {
   const home = input.env.HOME || homedir3();
-  const configDir = join21(home, ".praxis", "cli");
+  const configDir = join22(home, ".praxis", "cli");
   const request = async (method, path3, body, headers) => readReply(await input.fetch(`${input.apiUrl}${path3}`, {
     method,
     headers: { ...headers, ...body === undefined ? {} : { "content-type": "application/json" } },
@@ -116199,13 +118645,13 @@ function realConnectPorts(input) {
     processEnv: input.env,
     praxisCli: praxisCliOf(process.execPath, process.argv[1]),
     configDir,
-    adapterPrefix: join21(configDir, "agent-adapter", "0.110.0"),
+    adapterPrefix: join22(configDir, "agent-adapter", "0.110.0"),
     homeDir: home,
     envdEnv: envdEnvironment(input.env),
     service: realServicePorts(process.getuid?.() ?? 0),
     desktopApp: async () => {
       try {
-        await access(join21(DESKTOP_APP, "Contents", "Helpers", "praxis-envd"), constants4.X_OK);
+        await access(join22(DESKTOP_APP, "Contents", "Helpers", "praxis-envd"), constants4.X_OK);
         return DESKTOP_APP;
       } catch {
         return null;
@@ -116235,7 +118681,7 @@ function realConnectPorts(input) {
         } catch {}
       }
       for (const dir of (input.env.PATH ?? "").split(delimiter)) {
-        const candidate = join21(dir, "praxis-envd");
+        const candidate = join22(dir, "praxis-envd");
         if (dir && await isExecutable(candidate))
           return { path: candidate, from: "path" };
       }
@@ -116251,17 +118697,17 @@ function realConnectPorts(input) {
       child.once("error", () => resolve18(127));
       child.once("close", (code2) => resolve18(code2 ?? 1));
     }),
-    spawnDetached: async (command, args, logPath) => {
-      const fd = openSync3(logPath, "a", 384);
+    spawnDetached: async (command2, args, logPath) => {
+      const fd = openSync4(logPath, "a", 384);
       try {
-        const child = spawn4(command, args, { detached: true, stdio: ["ignore", fd, fd], env: envdEnvironment(input.env) });
+        const child = spawn4(command2, args, { detached: true, stdio: ["ignore", fd, fd], env: envdEnvironment(input.env) });
         child.once("error", () => {});
         child.unref();
         if (child.pid === undefined)
-          throw new Error(`could not start ${command}`);
+          throw new Error(`could not start ${command2}`);
         return child.pid;
       } finally {
-        closeSync3(fd);
+        closeSync4(fd);
       }
     },
     commandOf: async (pid) => {
@@ -116522,7 +118968,7 @@ function table(items, ctx, paint) {
 `) + `
 `;
 }
-function objectView(data2, resource, id, ctx, paint) {
+function objectView(data2, resource, id2, ctx, paint) {
   let folded = false;
   const now = ctx.now ?? Date.now();
   function value(key2, v, depth) {
@@ -116555,16 +119001,16 @@ function objectView(data2, resource, id, ctx, paint) {
 `);
   }
   const all = Object.entries(record(data2));
-  const entries = all.filter(([k, v]) => !(k === "object" || k === "id" && v === id));
+  const entries = all.filter(([k, v]) => !(k === "object" || k === "id" && v === id2));
   const body = !all.length ? plain(scalar(data2)) : entries.length ? fields2(entries, 0) : "";
-  return { text: paint.bold(`${plain(resource)}${id ? ` ${id}` : ""}`) + `
+  return { text: paint.bold(`${plain(resource)}${id2 ? ` ${id2}` : ""}`) + `
 ` + (body ? body + `
 ` : ""), folded };
 }
 function renderHuman(result, ctx) {
   const vars = ctx.envVars ?? process.env;
   const out = ansi(colorEnabled("human", ctx.stdoutIsTTY, vars)), err = ansi(colorEnabled("human", ctx.stderrIsTTY ?? Boolean(process.stderr.isTTY), vars));
-  const { resource, verb, id } = identity(result, ctx);
+  const { resource, verb, id: id2 } = identity(result, ctx);
   switch (result.kind) {
     case "error": {
       const details = result.details !== undefined ? JSON.stringify(result.details) : undefined;
@@ -116586,18 +119032,18 @@ function renderHuman(result, ctx) {
       };
     case "object": {
       const success = isSuccess(verb, ctx);
-      const acknowledgement = success ? err.green(`✓ ${past[verb] ?? "Done:"} ${resource}${id ? ` ${id}` : ""}`) + `
+      const acknowledgement = success ? err.green(`✓ ${past[verb] ?? "Done:"} ${resource}${id2 ? ` ${id2}` : ""}`) + `
 ` : "";
       if (success && deleted(verb))
         return { stderr: acknowledgement };
       let stderr = "";
-      const view2 = objectView(result.data, resource, id, ctx, out);
+      const view2 = objectView(result.data, resource, id2, ctx, out);
       if (view2.folded)
         stderr += err.dim("full: --json") + `
 `;
       if (success)
-        for (const command of ctx.nextCommands ?? [])
-          stderr += `Next: ${command}
+        for (const command2 of ctx.nextCommands ?? [])
+          stderr += `Next: ${command2}
 `;
       return { stdout: view2.text, stderr, ...acknowledgement ? { before: acknowledgement } : {} };
     }
@@ -116645,8 +119091,8 @@ ${usage ? `usage: ${JSON.stringify(usage)}
       let stderr = stdout.length - 1 > 20000 ? `Object exceeds 20000 characters; complete JSON follows on stdout.
 ` : "";
       if (isSuccess(verb, ctx) && !deleted(verb))
-        for (const command of ctx.nextCommands ?? [])
-          stderr += `next: ${command}
+        for (const command2 of ctx.nextCommands ?? [])
+          stderr += `next: ${command2}
 `;
       return { stdout, stderr };
     }
@@ -116739,10 +119185,10 @@ function unlimitedCommand(words, parsed) {
     args.push("--", ...parsed.positional);
   return commandLine(args);
 }
-function nextPageCommand(command, parsed, cursor) {
-  const query = operationOptions(command.op).find((s) => s.location === "query" && /^(cursor|nextToken|nextCursor|pageToken|page_token|after)$/.test(s.field?.name ?? ""));
+function nextPageCommand(command2, parsed, cursor) {
+  const query = operationOptions(command2.op).find((s) => s.location === "query" && /^(cursor|nextToken|nextCursor|pageToken|page_token|after)$/.test(s.field?.name ?? ""));
   const flag = query?.name ?? "cursor";
-  return pageCommand(command.words, parsed, flag, cursor);
+  return pageCommand(command2.words, parsed, flag, cursor);
 }
 function pageCommand(words, parsed, flag, cursor) {
   const args = [...words, ...parsed.positional];
@@ -116755,7 +119201,7 @@ function pageCommand(words, parsed, flag, cursor) {
   args.push(`--${flag}=${cursor}`);
   return commandLine(args);
 }
-function nextCommands(commands, selected, opts, id, org) {
+function nextCommands(commands, selected, opts, id2, org) {
   const siblings = commands.filter((c) => c.words.slice(0, -1).join(" ") === selected.words.slice(0, -1).join(" ") && !c.alias);
   if (!siblings.some((c) => c.words.at(-1) === "delete"))
     return [];
@@ -116766,7 +119212,7 @@ function nextCommands(commands, selected, opts, id, org) {
   return [get, action].filter((c) => Boolean(c)).flatMap((c) => {
     if (!targetParam(c.op))
       return [];
-    const args = [...c.words, id];
+    const args = [...c.words, id2];
     for (const spec of operationOptions(c.op)) {
       if (spec.location === "path") {
         const value = opts.path?.[spec.sdkName];
@@ -116804,16 +119250,16 @@ function listCommand(commands, selected, opts, org) {
 
 // ../cli/src/devops/tracking-notice.ts
 import { execFile as execFile2 } from "node:child_process";
-import { createHash as createHash10 } from "node:crypto";
+import { createHash as createHash11 } from "node:crypto";
 import { open as open3, stat as stat4, unlink as unlink3 } from "node:fs/promises";
-import { join as join22 } from "node:path";
+import { join as join23 } from "node:path";
 import { promisify } from "node:util";
 var run4 = promisify(execFile2);
 var interval = 10 * 60000;
 function shouldCheckTracking(words, env) {
   return Boolean(env.PRAXIS_WORKSPACE_ID || env.PRAXIS_HOME) && words[0] === "devops" && words.join(" ") !== "devops change git-credential";
 }
-async function claim(file2) {
+async function claim2(file2) {
   const previous = await stat4(file2).catch(() => {
     return;
   });
@@ -116842,8 +119288,8 @@ async function trackingNotice(cwd, env) {
 `).includes(`credential.https://${remote.host}.helper`))
       return;
     const dir = await git4("rev-parse", "--path-format=absolute", "--git-common-dir");
-    const key2 = createHash10("sha256").update(url).digest("hex");
-    if (!await claim(join22(dir, "praxis-tracking-" + key2)))
+    const key2 = createHash11("sha256").update(url).digest("hex");
+    if (!await claim2(join23(dir, "praxis-tracking-" + key2)))
       return;
     const head = await git4("ls-remote", "--symref", "origin", "HEAD");
     const branch = /^ref: refs\/heads\/([a-zA-Z0-9._/-]+)\tHEAD$/m.exec(head)?.[1];
@@ -116976,7 +119422,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.1+plugin.0.5.27";
+var version2 = "0.2.2+plugin.0.5.28";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -116996,13 +119442,13 @@ function route(argv) {
     words.push(arg);
     if (words.length === 1 && words[0] === API_WORD && HTTP_METHOD.test(argv[i2 + 1] ?? ""))
       return { words, args: [...args, ...argv.slice(i2 + 1)] };
-    const command = commands.find((c) => c.words.length === words.length && c.words.every((w, n2) => w === words[n2]));
+    const command2 = commands.find((c) => c.words.length === words.length && c.words.every((w, n2) => w === words[n2]));
     if (words.length === 1 && words[0] === API_WORD && argv[i2 + 1] !== undefined && !argv[i2 + 1].startsWith("-"))
       continue;
     if (manual.some((c) => c.length === words.length + 1 && c.every((w, n2) => n2 < words.length ? w === words[n2] : w === argv[i2 + 1])))
       continue;
-    if (command || manual.some((c) => c.length === words.length && c.every((w, n2) => w === words[n2])))
-      return { words, args: [...args, ...argv.slice(i2 + 1)], command };
+    if (command2 || manual.some((c) => c.length === words.length && c.every((w, n2) => w === words[n2])))
+      return { words, args: [...args, ...argv.slice(i2 + 1)], command: command2 };
   }
   return { words, args };
 }
@@ -117028,8 +119474,8 @@ var localPositionals = {
 };
 var arityWords = (min, max) => min === max ? `${min} positional argument${min === 1 ? "" : "s"}` : min === 0 ? `at most ${max} positional argument${max === 1 ? "" : "s"}` : `${min}–${max} positional arguments`;
 async function agentComputerOf(fetchImpl, apiUrl, agent, token2) {
-  const id = agent.startsWith("agent:") ? agent.slice("agent:".length) : agent;
-  const response = await fetchImpl(`${apiUrl.replace(/\/+$/, "")}/agent/v1/agents/${encodeURIComponent(id)}`, {
+  const id2 = agent.startsWith("agent:") ? agent.slice("agent:".length) : agent;
+  const response = await fetchImpl(`${apiUrl.replace(/\/+$/, "")}/agent/v1/agents/${encodeURIComponent(id2)}`, {
     headers: { authorization: `Bearer ${token2}` },
     redirect: "error",
     signal: AbortSignal.timeout(30000)
@@ -117051,22 +119497,22 @@ var defaults = {
   stdoutIsTTY: Boolean(process.stdout.isTTY),
   stderrIsTTY: Boolean(process.stderr.isTTY),
   columns: process.stdout.columns ?? 100,
-  readFile: (path3) => readFile18(path3, "utf8"),
-  readBytes: (path3) => readFile18(path3),
-  sha256: async (bytes) => createHash21("sha256").update(bytes).digest("hex"),
+  readFile: (path3) => readFile19(path3, "utf8"),
+  readBytes: (path3) => readFile19(path3),
+  sha256: async (bytes) => createHash23("sha256").update(bytes).digest("hex"),
   async readStdin() {
     const chunks = [];
     for await (const chunk of process.stdin)
       chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
     return Buffer.concat(chunks).toString("utf8");
   },
-  ask: () => new Promise((resolve27) => {
+  ask: () => new Promise((resolve28) => {
     const input = createInterface({ input: process.stdin, terminal: false });
     input.once("line", (line) => {
-      resolve27(/^(y|yes)$/i.test(line.trim()));
+      resolve28(/^(y|yes)$/i.test(line.trim()));
       input.close();
     });
-    input.once("close", () => resolve27(false));
+    input.once("close", () => resolve28(false));
   }),
   async openBrowser(url) {
     try {
@@ -117074,27 +119520,27 @@ var defaults = {
       if (!["https:", "http:"].includes(parsed.protocol))
         return;
       const cmd = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
-      await new Promise((resolve27, reject) => {
+      await new Promise((resolve28, reject) => {
         const child = spawn8(cmd[0], cmd.slice(1), { stdio: "ignore" });
         child.once("error", reject);
-        child.once("close", () => resolve27());
+        child.once("close", () => resolve28());
       });
     } catch {}
   },
-  wait: (ms) => new Promise((resolve27) => setTimeout(resolve27, ms)),
+  wait: (ms) => new Promise((resolve28) => setTimeout(resolve28, ms)),
   render,
-  spawn: (cmd, args, options) => new Promise((resolve27, reject) => {
+  spawn: (cmd, args, options) => new Promise((resolve28, reject) => {
     const child = spawn8(cmd, args, { cwd: options.cwd, stdio: ["ignore", 2, 2] });
     child.once("error", reject);
-    child.once("close", (code2) => resolve27(code2 ?? 1));
+    child.once("close", (code2) => resolve28(code2 ?? 1));
   }),
-  spawnCapture: (cmd, args, options) => new Promise((resolve27, reject) => {
+  spawnCapture: (cmd, args, options) => new Promise((resolve28, reject) => {
     const child = spawn8(cmd, args, { cwd: options.cwd, stdio: ["ignore", "pipe", "pipe"] });
     const chunks = [];
     child.stdout.on("data", (c) => chunks.push(c));
     child.stderr.on("data", (c) => chunks.push(c));
     child.once("error", reject);
-    child.once("close", (code2) => resolve27({ code: code2 ?? 1, output: Buffer.concat(chunks).toString("utf8") }));
+    child.once("close", (code2) => resolve28({ code: code2 ?? 1, output: Buffer.concat(chunks).toString("utf8") }));
   }),
   has: (bin) => spawnSync4(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" }).status === 0,
   cwd: process.cwd()
@@ -117104,21 +119550,21 @@ function flagPortsFor(ports, context2, emit, connect) {
   return {
     mode: context2.mode,
     emit,
-    human: (text3) => {
+    human: (text5) => {
       if (context2.mode === "human")
-        emit({ kind: "message", channel: "stdout", text: text3 });
+        emit({ kind: "message", channel: "stdout", text: text5 });
     },
     cwd: ports.cwd,
     readFile: ports.readFile,
     git: async (args) => (await ports.spawnCapture("git", [...args], { cwd: ports.cwd })).output,
     client: connect,
-    writeFile: (path3, text3) => writeFile17(path3, text3, "utf8"),
+    writeFile: (path3, text5) => writeFile17(path3, text5, "utf8"),
     mkdir: async (path3) => {
       await mkdir15(path3, { recursive: true });
     },
     sources: async () => (await Promise.resolve().then(() => (init_check_flags(), exports_check_flags))).repositorySources(ports.cwd),
     loadRegistry: async (path3) => {
-      const file2 = resolve26(ports.cwd, path3);
+      const file2 = resolve27(ports.cwd, path3);
       if (!existsSync10(file2))
         throw missingRegistry(path3);
       return (await import(pathToFileURL(file2).href)).FLAGS ?? {};
@@ -117140,15 +119586,15 @@ function toolPortsFor(ports, context2, emit) {
   return {
     mode: context2.mode,
     emit,
-    human: (text3) => {
+    human: (text5) => {
       if (context2.mode === "human")
-        emit({ kind: "message", channel: "stdout", text: text3 });
+        emit({ kind: "message", channel: "stdout", text: text5 });
     },
     cwd: ports.cwd,
     readFile: ports.readFile,
     readDir: async (path3) => {
       try {
-        return await readdir9(path3);
+        return await readdir10(path3);
       } catch (error) {
         if (error.code === "ENOENT")
           return;
@@ -117156,10 +119602,10 @@ function toolPortsFor(ports, context2, emit) {
       }
     },
     git: (args, cwd) => ports.spawnCapture("git", args, { cwd }),
-    run: (cmd, args, cwd) => new Promise((resolve27, reject) => {
+    run: (cmd, args, cwd) => new Promise((resolve28, reject) => {
       const child = spawn8(cmd, args, { cwd, stdio: "inherit" });
       child.once("error", reject);
-      child.once("close", (code2) => resolve27(code2 ?? 1));
+      child.once("close", (code2) => resolve28(code2 ?? 1));
     }),
     runQuiet: (cmd, args, cwd) => ports.spawn(cmd, args, { cwd })
   };
@@ -117231,14 +119677,14 @@ async function main3(argv, injected2 = {}) {
     const config2 = environment(ports.env);
     ctx.env = config2.env;
     {
-      const typed = typedCommandWords(argv, selected.words).split(" ").filter(Boolean);
+      const typed2 = typedCommandWords(argv, selected.words).split(" ").filter(Boolean);
       const routed = Boolean(selected.command) || manual.some((c) => c.join(" ") === selected.words.join(" "));
-      const prefixOfSomething = commands.some((c) => typed.every((word, i2) => c.words[i2] === word)) || workflows.some((w) => typed.every((word, i2) => w.words[i2] === word));
-      if (!routed && typed.length && !prefixOfSomething && !argv.includes("--version")) {
-        const moved = movedTo(commands, typed);
-        const near = moved ? undefined : nearest(typed.join(" "), [...commands.map((c) => c.words.join(" ")), ...workflows.map((w) => w.words.join(" "))]);
-        const why = moved ? `Generated commands moved under \`praxis api\`. Did you mean: ${moved}?` : near ? `Did you mean: praxis ${near}?` : typed[0] === API_WORD ? "Run `praxis api --help` to list API domains." : "Run `praxis --help`.";
-        throw new UsageError(`Unknown command: ${typed.join(" ")}`, `${why} ${upgradeLine(version2, profile?.packageName)}`);
+      const prefixOfSomething = commands.some((c) => typed2.every((word, i2) => c.words[i2] === word)) || workflows.some((w) => typed2.every((word, i2) => w.words[i2] === word));
+      if (!routed && typed2.length && !prefixOfSomething && !argv.includes("--version")) {
+        const moved = movedTo(commands, typed2);
+        const near = moved ? undefined : nearest(typed2.join(" "), [...commands.map((c) => c.words.join(" ")), ...workflows.map((w) => w.words.join(" "))]);
+        const why = moved ? `Generated commands moved under \`praxis api\`. Did you mean: ${moved}?` : near ? `Did you mean: praxis ${near}?` : typed2[0] === API_WORD ? "Run `praxis api --help` to list API domains." : "Run `praxis --help`.";
+        throw new UsageError(`Unknown command: ${typed2.join(" ")}`, `${why} ${upgradeLine(version2, profile?.packageName)}`);
       }
     }
     const parsed = parseArgs(selected.args, specs);
@@ -117458,9 +119904,9 @@ Examples:
           ctx.moreCommand = unlimitedCommand(selected.words, parsed);
         return view2;
       };
-      const id = record(result).id ?? record(result).sandboxID ?? ctx.targetId;
-      if (typeof id === "string")
-        ctx.nextCommands = nextCommands(commands, selected.command, opts, id, org);
+      const id2 = record(result).id ?? record(result).sandboxID ?? ctx.targetId;
+      if (typeof id2 === "string")
+        ctx.nextCommands = nextCommands(commands, selected.command, opts, id2, org);
       const cursor = result instanceof Page ? result.next_cursor : record(result).next_cursor ?? record(result).nextToken;
       if (typeof cursor === "string" && cursor)
         ctx.nextCommand = nextPageCommand(selected.command, parsed, cursor);
@@ -117608,9 +120054,9 @@ Examples:
         },
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         cwd: ports.cwd
       });
@@ -117637,14 +120083,14 @@ Examples:
       }, {
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         cwd: ports.cwd,
         readFile: ports.readFile,
         readLiveVersion: async (worker, env) => {
-          const config3 = join34(ports.cwd, f("target") ?? "", "wrangler.jsonc");
+          const config3 = join36(ports.cwd, f("target") ?? "", "wrangler.jsonc");
           const { code: code2, output } = await ports.spawnCapture("wrangler", ["deployments", "list", "--name", worker, ...wranglerEnvArgs(env), "--config", config3, "--json"], { cwd: ports.cwd });
           if (code2 !== 0)
             throw new Error(`wrangler could not list the deployments of ${worker} (${env}): ${output.trim()}`);
@@ -117670,14 +120116,14 @@ Examples:
       }, {
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         engine: codeRefactorEngine(),
         hasFile: (path4) => existsSync10(path4),
         readFile: ports.readFile,
-        writeFile: (path4, text3) => writeFile17(path4, text3, "utf8"),
+        writeFile: (path4, text5) => writeFile17(path4, text5, "utf8"),
         mkdir: async (path4) => {
           await mkdir15(path4, { recursive: true });
         },
@@ -117694,9 +120140,9 @@ Examples:
       const shellPorts = {
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         engine: await repositoryEngine(name, () => localEngine(ports.cwd)),
         ...localFilePorts(ports.cwd)
@@ -117710,9 +120156,9 @@ Examples:
       const testPorts2 = {
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         engine: await repositoryEngine(name, () => localEngine(ports.cwd)),
         checkout,
@@ -117722,9 +120168,9 @@ Examples:
         return await devopsTestReport({ path: parsed.positional[0], id: parsed.flags.id?.[0], upload: Boolean(parsed.flags.upload), project: parsed.flags.project?.[0] }, testPorts2, {
           mode: ctx.mode,
           emit,
-          human: (text3) => {
+          human: (text5) => {
             if (ctx.mode === "human")
-              emit({ kind: "message", channel: "stdout", text: text3 });
+              emit({ kind: "message", channel: "stdout", text: text5 });
           },
           root: async () => await checkoutRoot(ports.cwd, ports.readFile),
           readFile: ports.readFile,
@@ -117735,17 +120181,17 @@ Examples:
       if (parsed.flags["record-impact"]) {
         const launch = planRecordImpactLaunch({ execPath: process.execPath, argv: process.argv, env: process.env, root: await checkoutRoot(ports.cwd, ports.readFile) });
         if (launch !== undefined)
-          return await new Promise((resolve27, reject) => {
+          return await new Promise((resolve28, reject) => {
             const child = spawn8(launch.cmd, launch.args, { cwd: ports.cwd, env: launch.env, stdio: "inherit" });
             child.once("error", reject);
-            child.once("close", (code2) => resolve27(code2 ?? 1));
+            child.once("close", (code2) => resolve28(code2 ?? 1));
           });
       }
       const recordPorts = {
         mode: ctx.mode,
         emit,
-        human: (text3) => {
-          emit({ kind: "message", channel: ctx.mode === "human" ? "stdout" : "stderr", text: text3 });
+        human: (text5) => {
+          emit({ kind: "message", channel: ctx.mode === "human" ? "stdout" : "stderr", text: text5 });
         },
         root: async () => await checkoutRoot(ports.cwd, ports.readFile),
         readFile: ports.readFile,
@@ -117776,8 +120222,8 @@ Examples:
       const client2 = async () => await auth2.client(org);
       return await devopsChangeGitCredential(parsed.positional[0], parsed.positional[1], client2, {
         readStdin: () => ports.readStdin(),
-        stdout: (text3) => {
-          process.stdout.write(text3);
+        stdout: (text5) => {
+          process.stdout.write(text5);
         }
       });
     }
@@ -117790,9 +120236,9 @@ Examples:
         git: (args) => ports.spawnCapture("git", args, { cwd: ports.cwd }),
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         }
       });
     }
@@ -117810,9 +120256,9 @@ Examples:
         git: (args) => ports.spawnCapture("git", args, { cwd: ports.cwd }),
         mode: ctx.mode,
         emit,
-        human: (text3) => {
+        human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         },
         ...workspaceCredential === undefined ? {} : { workspaceCredential }
       };
@@ -117833,9 +120279,9 @@ Examples:
           git: (args) => ports.spawnCapture("git", args, { cwd: ports.cwd }),
           mode: ctx.mode,
           emit,
-          human: (text3) => {
+          human: (text5) => {
             if (ctx.mode === "human")
-              emit({ kind: "message", channel: "stdout", text: text3 });
+              emit({ kind: "message", channel: "stdout", text: text5 });
           }
         });
       }
@@ -117896,7 +120342,7 @@ Examples:
           const managed = loadManagedLogin(tokenPath(config2.env, ports.env.HOME || homedir5()));
           if (!managed)
             throw new UsageError("this place has no platform computer login to redeem with", "Redeem on the agent's own platform computer, where the platform keeps the managed login; a personal machine or a workspace has none.");
-          await loginWithIntent(config2, intentCode, managed.access_token, { fetch: wireFetch, now: ports.now, json: ctx.mode === "json", save: (tokens) => store2.save(tokens), ...storage ? { file: storage.file } : {}, emit, remember: (s) => secrets.push(s) });
+          await loginWithIntent(config2, intentCode, managed.access_token, { fetch: wireFetch, now: ports.now, json: ctx.mode === "json", save: (tokens2) => store2.save(tokens2), ...storage ? { file: storage.file } : {}, emit, remember: (s) => secrets.push(s) });
           break;
         }
         if (asAgent !== undefined) {
@@ -117919,7 +120365,7 @@ Examples:
           if (!organizationId)
             throw new UsageError("--as needs an organization", "Pass --org <organization_id>, or log in to a home account that belongs to one.");
           const place = parsed.flags.place?.[0] ?? await agentComputerOf(wireFetch, config2.apiUrl, agent, caller.token);
-          await loginAsAgent(config2, { fetch: wireFetch, now: ports.now, json: ctx.mode === "json", callerToken: caller.token, organizationId, agent, place, save: (tokens) => store2.save(tokens), ...storage ? { file: storage.file } : {}, emit, remember: (s) => secrets.push(s) });
+          await loginAsAgent(config2, { fetch: wireFetch, now: ports.now, json: ctx.mode === "json", callerToken: caller.token, organizationId, agent, place, save: (tokens2) => store2.save(tokens2), ...storage ? { file: storage.file } : {}, emit, remember: (s) => secrets.push(s) });
           break;
         }
         if (flags["no-input"] || quiet)
@@ -117989,12 +120435,12 @@ Examples:
           json: ctx.mode === "json",
           jsonFlag: Boolean(flags.json),
           organization: async () => {
-            const id = org ?? (await auth2.get(org)).organizationId ?? (await auth2.rpc("identity.me.get", {}, org)).active_organization_id;
-            if (!id)
+            const id2 = org ?? (await auth2.get(org)).organizationId ?? (await auth2.rpc("identity.me.get", {}, org)).active_organization_id;
+            if (!id2)
               throw new UsageError("no active organization", "Pass --org <organization_id>, or run `praxis org switch <organization_id>`.");
-            return id;
+            return id2;
           },
-          gitCheckIgnore: async (file2) => (await ports.spawnCapture("git", ["check-ignore", "-q", "--", file2], { cwd: dirname23(file2) })).code
+          gitCheckIgnore: async (file2) => (await ports.spawnCapture("git", ["check-ignore", "-q", "--", file2], { cwd: dirname24(file2) })).code
         };
         if (name === "keys create")
           await keysCreate({
@@ -118015,9 +120461,9 @@ Examples:
         emit({ kind: "object", data: await auth2.switchOrganization(parsed.positional[0]) });
         break;
       case "app create": {
-        const appPorts = { ...ports, mode: ctx.mode, emit, human: (text3) => {
+        const appPorts = { ...ports, mode: ctx.mode, emit, human: (text5) => {
           if (ctx.mode === "human")
-            emit({ kind: "message", channel: "stdout", text: text3 });
+            emit({ kind: "message", channel: "stdout", text: text5 });
         }, random: randomSecret, apiUrl: config2.apiUrl };
         await appCreate({ name: parsed.positional[0], dir: parsed.flags.dir?.[0], template: parsed.flags.template?.[0], install: !parsed.flags["no-install"] }, config2.env, appPorts);
         break;
@@ -118046,9 +120492,9 @@ Examples:
           wait: ports.wait,
           mode: ctx.mode,
           emit,
-          human: (text3) => {
+          human: (text5) => {
             if (ctx.mode === "human")
-              emit({ kind: "message", channel: "stdout", text: text3 });
+              emit({ kind: "message", channel: "stdout", text: text5 });
           },
           cwd: ports.cwd
         });
@@ -118068,7 +120514,7 @@ Examples:
           agent,
           secrets,
           cli: "praxis agent",
-          stateDir: join34(ports.env.HOME || homedir5(), ".praxis", "cli"),
+          stateDir: join36(ports.env.HOME || homedir5(), ".praxis", "cli"),
           headers: async () => {
             const credential = await auth2.get(agentOrgId);
             return { Authorization: `Bearer ${credential.token}`, ...credential.source === "api-key" ? { "X-API-Key": credential.token } : {} };
@@ -118122,12 +120568,12 @@ Examples:
             signal: AbortSignal.timeout(120000),
             redirect: "error"
           });
-          const reply = await response.json();
-          if (!response.ok || reply.error)
-            throw new PraxisError({ code: "CANVAS_RPC_ERROR", message: `${method2}: ${reply.error?.message ?? `HTTP ${response.status}`}` });
-          if (!Object.hasOwn(reply, "result"))
+          const reply2 = await response.json();
+          if (!response.ok || reply2.error)
+            throw new PraxisError({ code: "CANVAS_RPC_ERROR", message: `${method2}: ${reply2.error?.message ?? `HTTP ${response.status}`}` });
+          if (!Object.hasOwn(reply2, "result"))
             throw new PraxisError({ code: "INVALID_RESPONSE", message: `${method2} answered no result` });
-          return reply.result;
+          return reply2.result;
         };
         const upload = uploadSigned;
         return await canvasImport({
@@ -118148,9 +120594,9 @@ Examples:
           cwd: ports.cwd,
           rpc,
           upload,
-          human: (text3) => {
+          human: (text5) => {
             if (ctx.mode === "human")
-              emit({ kind: "message", channel: "stdout", text: text3 });
+              emit({ kind: "message", channel: "stdout", text: text5 });
           }
         });
       }
@@ -118174,9 +120620,9 @@ Examples:
   } finally {
     stopProgress();
     if (tracking) {
-      const text3 = await tracking;
-      if (text3 && (!errorOnStderr || ctx.mode === "human"))
-        emit({ kind: "message", channel: "stderr", text: text3 });
+      const text5 = await tracking;
+      if (text5 && (!errorOnStderr || ctx.mode === "human"))
+        emit({ kind: "message", channel: "stderr", text: text5 });
     }
   }
 }
@@ -118247,23 +120693,23 @@ function scrubProcessEnvironment(env = process.env) {
 init_usage_error();
 
 // src/registry.ts
-import { chmodSync as chmodSync2, mkdirSync as mkdirSync6, readFileSync as readFileSync14, renameSync as renameSync5, writeFileSync as writeFileSync7 } from "node:fs";
-import { dirname as dirname24 } from "node:path";
+import { chmodSync as chmodSync2, mkdirSync as mkdirSync6, readFileSync as readFileSync15, renameSync as renameSync6, writeFileSync as writeFileSync8 } from "node:fs";
+import { dirname as dirname25 } from "node:path";
 function ensurePrivateDir(dir) {
   mkdirSync6(dir, { recursive: true, mode: 448 });
   chmodSync2(dir, 448);
 }
 function writeJsonAtomic(path3, value) {
-  ensurePrivateDir(dirname24(path3));
+  ensurePrivateDir(dirname25(path3));
   const temporary = `${path3}.${process.pid}.tmp`;
-  writeFileSync7(temporary, JSON.stringify(value, null, 2) + `
+  writeFileSync8(temporary, JSON.stringify(value, null, 2) + `
 `, { mode: 384 });
   chmodSync2(temporary, 384);
-  renameSync5(temporary, path3);
+  renameSync6(temporary, path3);
 }
 function readObject(path3, key2) {
   try {
-    const value = JSON.parse(readFileSync14(path3, "utf8"));
+    const value = JSON.parse(readFileSync15(path3, "utf8"));
     const inner = value?.[key2];
     return inner && typeof inner === "object" && !Array.isArray(inner) ? inner : {};
   } catch {
@@ -118282,54 +120728,54 @@ function readIndex(layout) {
 function writeIndex(layout, agents2) {
   writeJsonAtomic(layout.indexFile, { version: 1, agents: agents2 });
 }
-function rememberAgent(layout, id, entry) {
+function rememberAgent(layout, id2, entry) {
   const agents2 = readIndex(layout);
-  writeIndex(layout, { ...agents2, [id]: { ...agents2[id], ...entry } });
+  writeIndex(layout, { ...agents2, [id2]: { ...agents2[id2], ...entry } });
 }
 function idOfNumber(index, number) {
   const wanted = number.trim().toUpperCase();
-  for (const [id, entry] of Object.entries(index))
+  for (const [id2, entry] of Object.entries(index))
     if (entry.number?.toUpperCase() === wanted)
-      return id;
+      return id2;
   return null;
 }
 
 // src/workspace.ts
-import { existsSync as existsSync11, realpathSync } from "node:fs";
-import { dirname as dirname25, resolve as resolve27 } from "node:path";
+import { existsSync as existsSync11, realpathSync as realpathSync2 } from "node:fs";
+import { dirname as dirname26, resolve as resolve28 } from "node:path";
 var realFs = {
   exists: existsSync11,
   realpath: (path3) => {
     try {
-      return realpathSync(path3);
+      return realpathSync2(path3);
     } catch {
-      return resolve27(path3);
+      return resolve28(path3);
     }
   }
 };
 function startingDirectory(env, cwd) {
   const named = env.CLAUDE_PROJECT_DIR?.trim();
-  return named ? resolve27(cwd, named) : cwd;
+  return named ? resolve28(cwd, named) : cwd;
 }
 function workspaceRootOf(start, fs = realFs) {
   const real = fs.realpath(start);
-  for (let current2 = real;; current2 = dirname25(current2)) {
+  for (let current2 = real;; current2 = dirname26(current2)) {
     if (fs.exists(`${current2}/.git`))
       return current2;
-    if (dirname25(current2) === current2)
+    if (dirname26(current2) === current2)
       return real;
   }
 }
 function isTooBroad(dir, home, fs = realFs) {
-  return dir === fs.realpath(home) || dir === dirname25(dir);
+  return dir === fs.realpath(home) || dir === dirname26(dir);
 }
 function lookupWorkspace(workspaces, start, fs = realFs) {
   const mapped = new Map(Object.entries(workspaces).map(([dir, agent]) => [fs.realpath(dir), agent]));
-  for (let current2 = fs.realpath(start);; current2 = dirname25(current2)) {
+  for (let current2 = fs.realpath(start);; current2 = dirname26(current2)) {
     const agent = mapped.get(current2);
     if (agent !== undefined)
       return { workspace: current2, agent };
-    if (dirname25(current2) === current2)
+    if (dirname26(current2) === current2)
       return null;
   }
 }
@@ -118363,7 +120809,7 @@ function resolveRef(flag, env, layout, startDir, fs = realFs) {
 }
 function knownAgentsText(layout, env, loggedIn, agentIds) {
   const index = readIndex(layout);
-  const lines = agentIds.filter(loggedIn).map((id) => `  ${index[id]?.number ?? "-"}  ${index[id]?.name ?? ""}  ${id}`.trimEnd());
+  const lines = agentIds.filter(loggedIn).map((id2) => `  ${index[id2]?.number ?? "-"}  ${index[id2]?.name ?? ""}  ${id2}`.trimEnd());
   return lines.length ? `Agents logged in on this machine (${env}):
 ${lines.join(`
 `)}` : `No agent is logged in on this machine (${env}).`;
@@ -118397,26 +120843,26 @@ class AgentSession {
     const unresolved = this.ports.unresolved?.();
     if (unresolved)
       throw unresolved;
-    const id = this.ports.agentId();
-    if (id === null)
+    const id2 = this.ports.agentId();
+    if (id2 === null)
       throw new PraxisError({ code: "NOT_LOGGED_IN", message: notLoggedIn("terminal", this.ports.ref()) });
-    return id;
+    return id2;
   }
   stored() {
-    const id = this.requireId();
-    const file2 = this.ports.layout.credentialFile(id, this.ports.config.env);
-    const tokens = loadTokens(file2);
-    if (!tokens)
+    const id2 = this.requireId();
+    const file2 = this.ports.layout.credentialFile(id2, this.ports.config.env);
+    const tokens2 = loadTokens(file2);
+    if (!tokens2)
       throw new PraxisError({ code: "NOT_LOGGED_IN", message: notLoggedIn("terminal", this.ports.ref()) });
-    const refusal2 = refusalFor(tokens, id);
+    const refusal2 = refusalFor(tokens2, id2);
     if (refusal2)
       throw new PraxisError({ code: "CREDENTIAL_REFUSED", message: refusal2 });
-    return { id, file: file2, tokens };
+    return { id: id2, file: file2, tokens: tokens2 };
   }
   credentials() {
-    const { id, file: file2, tokens } = this.stored();
-    this.ports.remember(tokens.access_token);
-    if (!this.auth || this.authFor !== tokens.access_token) {
+    const { id: id2, file: file2, tokens: tokens2 } = this.stored();
+    this.ports.remember(tokens2.access_token);
+    if (!this.auth || this.authFor !== tokens2.access_token) {
       const { config: config2, layout } = this.ports;
       this.auth = credentials2(config2, {}, {
         fetch: this.ports.fetch,
@@ -118425,20 +120871,20 @@ class AgentSession {
         remember: this.ports.remember,
         store: createCredentialStore({ env: config2.env, file: file2, gitignore: false }),
         via: "PRAXIS_CWD",
-        dir: layout.credentialDir(id),
-        lastLogoutAt: layout.lastLogoutFile(id, config2.env)
+        dir: layout.credentialDir(id2),
+        lastLogoutAt: layout.lastLogoutFile(id2, config2.env)
       });
-      this.authFor = tokens.access_token;
+      this.authFor = tokens2.access_token;
     }
     return this.auth;
   }
   describe() {
-    const { id, file: file2 } = this.stored();
-    return { id, file: file2 };
+    const { id: id2, file: file2 } = this.stored();
+    return { id: id2, file: file2 };
   }
   lastLogout() {
-    const { id, file: file2 } = this.stored();
-    return readLastLogout(file2, this.ports.layout.lastLogoutFile(id, this.ports.config.env));
+    const { id: id2, file: file2 } = this.stored();
+    return readLastLogout(file2, this.ports.layout.lastLogoutFile(id2, this.ports.config.env));
   }
   async headers() {
     const credential = await this.credentials().get();
@@ -118452,6 +120898,265 @@ class AgentSession {
   }
 }
 
+// src/secret-run.ts
+import { spawn as spawn9 } from "node:child_process";
+import { constants as constants5 } from "node:os";
+
+// src/secret.ts
+init_usage_error();
+import { parseArgs as parseArgs2 } from "node:util";
+var secretHelp = `praxis-agent secret — manage organization collections as the signed-in identity
+  list [--archived] | create NAME | show COLLECTION | rename COLLECTION NAME
+  check COLLECTION | archive COLLECTION --yes | delete COLLECTION --yes
+  key list COLLECTION [--archived] | key show COLLECTION KEY
+  key create COLLECTION KEY --stdin [--host HOST ...]
+  key rotate COLLECTION KEY --stdin | key import COLLECTION --stdin (dotenv)
+  key validate COLLECTION KEY | key refresh COLLECTION KEY (OAuth only)
+  key archive COLLECTION KEY --yes | key delete COLLECTION KEY --yes
+  events COLLECTION [--key KEY]
+  run COLLECTION [--key NAME ...] -- PROGRAM [ARG ...]
+Use a collection ID or unique display name. For archived items use IDs.
+Run requests all active keys unless narrowed by --key. Only static keys are supported.
+Management output is JSON metadata. Use a pipe for secrets, never command arguments.
+Run trusts the program and its descendants with the selected static values.`;
+function usage(message2) {
+  throw new UsageError(message2, "praxis-agent secret --help");
+}
+var segment = (s) => {
+  if (!s || s === "." || s === ".." || /[\\/\x00-\x1f]/.test(s))
+    usage("Invalid identifier");
+  return encodeURIComponent(s);
+};
+async function pages(request, path3) {
+  const rows2 = [];
+  const visited = new Set;
+  let next = path3;
+  for (;; ) {
+    if (visited.has(next))
+      throw new Error("Repeated collection cursor");
+    visited.add(next);
+    const page = await request("GET", next);
+    if (!record6(page) || !Array.isArray(page.data) || !page.data.every(record6))
+      throw new Error("Invalid collection page");
+    rows2.push(...page.data);
+    if (!page.next_cursor)
+      return rows2;
+    if (typeof page.next_cursor !== "string")
+      throw new Error("Invalid collection cursor");
+    next = path3 + (path3.includes("?") ? "&" : "?") + "cursor=" + encodeURIComponent(page.next_cursor);
+  }
+}
+async function resolve29(request, name) {
+  if (/^vlt_[a-f0-9]{32}$/.test(name))
+    return name;
+  const matches4 = (await pages(request, route2("list").path)).filter((x) => x.display_name === name && !x.archived_at);
+  if (matches4.length !== 1)
+    usage(matches4.length ? "Ambiguous collection name. Use its ID." : "Collection not found. Check the organization and collection name.");
+  if (typeof matches4[0].id !== "string" || !/^vlt_[a-f0-9]{32}$/.test(matches4[0].id))
+    throw new Error("Invalid collection ID");
+  return matches4[0].id;
+}
+async function secretCommand(args, p) {
+  const cut2 = args.indexOf("--");
+  const command2 = cut2 < 0 ? [] : args.slice(cut2 + 1);
+  const prefix = cut2 < 0 ? args : args.slice(0, cut2);
+  if (!prefix.length || prefix.includes("--help") || prefix.includes("-h") || prefix[0] === "help") {
+    p.out(secretHelp);
+    return 0;
+  }
+  const options = () => parseArgs2({
+    args: prefix,
+    allowPositionals: true,
+    options: {
+      key: { type: "string", multiple: true },
+      host: { type: "string", multiple: true },
+      archived: { type: "boolean" },
+      yes: { type: "boolean" },
+      stdin: { type: "boolean" }
+    }
+  });
+  const { values, positionals } = (() => {
+    try {
+      return options();
+    } catch {
+      return usage("Invalid collection options");
+    }
+  })();
+  const key2 = positionals[0] === "key";
+  if (key2)
+    positionals.shift();
+  const [op, ref2, name] = positionals;
+  const action = (key2 ? "key " : "") + op;
+  const syntax = {
+    list: [1, ["archived"]],
+    create: [2, []],
+    show: [2, []],
+    rename: [3, []],
+    check: [2, []],
+    archive: [2, ["yes"]],
+    delete: [2, ["yes"]],
+    events: [2, ["key"]],
+    run: [2, ["key"]],
+    "key list": [2, ["archived"]],
+    "key show": [3, []],
+    "key import": [2, ["stdin"]],
+    "key create": [3, ["stdin", "host"]],
+    "key rotate": [3, ["stdin"]],
+    "key validate": [3, []],
+    "key refresh": [3, []],
+    "key archive": [3, ["yes"]],
+    "key delete": [3, ["yes"]]
+  };
+  if (!Object.hasOwn(syntax, action) || positionals.length !== syntax[action][0] || positionals.some((x) => !x.trim()) || Object.keys(values).some((k) => !syntax[action][1].includes(k)) || (op === "run" ? !command2[0]?.trim() || command2.some((x) => x.includes("\x00")) : cut2 >= 0))
+    usage("Invalid collection command or options");
+  if (["archive", "delete"].includes(op) && !values.yes)
+    usage("Confirm with --yes");
+  const keys2 = values.key ?? [];
+  if (keys2.some((k) => !k.trim()) || keys2.length !== new Set(keys2).size || op === "events" && keys2.length > 1)
+    usage("Invalid key selection");
+  if (key2 && ["import", "create", "rotate"].includes(op) && !values.stdin)
+    usage("Supply secret input through --stdin");
+  const id2 = action === "list" || action === "create" ? undefined : await resolve29(p.request, ref2);
+  if (op === "run")
+    return p.launch(id2, keys2, command2);
+  const method2 = op === "show" ? "retrieve" : op === "rename" || op === "rotate" ? "update" : op === "events" ? "list" : op;
+  const resource = key2 ? ".secrets" : op === "events" ? ".events" : "";
+  const { http, path: path3 } = route2(method2, resource);
+  const target = path3.replace("{collection_id}", () => segment(id2)).replace("{secret_id}", () => segment(name));
+  const query = values.archived ? "?include_archived=true" : keys2.length ? "?secret=" + segment(keys2[0]) : "";
+  let body;
+  if (op === "check")
+    body = { collection_ids: [id2] };
+  if (op === "rename" || action === "create")
+    body = { display_name: name ?? ref2 };
+  if (op === "refresh")
+    body = {};
+  if (values.stdin) {
+    const data2 = await p.stdin();
+    if (!data2)
+      usage("Empty secret input");
+    if (op === "import")
+      body = { dotenv: data2 };
+    else {
+      const value = data2.replace(/\r?\n$/, "");
+      if (!value)
+        usage("Empty secret input");
+      body = op === "create" ? { name, value, allowed_hosts: values.host ?? [] } : { value };
+    }
+  }
+  const result = method2 === "list" ? await pages(p.request, target + query) : await p.request(http, target, body);
+  if (method2 !== "list" && !record6(result))
+    throw new Error("Invalid Secret response");
+  if (op === "import" && record6(result) && Array.isArray(result.failed)) {
+    result.failed = result.failed.filter(record6).map(({ line, code: code2 }) => ({ line, code: code2 }));
+  }
+  p.out(JSON.stringify(result, metadata, 2));
+  return op === "import" && record6(result) && Array.isArray(result.failed) && result.failed.length ? 1 : 0;
+}
+function record6(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function route2(method2, suffix = "") {
+  const operation = operations.find((o) => o.resource === "secret.collections" + suffix && o.method === method2);
+  if (!operation)
+    throw new Error("Missing Secret operation");
+  return operation;
+}
+var fields2 = new Set("id type display_name status secret_count needs_reauthorization_count created_at updated_at archived_at collection_id name kind description version last_used_at secret_id secret_name at line code validated_at has_refresh_token".split(" "));
+function metadata(key2, value) {
+  if (!key2 || Array.isArray(this))
+    return value;
+  if (["data", "failed", "created", "replaced", "allowed_hosts"].includes(key2) && Array.isArray(value))
+    return value;
+  if (fields2.has(key2) && (value === null || typeof value !== "object"))
+    return value;
+  return;
+}
+
+// src/secret-run.ts
+function safeKey(key2) {
+  return /^[A-Z_][A-Z0-9_]{0,127}$/.test(key2) && key2 !== "__proto__" && !/^(?:PRAXIS_|LD_|DYLD_|NODE_|BUN_|PYTHON|RUBY|PERL|GIT_|BASH_|PATH$|HOME$|SHELL$|ENV$|IFS$|ZDOTDIR$|SHELLOPTS$)/i.test(key2);
+}
+async function runChild(command2, cwd, parent, values) {
+  if (!Object.keys(values).length)
+    throw new Error("No keys available for local use");
+  const env = withoutCredentialVariables(parent);
+  for (const [key2, value] of Object.entries(values)) {
+    if (!safeKey(key2) || typeof value !== "string" || !value || value.includes("\x00"))
+      throw new Error("Invalid credential");
+    env[key2] = value;
+  }
+  return new Promise((resolve30, reject) => {
+    let child;
+    try {
+      child = spawn9(command2[0], command2.slice(1), { cwd, env, stdio: "inherit", shell: false });
+    } catch {
+      reject(new Error("Cannot start command"));
+      return;
+    }
+    child.once("error", (e) => resolve30(e.code === "ENOENT" ? 127 : 126));
+    child.once("exit", (code2, signal) => resolve30(code2 ?? (signal ? 128 + constants5.signals[signal] : 1)));
+  });
+}
+async function localSecret(args, d, base, headers) {
+  const request = async (method2, path3, body) => {
+    const auth2 = await headers();
+    let response;
+    try {
+      response = await d.fetch(base + path3, {
+        method: method2,
+        redirect: "error",
+        headers: { ...auth2, "Content-Type": "application/json" },
+        ...body ? { body: JSON.stringify(body) } : {}
+      });
+    } catch {
+      throw new Error("Secret connection failed");
+    }
+    if (!response.ok || response.redirected)
+      throw new Error("Secret request refused (HTTP " + response.status + ")");
+    if (response.status === 204)
+      return {};
+    try {
+      return await response.json();
+    } catch {
+      throw new Error("Invalid Secret response");
+    }
+  };
+  return secretCommand(args, {
+    request,
+    out: (line) => d.io.out(line),
+    async stdin() {
+      if (d.shell.stdin.isTTY)
+        throw new Error("Pipe the secret into --stdin");
+      let data2 = "";
+      let bytes = 0;
+      try {
+        d.shell.stdin.setEncoding?.("utf8");
+        for await (const piece of d.shell.stdin) {
+          data2 += piece;
+          bytes += Buffer.byteLength(piece);
+          if (bytes > 1048576)
+            throw new Error;
+        }
+      } catch {
+        throw new Error("Cannot read secret input (maximum 1 MiB)");
+      }
+      return data2;
+    },
+    async launch(id2, keys2, command2) {
+      if (keys2.some((k) => !safeKey(k)))
+        throw new Error("Invalid or reserved key");
+      const result = await request("POST", "/secret/v1/collections/" + id2 + "/local-use", keys2.length ? { keys: keys2 } : {});
+      if (!record6(result) || Object.keys(result).length !== 1 || !record6(result.values))
+        throw new Error("Invalid local use response");
+      const values = result.values;
+      if (keys2.length && (keys2.length !== Object.keys(values).length || keys2.some((key2) => !Object.hasOwn(values, key2))))
+        throw new Error("Unexpected local key selection");
+      return runChild(command2, d.cwd, d.env, values);
+    }
+  });
+}
+
 // src/help.ts
 var HELP = `praxis-agent — the command line of an AI agent on Praxis.
 
@@ -118463,6 +121168,8 @@ Usage: praxis-agent <command> [options]
     Match local review receipts with a host transcript and optional cloud JSONL.
 
 Commands:
+  secret --help
+        Manage collections, audit events and run a local command with authorized secrets.
   product list [--json] | product <slug> studio [report-directory] [previous-directory]
         List registered local products or open their Studio.
         Run praxis-agent product --help for package queries, journeys and evidence.
@@ -118502,89 +121209,186 @@ Files: ~/.praxis-agent only (credentials, state, workspaces.json, index.json).
 
 // src/product.ts
 init_usage_error();
-import { readFile as readFile19, realpath as realpath6 } from "node:fs/promises";
-import { isAbsolute as isAbsolute10, resolve as resolve28, sep as sep3 } from "node:path";
+import { execFile as execFile6 } from "node:child_process";
+import { promisify as promisify5 } from "node:util";
+import { readFile as readFile20, realpath as realpath6 } from "node:fs/promises";
+import { isAbsolute as isAbsolute10, resolve as resolve30, sep as sep4 } from "node:path";
 var invalid4 = (message2) => new UsageError(message2, "Run praxis-agent product --help.");
-var usage = `praxis-agent product list [--json]
-praxis-agent product <slug> studio [report-directory] [previous-directory]
+var usage2 = `praxis-agent product list [--json]
+praxis-agent product <product-path> studio [report-directory] [previous-directory]
 
-praxis-agent product <slug> show | check [--json]
-praxis-agent product <slug> feature|view|journey list | show <id> [--json]
-praxis-agent product <slug> journey run <id> | report <dir> | accept <dir>
-praxis-agent product <slug> evidence list|audit <dir> | attach <dir> <step> <asset-id>
-praxis-agent product <slug> evidence plan <dir> <step> [file] --reviewed | receipt <dir> <file>
+praxis-agent product <product-path> show | check [--json]
+praxis-agent product <product-path> feature|view|journey list | show <id> [--json]
+praxis-agent product <product-path> journey list --purpose <name> [--json]
+praxis-agent product <product-path> journey run <id> [--env develop|integration] | report <dir> | accept <dir> | baseline <dir>
+praxis-agent product <product-path> evidence list|audit <dir> | attach <dir> <step> <asset-id>
+praxis-agent product <product-path> evidence plan <dir> <step> [file] --reviewed | receipt <dir> <file>
 
+Journey IDs may be local, relative to the selected product, or fully qualified.
 Run from a trusted project. Studio starts its package's local studio script.`;
-var record4 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+var record7 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 async function inside4(root, path3) {
-  const resolved = await realpath6(resolve28(root, path3)).catch(() => null);
-  if (isAbsolute10(path3) || !resolved?.startsWith(root + sep3))
+  const resolved = await realpath6(resolve30(root, path3)).catch(() => null);
+  if (isAbsolute10(path3) || !resolved?.startsWith(root + sep4))
     throw invalid4(`Invalid or missing project path: ${path3}`);
   return resolved;
+}
+var segment2 = (s) => typeof s === "string" && /^[a-z][a-z0-9-]*$/.test(s) && s !== "list";
+function registry(tree) {
+  const nodes = new Map;
+  const aliases = new Map;
+  const visiting = new Set;
+  function visit3(children, prefix) {
+    if (visiting.has(children))
+      throw invalid4("Circular product registration");
+    visiting.add(children);
+    for (const [slug2, value] of Object.entries(children)) {
+      const id2 = prefix + slug2;
+      const node2 = typeof value === "string" ? { path: value } : value;
+      if (!segment2(slug2) || aliases.has(id2) || !record7(node2) || node2.path !== undefined && (typeof node2.path !== "string" || !node2.path.trim()) || node2.children !== undefined && (!record7(node2.children) || !Object.keys(node2.children).length) || !node2.path && !node2.children || node2.aliases !== undefined && !Array.isArray(node2.aliases))
+        throw invalid4(`Invalid product registration: ${id2}`);
+      const item = { id: id2, path: node2.path };
+      nodes.set(id2, item);
+      for (const alias of node2.aliases ?? []) {
+        if (!segment2(alias) || nodes.has(alias) || aliases.has(alias))
+          throw invalid4(`Invalid or duplicate alias for ${id2}`);
+        aliases.set(alias, item);
+      }
+      if (record7(node2.children))
+        visit3(node2.children, id2 + "/");
+    }
+    visiting.delete(children);
+  }
+  visit3(tree, "");
+  return { nodes, aliases };
+}
+async function aggregate(root, products, args, d, json) {
+  const rows2 = new Map;
+  for (const { id: id2, path: path3 } of products) {
+    if (!path3)
+      continue;
+    const entry = await inside4(await inside4(root, path3), "product/cli.mjs");
+    const env = { ...withoutCredentialVariables(d.env), PRAXIS_PRODUCT_PATH: id2 };
+    try {
+      const { stdout } = await promisify5(execFile6)(process.execPath, [entry, ...args, "--json"], { cwd: d.cwd, env });
+      const result = JSON.parse(stdout);
+      if (!record7(result))
+        throw Error("Expected a JSON object");
+      if (args[0] === "journey") {
+        for (const [key2, value] of Object.entries(result)) {
+          if (key2.slice(0, key2.lastIndexOf("/")) !== id2 || !key2.includes("/") || key2.endsWith("/"))
+            throw Error("Invalid journey ID " + key2);
+          rows2.set(key2, value);
+        }
+      } else
+        rows2.set(id2, result);
+    } catch (error) {
+      d.io.err(`${id2}: ${error instanceof Error ? error.message : String(error)}`);
+      return 1;
+    }
+  }
+  d.io.out(json ? JSON.stringify(Object.fromEntries(rows2)) : [...rows2].map(([key2, value]) => key2 + "\t" + (typeof value === "string" ? value : JSON.stringify(value))).join(`
+`));
+  return 0;
 }
 async function product(words, flags, d) {
   const [, slug2, action, report] = words;
   if (flags.has("help") || !slug2) {
-    d.io.out(usage);
+    d.io.out(usage2);
     return flags.has("help") ? 0 : 2;
   }
   const list2 = slug2 === "list" && words.length === 2;
-  const inspect = ["show", "check", "feature", "view", "journey", "report", "accept", "evidence"].includes(action ?? "");
-  if (!list2 && !inspect && (action !== "studio" || words.length > 5) || [...flags.keys()].some((key2) => key2 !== "agent" && !(key2 === "json" && (list2 || inspect)) && !(key2 === "reviewed" && action === "evidence" && report === "plan")))
-    throw invalid4(usage);
-  const project = await findProjectFile(d.cwd, (path3) => readFile19(path3, "utf8"));
-  if (!project || !record4(project.project) || !record4(project.project.product))
+  const inspect = ["show", "check", "feature", "view", "journey", "report", "accept", "baseline", "evidence"].includes(action ?? "");
+  if (!list2 && !inspect && (action !== "studio" || words.length > 5) || [...flags.keys()].some((key2) => key2 !== "agent" && !(key2 === "json" && (list2 || inspect)) && !(key2 === "purpose" && action === "journey" && report === "list") && !(key2 === "env" && action === "journey" && report === "run") && !(key2 === "reviewed" && action === "evidence" && report === "plan")))
+    throw invalid4(usage2);
+  const project = await findProjectFile(d.cwd, (path3) => readFile20(path3, "utf8"));
+  if (!project || !record7(project.project) || !record7(project.project.product))
     throw invalid4("No product registry in the nearest praxis.yaml.");
   const root = await realpath6(project.dir);
-  const registry = project.project.product;
+  const { nodes, aliases } = registry(project.project.product);
+  const selected = nodes.get(slug2) ?? aliases.get(slug2);
+  if (!list2 && !selected)
+    throw new UsageError(`Unknown product: ${slug2}`, "Run praxis-agent product list.");
+  const args = words.slice(2);
+  let target = selected;
+  const purpose = flags.get("purpose");
+  const env = flags.get("env");
+  const options = [...purpose === undefined ? [] : ["--purpose", purpose], ...env === undefined ? [] : ["--env", env]];
+  if (selected && action === "journey" && (report === "show" || report === "run")) {
+    const key2 = args[2];
+    if (!key2 || args.length !== 3)
+      throw invalid4(usage2);
+    const split = key2.lastIndexOf("/");
+    const local = key2.slice(split + 1);
+    if (!local.trim() || [".", ".."].includes(local) || local.startsWith("-") || local.includes("\\"))
+      throw invalid4("Invalid journey ID: " + key2);
+    if (split >= 0) {
+      const prefix = key2.slice(0, split);
+      const full = nodes.has(prefix) ? prefix : selected.id + "/" + prefix;
+      target = nodes.get(full);
+      if (!target?.path || full !== selected.id && !full.startsWith(selected.id + "/"))
+        throw invalid4("Invalid journey for " + selected.id + ": " + key2);
+      args[2] = local;
+    }
+  }
+  const summary = ["show", "check"].includes(action) && args.length === 1 || action === "journey" && report === "list" && args.length === 2;
+  if (target && summary) {
+    const prefix = target.id + "/";
+    const subtree2 = [...nodes.values()].filter((n2) => n2.id === target.id || n2.id.startsWith(prefix));
+    if (subtree2.length > 1)
+      return aggregate(root, subtree2, [...args, ...options], d, flags.has("json"));
+  }
+  if (target && !target.path)
+    throw invalid4(usage2);
   const entries = [];
-  for (const [id, path3] of Object.entries(registry)) {
-    if (!/^[a-z][a-z0-9-]*$/.test(id) || id === "list" || typeof path3 !== "string" || !path3)
-      throw invalid4(`Invalid product registration: ${id}`);
-    if (!list2 && id !== slug2)
+  for (const { id: id2, path: path3 } of nodes.values()) {
+    if (!list2 && id2 !== target?.id)
       continue;
+    if (!path3) {
+      entries.push({ id: id2, studio: false });
+      continue;
+    }
     const dir = await inside4(root, path3);
     const manifest = await inside4(dir, "package.json");
-    const scripts = JSON.parse(await readFile19(manifest, "utf8")).scripts;
+    const scripts = JSON.parse(await readFile20(manifest, "utf8")).scripts;
     const studio = typeof scripts?.studio === "string" && !!scripts.studio.trim();
     if (!list2) {
+      const env2 = { ...withoutCredentialVariables(d.env), PRAXIS_PRODUCT_PATH: id2 };
       if (inspect) {
         const entry = await inside4(dir, "product/cli.mjs");
-        const args = [entry, ...words.slice(2)];
         if (flags.has("json"))
           args.push("--json");
         if (flags.has("reviewed"))
           args.push("--reviewed");
-        return spawnEngine(process.execPath, args, { cwd: d.cwd, env: withoutCredentialVariables(d.env) });
+        args.push(...options);
+        return spawnEngine(process.execPath, [entry, ...args], { cwd: d.cwd, env: env2 });
       }
       if (!studio)
-        throw invalid4(`Product ${id} has no studio script.`);
-      return spawnEngine("bun", ["run", "studio", ...words.slice(3).map((path4) => resolve28(d.cwd, path4))], { cwd: dir, env: withoutCredentialVariables(d.env) });
+        throw invalid4(`Product ${id2} has no studio script.`);
+      return spawnEngine("bun", ["run", "studio", ...words.slice(3).map((path4) => resolve30(d.cwd, path4))], { cwd: dir, env: env2 });
     }
-    entries.push({ id, path: path3, studio });
+    entries.push({ id: id2, path: path3, studio });
   }
-  if (!list2)
-    throw new UsageError(`Unknown product: ${slug2}`, "Run praxis-agent product list.");
-  d.io.out(flags.has("json") ? JSON.stringify(entries) : entries.map((e) => [e.id, e.path, e.studio ? "studio" : "-"].join("\t")).join(`
+  d.io.out(flags.has("json") ? JSON.stringify(entries) : entries.map((e) => [e.id, e.path ?? "-", e.studio ? "studio" : "-"].join("\t")).join(`
 `));
   return 0;
 }
 
 // src/layout.ts
-import { join as join35 } from "node:path";
+import { join as join37 } from "node:path";
 var AGENT_HOME_NAME = ".praxis-agent";
 function layoutOf2(home) {
-  const root = join35(home, AGENT_HOME_NAME);
-  const credentialsRoot = join35(root, "credentials");
+  const root = join37(home, AGENT_HOME_NAME);
+  const credentialsRoot = join37(root, "credentials");
   return {
     root,
     credentialsRoot,
-    workspacesFile: join35(root, "workspaces.json"),
-    indexFile: join35(root, "index.json"),
-    credentialDir: (id) => join35(credentialsRoot, id),
-    credentialFile: (id, env) => join35(credentialsRoot, id, `${env}.json`),
-    stateDir: (id) => join35(root, "state", id),
-    lastLogoutFile: (id, env) => join35(root, "state", id, `last-logout-${env}.json`)
+    workspacesFile: join37(root, "workspaces.json"),
+    indexFile: join37(root, "index.json"),
+    credentialDir: (id2) => join37(credentialsRoot, id2),
+    credentialFile: (id2, env) => join37(credentialsRoot, id2, `${env}.json`),
+    stateDir: (id2) => join37(root, "state", id2),
+    lastLogoutFile: (id2, env) => join37(root, "state", id2, `last-logout-${env}.json`)
   };
 }
 
@@ -118592,10 +121396,10 @@ function layoutOf2(home) {
 init_src();
 import { hostname as hostname3 } from "node:os";
 init_usage_error();
-var text3 = (v) => typeof v === "string" ? v : "";
+var text5 = (v) => typeof v === "string" ? v : "";
 var recordOf = (body) => {
   const b = body ?? {};
-  return { id: text3(b.id), name: text3(b.name), number: text3(b.identity_number), computer_id: typeof b.computer_id === "string" && b.computer_id ? b.computer_id : null };
+  return { id: text5(b.id), name: text5(b.name), number: text5(b.identity_number) };
 };
 var cancelled = () => new PraxisError({ code: "CANCELLED", message: "Login cancelled. Nothing was stored." });
 var yes = (answer) => /^y(es)?$/i.test((answer ?? "").trim());
@@ -118678,7 +121482,7 @@ async function login2(options, d) {
       const page = await identityRpc(config2, d.fetch, "identity.organization.list", { page_size: 100, ...cursor ? { page_token: cursor } : {} }, (await exchange()).access_token);
       for (const item of page.data)
         if (typeof item.id === "string")
-          out.push({ id: item.id, name: text3(item.name) });
+          out.push({ id: item.id, name: text5(item.name) });
       cursor = page.next_page_token ?? undefined;
     } while (cursor && out.length < 1000);
     return out;
@@ -118695,7 +121499,7 @@ async function login2(options, d) {
     const ref2 = named ? named.ref : fromBrowser.agent;
     const found = await locateAgent(ref2, { api: api2, organizations: async () => (await organizationsOf()).map((o) => o.id) }, "Check the identity number or id, and that you belong to the organization that holds the agent.");
     agent = recordOf(found.body);
-    organization = fromBrowser?.organization ?? found.organization ?? (await exchange()).claims.org ?? "";
+    organization = found.organization ?? (await exchange()).claims.org ?? "";
   } else if (io.tty) {
     const chosen = await pick(d, api2, organizationsOf);
     agent = chosen.agent;
@@ -118707,15 +121511,15 @@ async function login2(options, d) {
     throw new PraxisError({ code: "INVALID_RESPONSE", message: "The platform answered without an agent id." });
   if (!organization)
     throw new PraxisError({ code: "INVALID_RESPONSE", message: "Could not tell which organization holds the agent." });
-  if (named && approved && approved.agent !== `agent:${agent.id}`)
+  if (approved && approved.agent !== `agent:${agent.id}` && approved.agent !== agent.id)
     throw new UsageError(`The approval page approved ${approved.agent} for this code, not ${agent.id}, which is the agent you named. Nothing was stored.`, "Run `praxis-agent login --agent <the agent you meant>` and approve that agent on the page.");
-  if (!agent.computer_id)
-    throw new UsageError(`Agent ${agent.name || agent.id} has no platform computer.`, "A login is for the agent's platform computer (cmp_…). Give the agent a computer in Console, then run `praxis-agent login` again.");
+  if (approved && approved.organization !== organization)
+    throw new UsageError("The approval belongs to another organization. Nothing was stored.");
   await checkRebind(agent.id);
   const callerToken = (await exchange(organization)).access_token;
   let redeemed;
   try {
-    const created = await createIntent(config2, d.fetch, { agent: `agent:${agent.id}`, organizationId: organization, place: agent.computer_id }, callerToken);
+    const created = await createIntent(config2, d.fetch, { agent: `agent:${agent.id}`, organizationId: organization, place: "agent-cli", userCode: person.userCode }, callerToken);
     remember(created.code);
     redeemed = await redeemIntent(config2, d.fetch, created.code, callerToken, person.userCode);
   } catch (error) {
@@ -118728,6 +121532,8 @@ async function login2(options, d) {
     throw error;
   }
   remember(redeemed.token);
+  if (redeemed.organization_id !== organization)
+    throw new PraxisError({ code: "ORGANIZATION_MISMATCH", message: "The platform answered a session for another organization. It was not stored." });
   if (redeemed.subject !== `agent:${agent.id}`)
     throw new PraxisError({ code: "SUBJECT_MISMATCH", message: `The platform answered a session for ${redeemed.subject}, not for agent:${agent.id}. It was not stored.` });
   ensurePrivateDir(layout.root);
@@ -118779,10 +121585,10 @@ async function pick(d, api2, organizationsOf) {
   for (const org of organizations) {
     let page;
     for (let n2 = 0;n2 < 5; n2++) {
-      const reply = await api2("GET", `/agent/v1/agents?kind=assume&limit=100${page ? `&page=${encodeURIComponent(page)}` : ""}`, undefined, org.id);
-      if (reply.status >= 300)
+      const reply2 = await api2("GET", `/agent/v1/agents?kind=assume&limit=100${page ? `&page=${encodeURIComponent(page)}` : ""}`, undefined, org.id);
+      if (reply2.status >= 300)
         break;
-      const body = reply.body;
+      const body = reply2.body;
       for (const item of body?.data ?? [])
         rows2.push({ organization: org.id, organizationName: org.name, agent: recordOf(item) });
       page = body?.next_page ?? undefined;
@@ -118790,7 +121596,7 @@ async function pick(d, api2, organizationsOf) {
         break;
     }
   }
-  const label = (r) => `${r.agent.name || r.agent.id}${r.agent.number ? ` (${r.agent.number})` : ""} — ${r.organizationName || r.organization}${r.agent.computer_id ? "" : " — cannot be chosen: it has no platform computer"}`;
+  const label = (r) => `${r.agent.name || r.agent.id}${r.agent.number ? ` (${r.agent.number})` : ""} — ${r.organizationName || r.organization}`;
   if (rows2.length === 1) {
     io.err(`Found one agent: ${label(rows2[0])}`);
     const answer = await io.ask("Log this agent in? [y = yes, N = cancel, c = create a new agent instead] ");
@@ -118798,8 +121604,6 @@ async function pick(d, api2, organizationsOf) {
       return await createAgent2(d, api2, organizations);
     if (!yes(answer))
       throw cancelled();
-    if (!rows2[0].agent.computer_id)
-      throw new UsageError("That agent has no platform computer, so it cannot be logged in.", "Give the agent a computer in Console, or create a new agent.");
     return { agent: rows2[0].agent, organization: rows2[0].organization };
   }
   io.err("Choose the agent to log in:");
@@ -118817,10 +121621,6 @@ async function pick(d, api2, organizationsOf) {
     if (n2 === rows2.length + 1)
       return await createAgent2(d, api2, organizations);
     const row3 = rows2[n2 - 1];
-    if (!row3.agent.computer_id) {
-      io.err("That agent has no platform computer, so it cannot be logged in. Choose another.");
-      continue;
-    }
     return { agent: row3.agent, organization: row3.organization };
   }
 }
@@ -118839,10 +121639,10 @@ async function createAgent2(d, api2, organizations) {
   const name = (await io.ask("Name of the new agent: "))?.trim();
   if (!name)
     throw cancelled();
-  const reply = await api2("POST", "/agent/v1/agents", { kind: "assume", name }, org.id);
-  if (reply.status >= 300)
-    throw new PraxisError({ code: "CREATE_FAILED", message: `The platform did not create the agent (HTTP ${reply.status}${reply.body?.error?.message ? `: ${reply.body.error.message}` : ""}).` });
-  const agent = recordOf(reply.body);
+  const reply2 = await api2("POST", "/agent/v1/agents", { kind: "assume", name }, org.id);
+  if (reply2.status >= 300)
+    throw new PraxisError({ code: "CREATE_FAILED", message: `The platform did not create the agent (HTTP ${reply2.status}${reply2.body?.error?.message ? `: ${reply2.body.error.message}` : ""}).` });
+  const agent = recordOf(reply2.body);
   io.err(`Created ${agent.name || agent.id}${agent.number ? ` (${agent.number})` : ""}.`);
   return { agent, organization: org.id };
 }
@@ -118874,8 +121674,8 @@ function loginTool(ports) {
   const start = (options) => {
     const lines = [];
     let opened = () => {};
-    const code2 = new Promise((resolve29) => {
-      opened = resolve29;
+    const code2 = new Promise((resolve31) => {
+      opened = resolve31;
     });
     const end = ports.run(options, (line) => lines.push(line), () => opened()).then(() => ({ ok: true }), (error) => ({ ok: false, reason: [error instanceof Error ? error.message : String(error), error?.hint].filter(Boolean).join(`
 `) }));
@@ -120634,7 +123434,7 @@ Actions:
 - attach {target} — run this session's tools on another machine, such as a Change's cloud workspace: target is the change id (e.g. docs/my-change) or the workspace id (e.g. wsu_abc123). From then on bash, read, write, edit, glob, grep, background tasks and codemode all run there, in the workspace's repository, until you detach; your own Computer is left untouched. A workspace that is still starting or setting up is not waited for (only about 3 seconds): the answer at once says which step it is at and since when, and that a letter 「工作区 … 可挂载」 says when to attach. Create the change, do other work, and attach only after that letter.
 - detach — return to your own Computer.
 
-The two machines do not share files: commit with git on the workspace, detach, then push and open the pull request from the main session with \`praxis.devops.units.push\` and \`praxis.devops.changes.openPullRequest\` (the workspace's own login is read-only: \`praxis devops change push\` and \`change pr\` answer 403 there). Only one session can be attached to a workspace at a time, and attaching to another workspace releases the first. Over the Praxis MCP the session is the call's \`shell\`: attach with a \`shell\` handle and pass the same \`shell\` on every later call (a call without it runs on your own computer, and an attach without it is refused); parallel sub-agents each pass their own \`shell\`. To make a change and its workspace in the first place, and for the whole path from there to a merged pull request, load the develop-with-devops skill before attaching.`,
+The two machines do not share files: commit with git on the workspace, detach, then push and open the pull request from the main session with \`praxis.devops.units.push\` and \`praxis.devops.changes.openPullRequest\` (the workspace's own login is read-only: \`praxis devops change push\` and \`change pr\` answer 403 there). Only one session can be attached to a workspace at a time, and attaching to another workspace releases the first. Over the Praxis MCP the session is the call's \`shell\`: attach with a \`shell\` handle and pass the same \`shell\` on every later call (a call without it runs on your own computer, and an attach without it is refused); parallel sub-agents each pass their own \`shell\`.`,
       inputSchema: {
         type: "object",
         properties: {
@@ -121599,7 +124399,7 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.1+plugin.0.5.27";
+var VERSION = "0.2.2+plugin.0.5.28";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
 }
@@ -121627,7 +124427,7 @@ function parse8(argv) {
       flags.set(name, "true");
       continue;
     }
-    if (!VALUE_FLAGS.has(name))
+    if (!VALUE_FLAGS.has(name) && !((name === "purpose" || name === "env") && words[0] === "product"))
       throw new UsageError(`Unknown option --${name}`, "Run `praxis-agent help`.");
     const value = inline ?? argv[++i2];
     if (value === undefined)
@@ -121636,7 +124436,7 @@ function parse8(argv) {
   }
   return { words, flags };
 }
-var OWN_COMMANDS = new Set(["review-trace", "login", "logout", "status", "mcp", "events", "memory", "recall", "consolidate", "auth", "product"]);
+var OWN_COMMANDS = new Set(["review-trace", "login", "logout", "status", "mcp", "events", "memory", "recall", "consolidate", "auth", "product", "secret"]);
 function splitOwnFlags(argv) {
   const rest = [];
   let agent;
@@ -121688,20 +124488,20 @@ class AgentBinding {
     const ref2 = this.ref();
     if (!ref2)
       return null;
-    const id = idOfRef(ref2.ref, readIndex(this.layout));
-    if (id)
-      this.frozenId = id;
-    return id;
+    const id2 = idOfRef(ref2.ref, readIndex(this.layout));
+    if (id2)
+      this.frozenId = id2;
+    return id2;
   }
 }
 function agentsOnThisMachine(layout) {
   try {
-    return readdirSync4(layout.credentialsRoot);
+    return readdirSync5(layout.credentialsRoot);
   } catch {
     return [];
   }
 }
-async function run9(d) {
+async function run10(d) {
   const secrets = [];
   try {
     return await dispatch(d, secrets);
@@ -121720,51 +124520,62 @@ function exitCodeOf(error) {
   return code2 === "NOT_LOGGED_IN" || code2 === "CREDENTIAL_REFUSED" ? 2 : 1;
 }
 async function dispatch(d, secrets) {
-  const first = splitOwnFlags(d.argv).rest.find((a) => !a.startsWith("-"));
-  const own = first === undefined || OWN_COMMANDS.has(first) || first === "help" && splitOwnFlags(d.argv).rest.length === 1;
-  const hasVersion = d.argv.includes("--version") || d.argv.includes("-v");
+  const cut2 = d.argv.indexOf("--");
+  const prefix = cut2 < 0 ? d.argv : d.argv.slice(0, cut2);
+  const local = splitOwnFlags(prefix);
+  const secret2 = local.rest[0] === "secret";
+  const rest = cut2 < 0 || secret2 ? local.rest : splitOwnFlags(d.argv).rest;
+  const first = rest.find((a) => !a.startsWith("-"));
+  const own = first === undefined || OWN_COMMANDS.has(first) || first === "help" && rest.length === 1;
+  const hasVersion = !secret2 && (d.argv.includes("--version") || d.argv.includes("-v"));
   if (!own && !hasVersion)
     return await shared2(d, secrets);
-  const { words, flags } = parse8(d.argv);
+  if (secret2 && (prefix.at(-1) === "--agent" || local.agent?.trim() === "" || local.agent?.startsWith("-")))
+    throw new UsageError("--agent needs a value", "praxis-agent secret --help");
+  const { words, flags } = parse8(secret2 ? ["secret"] : d.argv);
   if (flags.has("version")) {
     d.io.out(VERSION);
     return 0;
   }
-  const command = words[0];
-  if (command === "product")
+  const command2 = words[0];
+  if (command2 === "product")
     return product(words, flags, d);
-  if (flags.has("help") || command === undefined || command === "help") {
+  if (flags.has("help") || command2 === undefined || command2 === "help") {
     d.io.out(HELP.trimEnd());
-    return command === undefined && !flags.has("help") ? 2 : 0;
+    return command2 === undefined && !flags.has("help") ? 2 : 0;
   }
   const platform = Object.fromEntries(["PRAXIS_ENV", "PRAXIS_API_URL", "PRAXIS_ACCOUNT_URL", "PRAXIS_GATEWAY_URL"].map((k) => [k, d.env[k]]));
   const config2 = environment(platform);
   const layout = layoutOf2(d.home);
-  const remember = (secret2) => {
-    secrets.push(secret2);
+  const remember = (secret3) => {
+    secrets.push(secret3);
   };
-  const agentFlag = flags.get("agent");
-  if (command === "login") {
+  const agentFlag = secret2 ? local.agent : flags.get("agent");
+  if (command2 === "login") {
     const named = agentFlag ?? words[1];
     await login2({ ...named ? { agent: named } : {}, rebind: flags.has("rebind"), relogin: flags.has("relogin") }, { config: config2, layout, fetch: d.fetch, now: d.now, wait: d.wait, openBrowser: d.openBrowser, io: d.io, env: d.env, cwd: d.cwd, home: d.home, secrets, ...d.fs ? { fs: d.fs } : {} });
     return 0;
   }
-  if (command === "status") {
+  if (command2 === "status") {
     status(d, layout, config2.env, flags.has("json"));
     return 0;
   }
-  const lazy = command === "mcp";
+  const lazy = command2 === "mcp";
   const binding = new AgentBinding(agentFlag, d, layout, lazy);
   const session = new AgentSession({ config: config2, layout, fetch: d.fetch, now: d.now, remember, agentId: () => binding.id(), ref: () => binding.ref()?.ref ?? null });
+  if (secret2) {
+    const args = local.rest.slice(1).concat(cut2 < 0 ? [] : d.argv.slice(cut2));
+    return localSecret(args, d, config2.apiUrl, () => session.headers());
+  }
   const needAgent = () => {
     if (!binding.ref())
-      throw noAgentError(knownAgentsText(layout, config2.env, (id) => {
-        const t = loadTokens(layout.credentialFile(id, config2.env));
-        return t !== null && refusalFor(t, id) === null;
+      throw noAgentError(knownAgentsText(layout, config2.env, (id2) => {
+        const t = loadTokens(layout.credentialFile(id2, config2.env));
+        return t !== null && refusalFor(t, id2) === null;
       }, agentsOnThisMachine(layout)));
     return session.requireId();
   };
-  if (command === "review-trace") {
+  if (command2 === "review-trace") {
     const host = words[1], sid = flags.get("session");
     if (host === "native" && sid && flags.get("cut")) {
       const report2 = nativeReport(sid, flags.get("cut"), flags.get("cloud"));
@@ -121773,32 +124584,32 @@ async function dispatch(d, secrets) {
     }
     if (host !== "codex" && host !== "claude" || !sid)
       throw new UsageError("Specify host and session", "praxis-agent review-trace codex --session ID");
-    const report = reviewReport(join36(layout.stateDir(needAgent()), "host-sync"), config2.env, host, sid, flags.get("transcript"), flags.get("cloud"), flags.get("request"));
+    const report = reviewReport(join38(layout.stateDir(needAgent()), "host-sync"), config2.env, host, sid, flags.get("transcript"), flags.get("cloud"), flags.get("request"));
     const configIssue = !goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE) ? "disabled" : !readIndex(layout)[needAgent()]?.organization_id ? "no_organization" : !loadTokens(layout.credentialFile(needAgent(), config2.env)) ? "no_login" : undefined;
     if (configIssue)
       report.decision = configIssue;
     d.io.out(JSON.stringify(report));
     return flags.has("check") && report.decision !== "verified" ? 1 : 0;
   }
-  if (command === "logout") {
-    const id = needAgent();
-    const file2 = layout.credentialFile(id, config2.env);
+  if (command2 === "logout") {
+    const id2 = needAgent();
+    const file2 = layout.credentialFile(id2, config2.env);
     const had = loadTokens(file2) !== null;
     if (had) {
-      recordLastLogout(file2, "logout", d.now, layout.lastLogoutFile(id, config2.env));
+      recordLastLogout(file2, "logout", d.now, layout.lastLogoutFile(id2, config2.env));
       try {
         const ended = await session.revokeOwnLogin();
-        d.io.err(ended > 0 ? `Ended this login of ${id} on the platform.` : `The login of ${id} had already ended on the platform.`);
+        d.io.err(ended > 0 ? `Ended this login of ${id2} on the platform.` : `The login of ${id2} had already ended on the platform.`);
       } catch (error) {
-        d.io.err(`The platform session of ${id} was not ended: ${error instanceof Error ? error.message : String(error)}. The credential was removed here anyway.`);
+        d.io.err(`The platform session of ${id2} was not ended: ${error instanceof Error ? error.message : String(error)}. The credential was removed here anyway.`);
       }
     }
     await createCredentialStore({ env: config2.env, file: file2, gitignore: false }).delete();
     const workspaces = readWorkspaces2(layout);
-    const kept = Object.fromEntries(Object.entries(workspaces).filter(([, agent]) => agent !== id));
+    const kept = Object.fromEntries(Object.entries(workspaces).filter(([, agent]) => agent !== id2));
     if (Object.keys(kept).length !== Object.keys(workspaces).length)
       writeWorkspaces(layout, kept);
-    d.io.out(had ? `Logged out ${id} (${config2.env}). Its workspaces are unbound.` : `${id} was not logged in (${config2.env}).`);
+    d.io.out(had ? `Logged out ${id2} (${config2.env}). Its workspaces are unbound.` : `${id2} was not logged in (${config2.env}).`);
     return 0;
   }
   const shell = (agent) => ({
@@ -121812,8 +124623,17 @@ async function dispatch(d, secrets) {
     cli: "praxis-agent",
     io: d.shell
   });
-  if (command === "mcp") {
-    const ports = { ...shell(""), get agent() {
+  if (command2 === "mcp") {
+    const ports = { ...shell(""), reflectRoots: () => {
+      if (!goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE) || config2.env !== "production" && d.env.PRAXIS_ENV !== "develop")
+        return;
+      const organization = readIndex(layout)[binding.id() ?? ""]?.organization_id;
+      return organization ? {
+        organization,
+        codex: join38(d.env.CODEX_HOME || join38(d.home, ".codex"), "sessions"),
+        claude: join38(d.env.CLAUDE_CONFIG_DIR || join38(d.home, ".claude"), "projects")
+      } : undefined;
+    }, get agent() {
       return binding.id() ?? binding.ref()?.ref ?? "unresolved";
     }, get stateDir() {
       return layout.stateDir(binding.id() ?? "_unresolved");
@@ -121860,15 +124680,15 @@ If the login has ended, call the login tool.`,
       }
     });
   }
-  if (command === "events" && words[1] === "wait") {
-    const id = needAgent();
+  if (command2 === "events" && words[1] === "wait") {
+    const id2 = needAgent();
     session.stored();
-    return await runEventsWaitShell(shell(id), { timeoutRaw: flags.get("timeout"), sessionRaw: flags.get("session"), command: "praxis-agent events wait" });
+    return await runEventsWaitShell(shell(id2), { timeoutRaw: flags.get("timeout"), sessionRaw: flags.get("session"), command: "praxis-agent events wait" });
   }
-  if (command === "events" && words[1] === "channel") {
-    const id = needAgent();
+  if (command2 === "events" && words[1] === "channel") {
+    const id2 = needAgent();
     session.stored();
-    return await runChannelShell(shell(id));
+    return await runChannelShell(shell(id2));
   }
   const memoryOptions = {
     hook: flags.get("hook"),
@@ -121882,36 +124702,36 @@ If the login has ended, call the login tool.`,
     evidence: flags.get("evidence"),
     supersedes: flags.get("supersedes")
   };
-  if (command === "memory" && memoryOptions.hook !== undefined) {
+  if (command2 === "memory" && memoryOptions.hook !== undefined) {
     const out = [];
     const err2 = [];
-    const captured = { ...d.shell, stdout: (text4) => {
-      out.push(text4);
-    }, stderr: (text4) => {
-      err2.push(text4);
+    const captured = { ...d.shell, stdout: (text6) => {
+      out.push(text6);
+    }, stderr: (text6) => {
+      err2.push(text6);
     } };
     let emitted;
     let failure2;
     let code2 = 1;
     try {
-      const id = needAgent();
+      const id2 = needAgent();
       session.stored();
       const codex2 = d.env.PRAXIS_CODEX_HOOK === "1";
       const claude2 = d.env.PRAXIS_CLAUDE_HOOK === "1";
       const goalHooks = goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE);
       if (claude2 && !codex2 && !goalHooks && (memoryOptions.hook === "UserPromptSubmit" || memoryOptions.hook === "PreCompact"))
         return 0;
-      const organization = goalHooks && codex2 !== claude2 ? readIndex(layout)[id]?.organization_id : undefined;
-      const hostBinding = organization ? codex2 ? { host: "codex", organization, sessions: join36(d.env.CODEX_HOME || join36(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
+      const organization = goalHooks && codex2 !== claude2 ? readIndex(layout)[id2]?.organization_id : undefined;
+      const hostBinding = organization ? codex2 ? { host: "codex", organization, sessions: join38(d.env.CODEX_HOME || join38(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
       code2 = await runMemoryShell({
-        ...shell(id),
+        ...shell(id2),
         io: captured,
         hostBinding,
         handoff: (fn) => {
           emitted = fn;
         },
-        observationRoot: hostBinding && (config2.env === "production" || d.env.PRAXIS_ENV === "develop") ? hostBinding.host === "codex" ? hostBinding.sessions : join36(d.env.CLAUDE_CONFIG_DIR || join36(d.home, ".claude"), "projects") : undefined
-      }, command, memoryOptions);
+        observationRoot: hostBinding && (config2.env === "production" || d.env.PRAXIS_ENV === "develop") ? hostBinding.host === "codex" ? hostBinding.sessions : join38(d.env.CLAUDE_CONFIG_DIR || join38(d.home, ".claude"), "projects") : undefined
+      }, command2, memoryOptions);
     } catch (error) {
       failure2 = error;
       err2.push(error instanceof Error ? error.message : String(error));
@@ -121933,12 +124753,12 @@ If the login has ended, call the login tool.`,
     d.shell.stderr(`praxis-agent: ${String(redact(line, secrets))}`);
     return 0;
   }
-  if (command === "memory" || command === "recall" || command === "consolidate") {
-    const id = needAgent();
+  if (command2 === "memory" || command2 === "recall" || command2 === "consolidate") {
+    const id2 = needAgent();
     session.stored();
-    return await runMemoryShell(shell(id), command, memoryOptions);
+    return await runMemoryShell(shell(id2), command2, memoryOptions);
   }
-  if (command === "auth" && words[1] === "header") {
+  if (command2 === "auth" && words[1] === "header") {
     d.io.out(JSON.stringify(await session.headers()));
     return 0;
   }
@@ -121960,9 +124780,9 @@ async function shared2(d, secrets) {
     },
     agentId: () => binding.id(),
     ref: () => binding.ref()?.ref ?? null,
-    unresolved: () => binding.ref() ? null : noAgentError(knownAgentsText(layout, config2.env, (id) => {
-      const t = loadTokens(layout.credentialFile(id, config2.env));
-      return t !== null && refusalFor(t, id) === null;
+    unresolved: () => binding.ref() ? null : noAgentError(knownAgentsText(layout, config2.env, (id2) => {
+      const t = loadTokens(layout.credentialFile(id2, config2.env));
+      return t !== null && refusalFor(t, id2) === null;
     }, agentsOnThisMachine(layout)))
   });
   const profile = agentProfile(session);
@@ -121982,18 +124802,18 @@ function status(d, layout, env, json) {
   const index = readIndex(layout);
   const workspaces = readWorkspaces2(layout);
   const ids = [...new Set([...Object.keys(index), ...agentsOnThisMachine(layout)])].sort();
-  const rows2 = ids.map((id) => {
-    const file2 = layout.credentialFile(id, env);
+  const rows2 = ids.map((id2) => {
+    const file2 = layout.credentialFile(id2, env);
     const stored = existsSync12(file2) ? loadTokens(file2) : null;
-    const state = stored === null ? "logged out" : refusalFor(stored, id) !== null ? "credential refused" : "logged in";
+    const state = stored === null ? "logged out" : refusalFor(stored, id2) !== null ? "credential refused" : "logged in";
     return {
-      agent: id,
-      number: index[id]?.number ?? null,
-      name: index[id]?.name ?? null,
-      organization: index[id]?.organization_id ?? null,
+      agent: id2,
+      number: index[id2]?.number ?? null,
+      name: index[id2]?.name ?? null,
+      organization: index[id2]?.organization_id ?? null,
       environment: env,
       state,
-      workspaces: Object.entries(workspaces).filter(([, agent]) => agent === id).map(([dir]) => dir)
+      workspaces: Object.entries(workspaces).filter(([, agent]) => agent === id2).map(([dir]) => dir)
     };
   });
   if (json) {
@@ -122023,12 +124843,12 @@ function realDeps(argv) {
     home: process.env.HOME || homedir6(),
     fetch: wrapped,
     now: () => Date.now(),
-    wait: (ms) => new Promise((resolve29) => setTimeout(resolve29, ms)),
+    wait: (ms) => new Promise((resolve31) => setTimeout(resolve31, ms)),
     openBrowser: async (url) => {
       if (!tty && argv[0] !== "mcp")
         return;
       try {
-        spawn9(process.platform === "darwin" ? "open" : "xdg-open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+        spawn10(process.platform === "darwin" ? "open" : "xdg-open", [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
       } catch {}
     },
     io: {
@@ -122041,17 +124861,17 @@ function realDeps(argv) {
 `);
       },
       tty,
-      ask: (question) => new Promise((resolve29) => {
+      ask: (question) => new Promise((resolve31) => {
         const rl = createInterface2({ input: process.stdin, output: process.stderr, terminal: true });
-        let answered3 = false;
+        let answered4 = false;
         rl.question(question, (answer) => {
-          answered3 = true;
+          answered4 = true;
           rl.close();
-          resolve29(answer);
+          resolve31(answer);
         });
         rl.once("close", () => {
-          if (!answered3)
-            resolve29(null);
+          if (!answered4)
+            resolve31(null);
         });
       })
     },
@@ -122059,11 +124879,11 @@ function realDeps(argv) {
   };
 }
 if (true) {
-  process.exit(await run9(realDeps(process.argv.slice(2))));
+  process.exit(await run10(realDeps(process.argv.slice(2))));
 }
 export {
   splitOwnFlags,
-  run9 as run,
+  run10 as run,
   realDeps,
   parse8 as parse,
   goalHooksEnabled,
