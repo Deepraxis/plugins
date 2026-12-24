@@ -13,6 +13,16 @@
             "timeout": 40
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/reflect.mjs\" hint",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -46,6 +56,28 @@
             "type": "command",
             "command": "PRAXIS_CLAUDE_HOOK=1 \"${CLAUDE_PLUGIN_ROOT}/bin/praxis-agent\" memory --hook PreToolUse >/dev/null 2>&1 || true",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "i=$(cat); case \"$i\" in *'praxis-agent:reflect'*) printf %s \"$i\" | node \"${CLAUDE_PLUGIN_ROOT}/reflect.mjs\" guard;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^praxis-agent:reflect$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/reflect.mjs\" brief",
+            "timeout": 10
           }
         ]
       }

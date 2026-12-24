@@ -28948,7 +28948,7 @@ var init_flag_registry_generated = __esm(() => {
     "billing-partition-v2-shadow": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_21c288f3-a4de-4c0b-9082-ae2022a78c9a", ticket: 8635, expires: "2027-01-15" },
     "billing-rollup-customer-backfill": { kind: "OPS", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
     "catalog-prices-from-billing": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 3496, expires: "2027-01-15" },
-    "channel-session-host-8133": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 8143, expires: "2026-12-24" },
+    "channel-session-host-8133": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 8143, expires: "2026-12-26" },
     "cold-tier-disk-snapshot": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7755, expires: "2026-12-29" },
     "computer-declared-packages": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_722936e3-7dc8-4fe5-8dfa-93a1c0ee2e46", ticket: 4913, expires: "2026-12-22" },
     "computer-elastic-home-disk": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_90d7aa5d-49f7-493a-a7f1-30e3c2e491a1", ticket: 7029, expires: "2026-12-27" },
@@ -28974,6 +28974,7 @@ var init_flag_registry_generated = __esm(() => {
     "host-machine-panel": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-26" },
     "host-realtime-bootstrap": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-27" },
     "iam-member-identity": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_70a2b695-2658-4aac-ba22-798bb3401d7c", ticket: 4105, expires: "2027-01-15" },
+    "identity-access-methods": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_430d6fc4-b87c-4f3a-9b8c-628ee10b4f71", ticket: 8748, expires: "2027-01-31" },
     "identity-directory-from-agent": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_d4116b79-12aa-4bed-becf-335770fe87ae", ticket: 7556, expires: "2027-01-15" },
     "idle-change-abandon": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_dfdc3d7a-9746-493d-a34e-e2cd79c8a88b", ticket: 7825, expires: "2026-12-25" },
     "independent-review-8271": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_299aedee-e69f-4105-8d87-0b201df6fe96", ticket: 8271, expires: "2026-12-23" },
@@ -29013,7 +29014,8 @@ var init_flag_registry_generated = __esm(() => {
     "spot-image-build-port": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_da897ddb-c7d1-4870-8e01-230943a6921a", ticket: 4981, expires: "2026-12-30" },
     "strict-query-params": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ef778725-6efa-4c87-90c0-b1d89bc04c6a", ticket: 7484, expires: "2027-01-05" },
     "usage-group-by-end-user": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_123ec843-0610-42ed-a7d2-f10fe2197b25", ticket: 6386, expires: "2026-12-22" },
-    "volume-release-checkpoint": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-28" }
+    "volume-release-checkpoint": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "usr_rv860m7z9h8szkgma56cd14n", ticket: null, expires: "2026-12-28" },
+    "weixin-channel": { kind: "RELEASE", type: "BOOLEAN", default: false, owner: "agent_ebe8605d-0416-4041-b37f-d677be17b91b", ticket: 8751, expires: "2026-12-31" }
   };
 });
 
@@ -29044,15 +29046,11 @@ function scanFlags(files, registry) {
   const registryFile = production.find((f) => f.path.endsWith("flag-registry.generated.ts"));
   const isRegistryFile = (file2) => file2 === registryFile || registryFile === undefined && file2.path.endsWith("flag-registry.generated.ts");
   const add = (file2, offset2, message2) => issues.push({ file: file2.path, line: lineOf(file2.text, offset2), message: message2 });
-  const keyPatterns = [...registered].map((key2) => ({
-    key: key2,
-    literal: new RegExp(`(?:"|')${key2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:"|')`)
-  }));
+  const anyKey = registered.size === 0 ? undefined : new RegExp(`["'](${[...registered].map((key2) => key2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=["'])`, "g");
   const referencedKeysIn = (file2) => {
-    for (const { key: key2, literal: literal2 } of keyPatterns) {
-      if (file2.text.includes(key2) && literal2.test(file2.text))
-        referenced.add(key2);
-    }
+    if (anyKey)
+      for (const m of file2.text.matchAll(anyKey))
+        referenced.add(m[1]);
   };
   for (const f of production) {
     const countsAsReference = !isTest(f.path) && !isRegistryFile(f);
@@ -31523,33 +31521,33 @@ var init_deploy_selected = __esm(() => {
 var reviewedConfigs;
 var init_isolated_config_manifest = __esm(() => {
   reviewedConfigs = {
-    "integration/apps/account": { sha256: "aef6eb8321d34b3d16b61ea6bf2958cbab0c9f96183827c53e8531118727137b" },
-    "integration/apps/admin": { sha256: "599e50058da4e8cf005a5bbae6063c040098a7c49d52fef4462ec2f7a8682a82" },
+    "integration/apps/account": { sha256: "bd643bd81b733fc18fd2e9045b70187a98381a9466f4d8418152f6fef630ff5c" },
+    "integration/apps/admin": { sha256: "c15dcf1a75db027f807c582f877ac6ad33dc81305a0e22770b210c636d1424c7" },
     "integration/apps/api": { sha256: "aa8c7bd286243c81c40da2461f726f0b422b3aa83ecf382c77b4a6a1f0565203" },
     "integration/apps/blog": { sha256: "823f578ebedabc2f0765399e976288307f684fc75b57f7ba89b7d288247c7225" },
     "integration/apps/cdn": { sha256: "1bf911a21ed59d3088aeb0f4929cf6637132eee9732abe5e2def1b518d508c60" },
-    "integration/apps/console-agents": { sha256: "2dd61ee90cf90acbda4dcfecda890ad2cd78aec92be3b2c910433b0e615093f2" },
-    "integration/apps/console-automation": { sha256: "887e008fc583761423d2138ebcb4cb8929245ad36fb251fcac5300d27f7d9f8c" },
-    "integration/apps/console-canvas": { sha256: "fda39d13f49b8fb728b0626be5dfda2c821508d95b84f9dc3459cc59cff3203b" },
-    "integration/apps/console-cognition": { sha256: "ca46ce6d344627a88997b435468947d9aa022d158d96cf9c49aa6a52ade155a6" },
-    "integration/apps/console-core": { sha256: "0dc3f7e7095e720010f5c1aea37b813cc76b8f629b11965ae59eb1f9cff0e0f8" },
-    "integration/apps/console-cut": { sha256: "b5bb74731d77dcd613a6698f15ba12600a10891e0666b23cc3726406d820c289" },
-    "integration/apps/console-data": { sha256: "fdefb59efdee0c874854a80a98fbeb33417d4db6552e7b2d05bda6bc4b25fcf2" },
-    "integration/apps/console-models": { sha256: "46b2a0aec1ebbc297e2c8ab3d9c778ec7ca1bf27b21390e4e4f55b3eae528038" },
-    "integration/apps/console-preview": { sha256: "4b5135c8b49addf8ceb8c1a433bb8faf5a160d95c9b6d457bac68059592d3442" },
-    "integration/apps/console-router": { sha256: "2819c8c49893151482da8f38875c6dad0ceaa0e0f3b22427bc92247ca3c76963" },
-    "integration/apps/console-tickets": { sha256: "e2a4af94793e15f0a6c6ebde3715d87b01b682ca29f81fe9f64fb0e94e7d3891" },
-    "integration/apps/console-workbench": { sha256: "7e5ddd0faa2bb48f9ae9bb785e68910b633412a0ace0ecb51f32697a6f8b6494" },
-    "integration/apps/docs": { sha256: "ed90ee42a3554efc4c6718dda7ab4d77b75e08ac8b0860f059cbbd738c086e2e" },
+    "integration/apps/console-agents": { sha256: "90e99fb94abf5f70fad5b481e9208b93e3f4bfbac857bd7a50f7d8e2b698e4ee" },
+    "integration/apps/console-automation": { sha256: "3cf603285191156742adfdbd0cb111ad770618b4b0f2692c6936367885f2fbdc" },
+    "integration/apps/console-canvas": { sha256: "f13bb7d78716a4b040437e4e641c16e7e77389ec445b5a85a665d897149bf5bf" },
+    "integration/apps/console-cognition": { sha256: "92b9bf9582276ab4ebf72a0ccc698d1d241e46bc2be6fb7b4c5bea7334d0f1d8" },
+    "integration/apps/console-core": { sha256: "701aab6a5de2fb83705de14109ca8f788fb8b80623884338b037b0c9bd157aa4" },
+    "integration/apps/console-cut": { sha256: "f42f7bdf0f5fa6677b222c01f6f383f21cd730f34af10c9f7d083e2d5e40a058" },
+    "integration/apps/console-data": { sha256: "81e7ea5a9a0ff5699bc1178f861d1477ded18ce7591a8c192efdb6e719a898b0" },
+    "integration/apps/console-models": { sha256: "1662b6393b8b69ce8a873a24817de8ca279e93290235e4cb220c21a12ffe098f" },
+    "integration/apps/console-preview": { sha256: "9b1fa3075c446841fd57957732ec01e329794f959afe6db1cc68572746a5dd94" },
+    "integration/apps/console-router": { sha256: "833de30a0c3499c5f3669e4af42cd7d223f5364280e1fba82cc767b1fffcc320" },
+    "integration/apps/console-tickets": { sha256: "cb02ec32a5e876237160c64a4fb2739c4369ddb6761e8bed3690b5ccc4377272" },
+    "integration/apps/console-workbench": { sha256: "13040622739d5860b2d81f9f9f0b1f7dd90e1558c772fd338ea7799b8d4bfe28" },
+    "integration/apps/docs": { sha256: "ae048531cefd30b4531690c40cbdae1668df0e6df8e52a7d6460f7876dd3cb2e" },
     "integration/apps/gateway": { sha256: "d267af7b4316eabad6502076f1ac424d969743c67eb28e1ce0c9120e4278dc6e" },
-    "integration/apps/pay": { sha256: "315e627ccd8efeae02a5961301691d6f9f797aa23e2eb4c8dab779190ff2109b" },
-    "integration/apps/praxis-advisor": { sha256: "8e6396ccca7b308dbd4641ebfc6a5b5d1fe08ba1fa0cdc021ada92729bc57b65" },
-    "integration/apps/praxis-work": { sha256: "d01f5b1c47d65f9fdfa7aa11146d9f88efcb5691b63e4671191d49c3e9a96595" },
-    "integration/apps/realtime": { sha256: "ebbbd017c1bd1220466009cd3c8d83db4ea1ab4ada14afa40fd0d75505b40d9e" },
-    "integration/apps/usercontent": { sha256: "f4fe43389a6e7ea42cc97f26ab611109306991fcaae81e8001805325b0432963" },
-    "integration/apps/www": { sha256: "b9a5785391381e8dff95b9bea9ddc3cf74099f94bf385187a5f04f28a8ea7669" },
+    "integration/apps/pay": { sha256: "0df21664861da566a1ddf46d5d1e9dacb501d8b05f4b7ba7488966b1661a305e" },
+    "integration/apps/praxis-advisor": { sha256: "91ae9996bc2b2155af3de905b4fc6ae9812663802100261d19ecee66a891af86" },
+    "integration/apps/praxis-work": { sha256: "3015dc2420ebbfbcd00e0faf5d46b3a95282d389f6f86331598bf717b6fcf9a0" },
+    "integration/apps/realtime": { sha256: "eb037c96a9ae206309a98b9859d9f4443034adce3f88c386c75334218a3cd94c" },
+    "integration/apps/usercontent": { sha256: "a7c0a4645c02129e3e1952682e22bf19547f2f02cff9de01bb87206b6d204cc4" },
+    "integration/apps/www": { sha256: "9d6bb1dd5515f4d4e197f9eca63d61605acd82332e09df0f99e4b9b0b02336bb" },
     "integration/services/agent-channel": { sha256: "d1ea8a983b486c16510e41ddbe5cbd4523f2600514d11b1396fec7a087987694" },
-    "integration/services/agent": { sha256: "a9be9b32dd92cf722444021faea40293b43780ee197eea2f4423f00dc964f95a" },
+    "integration/services/agent": { sha256: "8b35ed88d7d783efa466b8a07c32ffb6534ef5582d14fec93f31030dc715baf6" },
     "integration/services/application-outbound": { sha256: "de5811138916544af9898ae60b712055cd53141f901dd352d26cb6ae8e3a82ac" },
     "integration/services/application-usage": { sha256: "78712264691861ffa4b71e7b341e7ee091f4c770c18d7b0cda86f122c751d2a0" },
     "integration/services/application": { sha256: "75826ded61b154a9f01f2f178d29dafd2b69386ef3378e7ec8b66589fc7a7633" },
@@ -31559,7 +31557,7 @@ var init_isolated_config_manifest = __esm(() => {
     "integration/services/canvas-render": { sha256: "cb2de43fa3cedcf0ced1289c91c18ae1afb396d4cc22a5a99694117e3214772c" },
     "integration/services/canvas-vectorize": { sha256: "e50f5ad100114df34f4b8e0d88132e373ca5fc6caec8136f2bcfcc671f1fa087" },
     "integration/services/canvas": { sha256: "ab9698c405d32e3eb184c1cf8f4a8857ea21d506d29cdf345d885c03581c4773" },
-    "integration/services/compute": { sha256: "3e30f87a8163604dbc95e57ba9a7f5e0b54ae3d9d14aaa5e58808f120eb66c9c" },
+    "integration/services/compute": { sha256: "6867d670cca0d8e9d77d88f287a6c5eda05b7e5a21ed1c47a69ae79bbe765bf3" },
     "integration/services/config": { sha256: "42a6e06cdae09f7a3be2659785835a36458feece6cf163a4be4c3768344b1da6" },
     "integration/services/content": { sha256: "24917d32fde168a2b5bc195721d9cf8041b51cea6d3fb616973612a239d66085" },
     "integration/services/crm": { sha256: "ea87a2c94c79c1150f89e765a35865ec9820fa086c145ee78c534daeb13d2bc3" },
@@ -31572,27 +31570,27 @@ var init_isolated_config_manifest = __esm(() => {
     "integration/services/file-us": { sha256: "8880afccc206b81effe57e83c68dc7b4d56cede67b5f94ef70ceb6b653be17cb" },
     "integration/services/file": { sha256: "7305a4d22eed6118415baaff67b0f2d9b561988c22c2a7fa7965ebb95cca86a0" },
     "integration/services/function": { sha256: "d00ab161720c9f592f9e4494cb545e327e2b1b1c3392987a73e6b2845126c943" },
-    "integration/services/identity": { sha256: "10b233c6576085e4b0a32f69629c83207556021a397fcec400ba77eb9024a0cf" },
+    "integration/services/identity": { sha256: "0afc604dec65b9d6af4e0e8cbce332f36be0896a47ffde08c2657525f02b87ba" },
     "integration/services/knowledge": { sha256: "2baf2af5cc1f978a53414b5ca43888edc8720d1a6793be44409543adf150cd94" },
     "integration/services/lakehouse": { sha256: "3587c305ea1f3ee301312376dd3a339f5f2704fd89dec36463ce0deb825c7d28" },
     "integration/services/media-streams": { sha256: "37ac6e3a1734e07dc91af95910f81dd3357a486348c135a369059f63d5927a07" },
     "integration/services/media": { sha256: "2b17d2961ab9a3d355a68e30bef8095ddf5f8bfebff2e577299d1309576c305b" },
-    "integration/services/meta": { sha256: "df8dd6fbcd9add138a5fbee3c9596ad832d0ccbcd5fc6735d362a44ff748ed18" },
-    "integration/services/notification": { sha256: "25de7499d2c990538a778f63954197fe36a4ad54a54e2bf5c3a07ffaae99e83c" },
+    "integration/services/meta": { sha256: "9cee89f0a716e34c23563606bb94d63a91dce206f0bd5460bfbd563f7da6685f" },
+    "integration/services/notification": { sha256: "5da0c53fab8cf4f6200de52e829aeaa985eb7bd673122c263932767d3867a32b" },
     "integration/services/ontology": { sha256: "e5ca3e4bae5ac1282d818a6a6258f66ad68a8c3bcbbbe0662ee5139b51738f70" },
     "integration/services/ops": { sha256: "f3c92e8b8dcec59fb7bef6ffabfa6f70ee48cfeafd5b8bfa306a44ee81a047c6" },
     "integration/services/registry": { sha256: "f961d3f5c08685cff674d0056aaf213b4aaa7a3c3e5381df9d2bd9be70a440d5" },
     "integration/services/router-text": { sha256: "fde5de0c04a48d55e03fd2a858f8dd84956525063aad6fb9122affd30b19efba" },
     "integration/services/router": { sha256: "785f080897b77cd60916dfb50d8fc797ec9973e2e818e4028767495a173059ef" },
     "integration/services/sandbox-network": { sha256: "ebfc64866ead396c4f8fef9d19a1cd47004b8ec7b255fcf6db55ae03d2a3538b" },
-    "integration/services/sandbox-sync": { sha256: "b341b0541bc98bd9ed6e7532fda8f56f6a0fcfba0d42d3f6be0d4b076b73503d" },
-    "integration/services/sandbox-volume": { sha256: "babdeca00ccbc43797ff6a41f3b60164eeeaa75d5204d4bc146b96985fd5d609" },
-    "integration/services/sandbox": { sha256: "362f00a5d585792241f919e663c63468c5a9693fade04cbd4c221af9d55d23c7" },
+    "integration/services/sandbox-sync": { sha256: "50ecafe0ec1bd598f4f1dd04d92c39aff038c20acd34f3e64ebfc60a5e1cb30d" },
+    "integration/services/sandbox-volume": { sha256: "6b9954392ac9f530a0462886ce2eb02b043fc9d667fd09b1479e1a5903b9dec8" },
+    "integration/services/sandbox": { sha256: "44b1d8abb6de69c675cab372abc4e8bb5ba3f57c788fe65b19308026084c8654" },
     "integration/services/search": { sha256: "4f7b98ecca1fedd2b25d5f2d8f32687a2dc29c6b5d78a48aa3245d5bd139b0db" },
     "integration/services/share": { sha256: "407a25de0726919fac1c7ef5b6478c8681c3a47271b1f508f91790c917bb6d9f" },
     "integration/services/studio-render": { sha256: "50e6a3c556dc82e529b7e20279e292c195cdfa3a09745fe68c2b5d18954387b4" },
     "integration/services/studio": { sha256: "ecb5dbc5831d5920525bf71a344778c31184465161570e46bb2593af18ea6b75" },
-    "integration/services/testbed": { sha256: "900fdc25962a0acab1b7a76b2892da8da6dce5554e73e49f9238b66997c71365" },
+    "integration/services/testbed": { sha256: "3fdd7886c0164023ea550b4b10221620180388c663f1e884fcc8b82c44670a90" },
     "integration/services/ticket": { sha256: "a8ad3dc3f30523c74e638bf63cbf34fbf4b9b866b03aaefa837414992989b04e" },
     "integration/services/vault": { sha256: "1182599846bc978262690df7061f6243a78d1a4af91b694bdd29295e53b49e6c" },
     "integration/services/watchdog": { sha256: "c13dc40a467729444222573c113f9abfab91bd12bc72bdcc0370d3f873875b30" },
@@ -31628,11 +31626,15 @@ function isolatedConfigDigest(target, environment2, wrangler) {
     return null;
   }
 }
-function isolatedConfigAllowed(target, environment2, wrangler) {
-  const approval = reviewedConfigs[environment2 + "/" + target]?.sha256;
+function reviewedConfigsAt(text4) {
+  const rows2 = [...(text4 ?? "").matchAll(/^\s*"([a-z0-9-]+\/[a-z0-9/-]+)":\s*\{\s*sha256:\s*"([0-9a-f]{64})"\s*\}/gm)];
+  return rows2.length === 0 ? reviewedConfigs : Object.fromEntries(rows2.map(([, key2, sha256]) => [key2, { sha256 }]));
+}
+function isolatedConfigAllowed(target, environment2, wrangler, reviewed = reviewedConfigs) {
+  const approval = reviewed[environment2 + "/" + target]?.sha256;
   return typeof approval === "string" && approval === isolatedConfigDigest(target, environment2, wrangler);
 }
-var record2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v), nonInheritable;
+var record2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v), nonInheritable, REVIEWED_CONFIGS_FILE = "apps/cli/src/devops/adapters/isolated-config-manifest.ts";
 var init_isolated_config = __esm(() => {
   init_isolated_config_manifest();
   nonInheritable = new Set([
@@ -32410,8 +32412,6 @@ async function isolatedChannels(ctx, ports, phase) {
   const label = environment2 + " " + target;
   const files = {};
   for (const file2 of declarations) {
-    if (await ports.read(dir + "/registrations/" + file2) !== null)
-      throw new Error(label + ": unexpected shared registration");
     const text5 = await ports.read(root + "/" + target + "/" + file2);
     if (text5 === null)
       continue;
@@ -32430,15 +32430,16 @@ async function isolatedChannels(ctx, ports, phase) {
       throw new Error(label + ": stale channel report");
     return [];
   }
-  if (!record5(policy) || Object.keys(policy).some((key2) => !["archiveOnly", "localAssets", "unusedArtifacts", "viteBuild"].includes(key2)) || !Array.isArray(policy.archiveOnly) || policy.archiveOnly.length !== names2.length || names2.some((file2) => !policy.archiveOnly.includes(file2))) {
-    throw new Error(label + ": missing or mismatched archiveOnly policy in deployment-channels.json");
+  if (policy !== undefined && (!record5(policy) || Object.keys(policy).some((key2) => !["archiveOnly", "localAssets", "unusedArtifacts", "viteBuild"].includes(key2)))) {
+    throw new Error(label + ": invalid policy in deployment-channels.json");
   }
-  const notes = names2.map((name) => name + " archived only, not published");
+  const rules = record5(policy) ? policy : {};
+  const notes = names2.filter((name) => !registrations.includes(name)).map((name) => name + " archived only, not published");
   const artifacts = names2.includes("cdn-artifacts.json");
-  const vite = policy.viteBuild === undefined ? null : viteBuildOf(policy);
-  if (policy.viteBuild !== undefined && vite === null)
+  const vite = rules.viteBuild === undefined ? null : viteBuildOf(policy);
+  if (rules.viteBuild !== undefined && vite === null)
     throw new Error(label + ": invalid viteBuild policy");
-  if ((zone && vite === null) !== !!policy.localAssets || artifacts !== !!policy.unusedArtifacts)
+  if ((zone && vite === null) !== !!rules.localAssets || artifacts !== !!rules.unusedArtifacts)
     throw new Error(label + ": missing or stale CDN policy");
   if (zone || artifacts || vite !== null) {
     const wrangler = parseJsonc2(await ports.read(root + "/" + target + "/wrangler.jsonc") ?? "{}");
@@ -32454,13 +32455,13 @@ async function isolatedChannels(ctx, ports, phase) {
         notes.push("the vite build names the assets directory, not the reviewed assets.directory");
       notes.push("vite build deploys its generated configuration after comparison with the reviewed one" + (zone ? ", CDN not published" : ""));
     } else if (zone) {
-      const rule = policy.localAssets;
+      const rule = rules.localAssets;
       if (!record5(rule) || rule.main !== main3 || typeof rule.directory !== "string" || !rule.directory || field(field(selected, "assets"), "directory") !== rule.directory)
         throw new Error(label + ": CDN assets required");
       notes.push("local Worker assets only, CDN not published");
     }
     if (artifacts) {
-      const rule = policy.unusedArtifacts;
+      const rule = rules.unusedArtifacts;
       if (!record5(rule) || rule.main !== main3 || !Array.isArray(rule.keys) || JSON.stringify(rule.keys) !== JSON.stringify(readCdnArtifacts(files["cdn-artifacts.json"]).map((item) => item.key))) {
         throw new Error(label + ": CDN artifacts required");
       }
@@ -32476,12 +32477,59 @@ async function isolatedChannels(ctx, ports, phase) {
     ports.out(label + ": " + note);
   return notes;
 }
-var declarations, record5 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), field = (obj, key2) => record5(obj) && Object.hasOwn(obj, key2) ? obj[key2] : undefined;
+var registrations, declarations, record5 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), field = (obj, key2) => record5(obj) && Object.hasOwn(obj, key2) ? obj[key2] : undefined;
 var init_isolated_channels = __esm(() => {
   init_src2();
   init_cdn();
   init_isolated_redirect();
-  declarations = ["events.schema.json", "ontology.types.json", "config.schema.json", "lake.schema.json", "cdn-artifacts.json"];
+  registrations = ["events.schema.json", "ontology.types.json", "config.schema.json", "lake.schema.json"];
+  declarations = [...registrations, "cdn-artifacts.json"];
+});
+
+// ../cli/src/devops/adapters/isolated-registrations.ts
+function namespacesOf(block) {
+  return record6(block) && Array.isArray(block.kv_namespaces) ? block.kv_namespaces.filter(record6) : [];
+}
+function receiverOf(configs, environment2, file2) {
+  const { store: store2, reader, queue } = RECEIVERS[file2];
+  const blockOf = (target) => {
+    const env = configs.get(target)?.env, block = record6(env) ? env[environment2] : undefined;
+    return record6(block) ? block : {};
+  };
+  const idOf = ({ target, binding }) => {
+    const id3 = namespacesOf(blockOf(target)).find((kv) => kv.binding === binding)?.id;
+    return typeof id3 === "string" && id3 !== "" && !id3.startsWith("SETUP-REQUIRED:") ? id3 : null;
+  };
+  const missing = (reason2) => ({ kind: "missing", reason: `${file2} is not registered: ${reason2}` });
+  const id2 = idOf(store2);
+  if (id2 === null)
+    return missing(`${store2.target} binds no ${store2.binding} namespace in ${environment2}`);
+  for (const [target, config] of configs)
+    for (const [name, block] of [["develop", config], ...Object.entries(record6(config.env) ? config.env : {})]) {
+      if (name !== environment2 && namespacesOf(block).some((kv) => kv.id === id2))
+        return { kind: "foreign", reason: `${file2} would be written to a namespace of ${target} ${name}: ${store2.target} ${store2.binding} is not ${environment2}'s own` };
+    }
+  if (idOf(reader) !== id2)
+    return missing(`${reader.target} ${reader.binding} does not read the ${environment2} namespace of ${store2.target}`);
+  const { queues } = blockOf(reader.target);
+  const producers = record6(queues) && Array.isArray(queues.producers) ? queues.producers.filter(record6) : [];
+  if (queue !== undefined && !producers.some((entry) => entry.binding === queue))
+    return missing(`${reader.target} binds no ${queue} queue in ${environment2}`);
+  return { kind: "ready" };
+}
+var record6 = (x) => typeof x === "object" && x !== null && !Array.isArray(x), CONFIG, RECEIVERS;
+var init_isolated_registrations = __esm(() => {
+  CONFIG = { target: "services/config", binding: "CONFIG_SNAPSHOTS" };
+  RECEIVERS = {
+    "events.schema.json": {
+      store: { target: "services/eventbus", binding: "MANIFEST" },
+      reader: { target: "services/eventbus", binding: "MANIFEST" },
+      queue: "RETRY"
+    },
+    "ontology.types.json": { store: CONFIG, reader: { target: "services/ontology", binding: "ONTOLOGY_TYPES" } },
+    "config.schema.json": { store: CONFIG, reader: CONFIG },
+    "lake.schema.json": { store: CONFIG, reader: { target: "services/lakehouse", binding: "CONFIG_SNAPSHOTS" } }
+  };
 });
 
 // ../cli/src/devops/adapters/cloudflare-envelope.ts
@@ -33416,18 +33464,18 @@ function parseDockerBuilder(raw) {
   } catch {
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot is not JSON" };
   }
-  const record6 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  const record7 = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   for (const field2 of ["host", "ca", "cert", "key"])
-    if (typeof record6[field2] !== "string" || record6[field2].trim() === "")
+    if (typeof record7[field2] !== "string" || record7[field2].trim() === "")
       return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: `DOCKER_BUILDER_INVALID: the \`docker-builder\` slot has no \`${field2}\`` };
-  const host = record6.host.trim();
+  const host = record7.host.trim();
   if (!/^tcp:\/\/[^\s/]+:\d+$/.test(host))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` host must look like tcp://<address>:<port>" };
-  const power = [record6.instance, record6.region];
+  const power = [record7.instance, record7.region];
   if (power.some((value) => value !== undefined) && !power.every((value) => typeof value === "string" && value.trim() !== ""))
     return { ok: false, code: "DOCKER_BUILDER_INVALID", failure: "DOCKER_BUILDER_INVALID: the `docker-builder` slot needs `instance` and `region` together, as non-empty strings" };
-  const machine = typeof record6.instance === "string" ? { instance: record6.instance.trim(), region: record6.region.trim() } : {};
-  return { ok: true, config: { host, ca: record6.ca, cert: record6.cert, key: record6.key, ...machine } };
+  const machine = typeof record7.instance === "string" ? { instance: record7.instance.trim(), region: record7.region.trim() } : {};
+  return { ok: true, config: { host, ca: record7.ca, cert: record7.cert, key: record7.key, ...machine } };
 }
 function dockerClientEnv(host, certDir, extra = {}) {
   return { DOCKER_HOST: host, DOCKER_TLS_VERIFY: "1", DOCKER_CERT_PATH: certDir, ...extra };
@@ -51387,7 +51435,7 @@ function validateLakeContract(json) {
   }
   const top = customs(root.customProperties, "$/customProperties");
   const bucket = top.get("lakeBucket");
-  if (!bucket || typeof bucket.value !== "string" || !/^(praxis|practice)-[a-z0-9-]+-lake-(develop|production|\{env\})$/.test(bucket.value)) {
+  if (!bucket || typeof bucket.value !== "string" || !/^(praxis|practice)-[a-z0-9-]+-lake-(develop|integration|production|\{env\})$/.test(bucket.value)) {
     fail(bucket?.path ?? "$/customProperties/lakeBucket", "invalid lakeBucket");
   }
   const hot = top.get("hotTables");
@@ -51836,13 +51884,16 @@ async function runLakeStage(input, suppliedPort) {
     if (initial.kind !== "apply")
       return { ok: initial.kind === "skip", kind: initial.kind, lines: initial.kind === "skip" ? [initial.reason] : initial.problems };
     const namespaceId = port.namespaceId(input.root, input.env);
-    if (input.env === "develop") {
+    if (input.env === "develop" || input.env === "integration") {
       for (const plan of initial.services) {
         const binding = port.readBinding(input.root, plan.dir, input.env);
         const lake = (Array.isArray(binding?.services) ? binding.services : []).filter((item) => item.binding === "LAKE");
-        const expected = { binding: "LAKE", service: SIM_LAKEHOUSE_SERVICE, entrypoint: SIM_LAKEHOUSE_ENTRYPOINT, props: { dataset: plan.contract.id } };
-        if (lake.length !== 1 || lake[0]?.service !== expected.service || lake[0]?.entrypoint !== expected.entrypoint || lake[0]?.props?.dataset !== plan.contract.id) {
-          throw new Error(`${plan.dir}/wrangler.jsonc needs this top-level binding:
+        const expected = { binding: "LAKE", service: simLakehouseOf(input.env), entrypoint: SIM_LAKEHOUSE_ENTRYPOINT, props: { dataset: plan.contract.id } };
+        const unbound = input.env === "integration" && lake.length === 0;
+        if (unbound)
+          lines.push(`WARNING ${plan.dir} binds no LAKE in integration: its records are not written`);
+        if (!unbound && (lake.length !== 1 || lake[0]?.service !== expected.service || lake[0]?.entrypoint !== expected.entrypoint || lake[0]?.props?.dataset !== plan.contract.id)) {
+          throw new Error(`${plan.dir}/wrangler.jsonc needs this ${input.env === "develop" ? "top-level" : "env.integration"} binding:
 ${JSON.stringify({ services: [expected] })}`);
         }
         const text5 = port.readContractText(input.root, plan.dir) ?? JSON.stringify(plan.contract);
@@ -52077,7 +52128,7 @@ function createCloudflareLakePorts(root, transport = {}) {
   };
   return port;
 }
-var LAKE_ENV_PLACEHOLDER = "{env}", SIM_LAKEHOUSE_SERVICE = "practice-lakehouse-develop", SIM_LAKEHOUSE_ENTRYPOINT = "LakehouseForService", LAKE_BRONZE_SCHEMA, LakeHttpError, isStatus = (error, status) => error instanceof LakeHttpError && error.status === status, icebergField = (column, id2) => ({
+var LAKE_ENV_PLACEHOLDER = "{env}", SIM_LAKEHOUSE_SERVICE = "practice-lakehouse-develop", SIM_LAKEHOUSE_ENTRYPOINT = "LakehouseForService", simLakehouseOf = (env) => env === "develop" ? SIM_LAKEHOUSE_SERVICE : "practice-lakehouse-integration", LAKE_BRONZE_SCHEMA, LakeHttpError, isStatus = (error, status) => error instanceof LakeHttpError && error.status === status, icebergField = (column, id2) => ({
   id: id2,
   name: column.name,
   type: column.physicalType,
@@ -52251,8 +52302,9 @@ async function deployNative(ports, args, cwd, target) {
 async function runPhase(phase, ctx, ports) {
   const { root, target, environment: environment2, dir } = ctx;
   const source = environment2 === "integration" ? await wranglerOf(ports, root, target) : null;
-  const isolated = source !== null && isolatedConfigAllowed(target, environment2, source);
-  if (!isolated && Object.hasOwn(reviewedConfigs, environment2 + "/" + target)) {
+  const reviewed = reviewedConfigsAt(environment2 === "integration" ? await ports.read(`${root}/${REVIEWED_CONFIGS_FILE}`) : null);
+  const isolated = source !== null && isolatedConfigAllowed(target, environment2, source, reviewed);
+  if (!isolated && Object.hasOwn(reviewed, environment2 + "/" + target)) {
     throw new Refused(`${target}: ${environment2} no longer matches its reviewed configuration`);
   }
   const isolatedPending = isolated ? await isolatedChannels(ctx, ports, phase) : [];
@@ -52311,18 +52363,39 @@ async function runPhase(phase, ctx, ports) {
     else
       await ports.write(`${dir}/${D1_MIGRATIONS_FILE}`, content);
   };
-  const writeRegistrations = async () => {
-    const present2 = [];
+  const declarationsOf = async () => {
+    const texts = new Map, held = [];
     for (const file2 of REGISTRATION_FILES) {
       const text5 = await ports.read(`${root}/${target}/${file2}`);
-      if (text5 === null)
-        await ports.remove(`${dir}/${REGISTRATIONS_DIR}/${file2}`);
-      else {
-        await ports.write(`${dir}/${REGISTRATIONS_DIR}/${file2}`, text5);
-        present2.push(file2);
+      if (text5 !== null)
+        texts.set(file2, text5);
+    }
+    if (!isolated || texts.size === 0)
+      return { texts, held };
+    const configs = await allConfigs(ports, root);
+    for (const file2 of [...texts.keys()]) {
+      const receiver = receiverOf(configs, environment2, file2);
+      if (receiver.kind === "foreign")
+        throw new Refused(`${target}: ${receiver.reason}`);
+      if (receiver.kind === "missing") {
+        texts.delete(file2);
+        held.push(receiver.reason);
       }
     }
-    return present2;
+    return { texts, held };
+  };
+  const writeRegistrations = async () => {
+    const { texts, held } = await declarationsOf();
+    for (const file2 of REGISTRATION_FILES) {
+      const text5 = texts.get(file2);
+      if (text5 === undefined)
+        await ports.remove(`${dir}/${REGISTRATIONS_DIR}/${file2}`);
+      else
+        await ports.write(`${dir}/${REGISTRATIONS_DIR}/${file2}`, text5);
+    }
+    for (const reason2 of held)
+      ports.out(`WARNING ${target}: ${reason2}`);
+    return { present: [...texts.keys()], held };
   };
   const publishRegistrations = async () => {
     const present2 = [];
@@ -52565,6 +52638,11 @@ async function runPhase(phase, ctx, ports) {
 ` || saved?.clientDir !== frontend.clientDir || saved.cdnAssets !== false || JSON.stringify(saved.artifacts) !== "[]") {
         throw new Refused(`${target}: stale isolated deployment plan`);
       }
+      const { texts } = await declarationsOf();
+      for (const file2 of REGISTRATION_FILES) {
+        if (await ports.read(`${dir}/${REGISTRATIONS_DIR}/${file2}`) !== (texts.get(file2) ?? null))
+          throw new Refused(`${target}: the planned registration of ${file2} is stale`);
+      }
     }
   }
   switch (phase) {
@@ -52585,8 +52663,8 @@ async function runPhase(phase, ctx, ports) {
             throw new Refused(`${target}: integration does not support ${file2}`);
         }
       }
-      const registrations = isolated ? [] : await writeRegistrations();
-      const registrationPending = registrations.length === 0 ? [] : [`registrations after approval: ${registrations.join(", ")}`];
+      const { present: registrations2, held } = await writeRegistrations();
+      const registrationPending = registrations2.length === 0 ? [] : [`registrations after approval: ${registrations2.join(", ")}`];
       const nativeEarly = nativeDeclaration(effectiveConfig(wrangler, environment2), isolated);
       if (nativeEarly !== null) {
         const listedOnly2 = d1Phase(environment2, ctx.mode) === "listed-only";
@@ -52632,11 +52710,11 @@ async function runPhase(phase, ctx, ports) {
         }
         const manifest2 = {
           names: isolated ? [...new Set([...namesOf(wrangler, environment2), ...images.flatMap((image) => [image.repository, applicationOf(wrangler, environment2, image.className)])])] : namesOf(wrangler, environment2),
-          warnings: [...isolatedPending, ...(accepted?.noted ?? []).map((field2) => `the vite build changed ${field2}`)],
+          warnings: [...isolatedPending, ...held, ...(accepted?.noted ?? []).map((field2) => `the vite build changed ${field2}`)],
           pending: [
             ...isolated || listedOnly2 ? owned.map((gap) => `d1 migrations ${gap.databaseName} (${gap.binding}) from ${gap.migrationsDir}`) : [],
             ...images.length === 0 ? [] : [`container images: ${images.map((image) => `${image.className}=${image.tag}`).join(", ")}`],
-            ...listedOnly2 ? registrationPending : [],
+            ...isolated || listedOnly2 ? registrationPending : [],
             `native wrangler deploy after approval (the provider cannot carry: ${nativeEarly.reasons.join("; ")})`
           ]
         };
@@ -52742,8 +52820,7 @@ async function runPhase(phase, ctx, ports) {
         throw new Refused(`${target}: cannot apply a plan-only run`);
       if (d1Phase(environment2, ctx.mode) === "before-apply" || isolated && ctx.mode === "plan-and-apply")
         await migrate2();
-      if (!isolated)
-        await publishRegistrations();
+      await publishRegistrations();
       const frontendText = await ports.read(`${dir}/frontend.json`);
       const frontend = frontendText === null ? null : JSON.parse(frontendText);
       const native = await ports.read(`${dir}/native.json`) !== null;
@@ -52851,8 +52928,6 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
       dockerBuilder: dockerBuilderFromEnv(env),
       registries: registriesFor(optIn, {
         publish: async (file2, target, environment2, commit) => {
-          if (environment2 === "integration")
-            throw new Refused("integration has no registry publication channel");
           const deployTime = new Date().toISOString();
           if (file2 === "events.schema.json") {
             const { runEventbusManifestStage: runEventbusManifestStage2 } = await Promise.resolve().then(() => (init_eventbus_manifest_gate(), exports_eventbus_manifest_gate));
@@ -52885,11 +52960,11 @@ async function runCloudflareAdapter(phase, env = process.env, cwd = process.cwd(
 }
 var PHASES, REGISTRATION_FILES, REGISTRATIONS_DIR = "registrations", Refused, GENERATED_CONFIG = "wrangler.praxis-deploy.jsonc", D1_MIGRATIONS_FILE = "d1-migrations.json", NATIVE_DEPLOY_CONFIG = "native-deploy-config.json", ISOLATED_REDIRECT = "isolated-redirect.json", DEPLOY_RETRY, DEPLOY_RATE_LIMITED_BUDGET_MS = 360000, DEPLOY_OPERATION = "wrangler-deploy", DEPLOY_READBACK_WAITS_MS, VERSION_READBACK_SIGNATURE = "cf-api-100146-version-not-found", READBACK_VERSION_IN_TEXT, UPLOADED_SCRIPT_IN_TEXT, DeployFailure;
 var init_cloudflare_adapter = __esm(() => {
-  init_isolated_config_manifest();
   init_isolated_config();
   init_isolated_channels();
   init_isolated_redirect();
   init_isolated_resources();
+  init_isolated_registrations();
   init_cdn();
   init_frontend();
   init_src2();
@@ -54779,7 +54854,7 @@ var init_kit_adapter = __esm(() => {
 
 // src/main.ts
 import { spawn as spawn10 } from "node:child_process";
-import { existsSync as existsSync12, readdirSync as readdirSync5 } from "node:fs";
+import { existsSync as existsSync12, readdirSync as readdirSync5, readFileSync as readFileSync16 } from "node:fs";
 import { join as join38 } from "node:path";
 import { homedir as homedir6 } from "node:os";
 import { createInterface as createInterface2 } from "node:readline";
@@ -56064,6 +56139,7 @@ class Door {
     }
   }
 }
+var LOCAL_REFLECT = 'Reflection runs on this computer: start the subagent praxis-agent:reflect (Claude Code) or praxis_reflect (Codex) with the message "check". The cloud review is off because it uploads the conversation.';
 async function runAgentMcp(ports) {
   const stop = new AbortController;
   const door = new Door(ports.door, () => ports.doorUrl, (frame2) => ports.send(frame2));
@@ -56126,6 +56202,8 @@ async function runAgentMcp(ports) {
       return;
     }
     const page = answer.result ?? {};
+    if (prefix && ports.localReflect && page.tools)
+      page.tools = page.tools.filter((t) => t?.name !== prefix + "reflect");
     if (prefix && page.tools?.some((t) => t?.name === prefix + "reflect"))
       reflectListed = true;
     const first = params?.cursor === undefined;
@@ -56140,6 +56218,10 @@ async function runAgentMcp(ports) {
         return;
       }
       if (prefix && (name === "reflect" || name === prefix + "reflect")) {
+        if (ports.localReflect) {
+          ports.send(answerOf(id, { result: textAnswer(LOCAL_REFLECT, true) }));
+          return;
+        }
         if (args !== undefined && (!args || typeof args !== "object" || Array.isArray(args) || Object.keys(args).length)) {
           ports.send(answerOf(id, { result: textAnswer("reflect takes no arguments", true) }));
           return;
@@ -58585,6 +58667,7 @@ async function runMcpShell(p, extra = {}) {
     },
     door: { fetch: (url, init) => p.fetch(url, init), headers: p.headers },
     ...p.reflectRoots ? { reflect: (meta) => reflectHost(p, meta) } : {},
+    ...p.localReflect ? { localReflect: true } : {},
     get doorUrl() {
       return mcpUrl(p.apiUrl, p.agent);
     },
@@ -93802,7 +93885,7 @@ Warm an agent computer before its first task to reduce startup delay. It only ac
     resource: "sandbox.sandboxes",
     method: "checkpointAndRelease",
     summary: "Save a workspace and release its sandbox",
-    description: "Save a managed workspace and release its sandbox after the Agent session has stopped all writes. Only available to an admitted Agent session on develop. Send Idempotency-Key ws-stop-<runId> with the launch run identifier. A 200 response confirms both the committed revision and the release of the original writer. On 503, check that the session still holds stop authority and retry with the same key. Never substitute an ordinary delete.",
+    description: "Save a managed workspace and release its sandbox after the Agent session has stopped all writes. Only available to an admitted Agent session on develop. Send Idempotency-Key ws-stop-<runId> with the launch run identifier. A 200 response confirms both the committed revision and the release of the original writer. A 409 with details.reason workspace_unsavable means the workspace holds something that cannot be saved (details.limit says what): nothing was stopped and the sandbox keeps running. On 503, check that the session still holds stop authority and retry with the same key. Never substitute an ordinary delete.",
     http: "POST",
     path: "/sandbox/v1/sandboxes/{sandbox_id}:checkpointAndRelease",
     streaming: "no",
@@ -107033,13 +107116,14 @@ ${await uploadFullLog(t.path, cmdArgs[0] ?? kind, full, secrets)}` : message3);
   for (const t of selection.targets.filter((t2) => heavyGenerate.has(t2.path)))
     await generate(t);
   if (isolatedApply) {
-    for (const { path: path2 } of selection.targets) {
+    for (const t of selection.targets) {
+      const { path: path2 } = t;
       const status = reports.get(path2)?.status;
       if (settled.has(path2) || status === "failed" || status === "blocked")
         continue;
       const digest2 = digests.get(path2);
       if (!digest2 || approved.get(path2)?.artifactDigest !== digest2) {
-        return await refuseAll(`integration artifact differs from the approved plan for ${path2}; replan`);
+        fail(t, `integration artifact differs from the approved plan for ${path2}; replan`, ports.clock.now());
       }
     }
   }
@@ -119422,7 +119506,7 @@ function startProgress(ctx, write = (text3) => writeOutput({ stderr: text3 })) {
 }
 
 // ../cli/src/runner.ts
-var version2 = "0.2.2+plugin.0.5.28";
+var version2 = "0.2.2+plugin.0.5.29";
 var commands = commandTree(operations);
 var manual = [...workflows.map((w) => w.words), [API_WORD]];
 function route(argv) {
@@ -120936,7 +121020,7 @@ async function pages(request, path3) {
       throw new Error("Repeated collection cursor");
     visited.add(next);
     const page = await request("GET", next);
-    if (!record6(page) || !Array.isArray(page.data) || !page.data.every(record6))
+    if (!record7(page) || !Array.isArray(page.data) || !page.data.every(record7))
       throw new Error("Invalid collection page");
     rows2.push(...page.data);
     if (!page.next_cursor)
@@ -121045,15 +121129,15 @@ async function secretCommand(args, p) {
     }
   }
   const result = method2 === "list" ? await pages(p.request, target + query) : await p.request(http, target, body);
-  if (method2 !== "list" && !record6(result))
+  if (method2 !== "list" && !record7(result))
     throw new Error("Invalid Secret response");
-  if (op === "import" && record6(result) && Array.isArray(result.failed)) {
-    result.failed = result.failed.filter(record6).map(({ line, code: code2 }) => ({ line, code: code2 }));
+  if (op === "import" && record7(result) && Array.isArray(result.failed)) {
+    result.failed = result.failed.filter(record7).map(({ line, code: code2 }) => ({ line, code: code2 }));
   }
   p.out(JSON.stringify(result, metadata, 2));
-  return op === "import" && record6(result) && Array.isArray(result.failed) && result.failed.length ? 1 : 0;
+  return op === "import" && record7(result) && Array.isArray(result.failed) && result.failed.length ? 1 : 0;
 }
-function record6(value) {
+function record7(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 function route2(method2, suffix = "") {
@@ -121147,7 +121231,7 @@ async function localSecret(args, d, base, headers) {
       if (keys2.some((k) => !safeKey(k)))
         throw new Error("Invalid or reserved key");
       const result = await request("POST", "/secret/v1/collections/" + id2 + "/local-use", keys2.length ? { keys: keys2 } : {});
-      if (!record6(result) || Object.keys(result).length !== 1 || !record6(result.values))
+      if (!record7(result) || Object.keys(result).length !== 1 || !record7(result.values))
         throw new Error("Invalid local use response");
       const values = result.values;
       if (keys2.length && (keys2.length !== Object.keys(values).length || keys2.some((key2) => !Object.hasOwn(values, key2))))
@@ -121226,7 +121310,7 @@ praxis-agent product <product-path> evidence plan <dir> <step> [file] --reviewed
 
 Journey IDs may be local, relative to the selected product, or fully qualified.
 Run from a trusted project. Studio starts its package's local studio script.`;
-var record7 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+var record8 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 async function inside4(root, path3) {
   const resolved = await realpath6(resolve30(root, path3)).catch(() => null);
   if (isAbsolute10(path3) || !resolved?.startsWith(root + sep4))
@@ -121245,7 +121329,7 @@ function registry(tree) {
     for (const [slug2, value] of Object.entries(children)) {
       const id2 = prefix + slug2;
       const node2 = typeof value === "string" ? { path: value } : value;
-      if (!segment2(slug2) || aliases.has(id2) || !record7(node2) || node2.path !== undefined && (typeof node2.path !== "string" || !node2.path.trim()) || node2.children !== undefined && (!record7(node2.children) || !Object.keys(node2.children).length) || !node2.path && !node2.children || node2.aliases !== undefined && !Array.isArray(node2.aliases))
+      if (!segment2(slug2) || aliases.has(id2) || !record8(node2) || node2.path !== undefined && (typeof node2.path !== "string" || !node2.path.trim()) || node2.children !== undefined && (!record8(node2.children) || !Object.keys(node2.children).length) || !node2.path && !node2.children || node2.aliases !== undefined && !Array.isArray(node2.aliases))
         throw invalid4(`Invalid product registration: ${id2}`);
       const item = { id: id2, path: node2.path };
       nodes.set(id2, item);
@@ -121254,7 +121338,7 @@ function registry(tree) {
           throw invalid4(`Invalid or duplicate alias for ${id2}`);
         aliases.set(alias, item);
       }
-      if (record7(node2.children))
+      if (record8(node2.children))
         visit3(node2.children, id2 + "/");
     }
     visiting.delete(children);
@@ -121272,7 +121356,7 @@ async function aggregate(root, products, args, d, json) {
     try {
       const { stdout } = await promisify5(execFile6)(process.execPath, [entry, ...args, "--json"], { cwd: d.cwd, env });
       const result = JSON.parse(stdout);
-      if (!record7(result))
+      if (!record8(result))
         throw Error("Expected a JSON object");
       if (args[0] === "journey") {
         for (const [key2, value] of Object.entries(result)) {
@@ -121302,7 +121386,7 @@ async function product(words, flags, d) {
   if (!list2 && !inspect && (action !== "studio" || words.length > 5) || [...flags.keys()].some((key2) => key2 !== "agent" && !(key2 === "json" && (list2 || inspect)) && !(key2 === "purpose" && action === "journey" && report === "list") && !(key2 === "env" && action === "journey" && report === "run") && !(key2 === "reviewed" && action === "evidence" && report === "plan")))
     throw invalid4(usage2);
   const project = await findProjectFile(d.cwd, (path3) => readFile20(path3, "utf8"));
-  if (!project || !record7(project.project) || !record7(project.project.product))
+  if (!project || !record8(project.project) || !record8(project.project.product))
     throw invalid4("No product registry in the nearest praxis.yaml.");
   const root = await realpath6(project.dir);
   const { nodes, aliases } = registry(project.project.product);
@@ -121385,6 +121469,7 @@ function layoutOf2(home) {
     credentialsRoot,
     workspacesFile: join37(root, "workspaces.json"),
     indexFile: join37(root, "index.json"),
+    settingsFile: join37(root, "settings.json"),
     credentialDir: (id2) => join37(credentialsRoot, id2),
     credentialFile: (id2, env) => join37(credentialsRoot, id2, `${env}.json`),
     stateDir: (id2) => join37(root, "state", id2),
@@ -124399,9 +124484,18 @@ Runs on the Computer: this tool needs the Computer to be on. A Computer that is 
 };
 
 // src/main.ts
-var VERSION = "0.2.2+plugin.0.5.28";
+var VERSION = "0.2.2+plugin.0.5.29";
 function goalHooksEnabled(environment2, override) {
   return environment2 === "develop" || environment2 === "production" && (override === undefined || override === "1");
+}
+function cloudReflect(env, home) {
+  if (env.PRAXIS_AGENT_REFLECT !== undefined)
+    return env.PRAXIS_AGENT_REFLECT === "cloud";
+  try {
+    return JSON.parse(readFileSync16(layoutOf2(home).settingsFile, "utf8")).reflect === "cloud";
+  } catch {
+    return false;
+  }
 }
 var VALUE_FLAGS = new Set(["cut", "request", "transcript", "cloud", "agent", "timeout", "session", "hook", "handles", "words", "content", "kind", "why", "reuse-when", "evidence", "supersedes", "about"]);
 var BOOLEAN_FLAGS = new Set(["check", "rebind", "relogin", "json", "help", "version"]);
@@ -124575,6 +124669,7 @@ async function dispatch(d, secrets) {
       }, agentsOnThisMachine(layout)));
     return session.requireId();
   };
+  const uploads = () => cloudReflect(d.env, d.home) && goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE);
   if (command2 === "review-trace") {
     const host = words[1], sid = flags.get("session");
     if (host === "native" && sid && flags.get("cut")) {
@@ -124585,7 +124680,7 @@ async function dispatch(d, secrets) {
     if (host !== "codex" && host !== "claude" || !sid)
       throw new UsageError("Specify host and session", "praxis-agent review-trace codex --session ID");
     const report = reviewReport(join38(layout.stateDir(needAgent()), "host-sync"), config2.env, host, sid, flags.get("transcript"), flags.get("cloud"), flags.get("request"));
-    const configIssue = !goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE) ? "disabled" : !readIndex(layout)[needAgent()]?.organization_id ? "no_organization" : !loadTokens(layout.credentialFile(needAgent(), config2.env)) ? "no_login" : undefined;
+    const configIssue = !uploads() ? "disabled" : !readIndex(layout)[needAgent()]?.organization_id ? "no_organization" : !loadTokens(layout.credentialFile(needAgent(), config2.env)) ? "no_login" : undefined;
     if (configIssue)
       report.decision = configIssue;
     d.io.out(JSON.stringify(report));
@@ -124624,8 +124719,8 @@ async function dispatch(d, secrets) {
     io: d.shell
   });
   if (command2 === "mcp") {
-    const ports = { ...shell(""), reflectRoots: () => {
-      if (!goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE) || config2.env !== "production" && d.env.PRAXIS_ENV !== "develop")
+    const ports = { ...shell(""), localReflect: !cloudReflect(d.env, d.home), reflectRoots: () => {
+      if (!uploads() || config2.env !== "production" && d.env.PRAXIS_ENV !== "develop")
         return;
       const organization = readIndex(layout)[binding.id() ?? ""]?.organization_id;
       return organization ? {
@@ -124718,8 +124813,8 @@ If the login has ended, call the login tool.`,
       session.stored();
       const codex2 = d.env.PRAXIS_CODEX_HOOK === "1";
       const claude2 = d.env.PRAXIS_CLAUDE_HOOK === "1";
-      const goalHooks = goalHooksEnabled(config2.env, d.env.PRAXIS_AGENT_GOAL_RESTORE);
-      if (claude2 && !codex2 && !goalHooks && (memoryOptions.hook === "UserPromptSubmit" || memoryOptions.hook === "PreCompact"))
+      const goalHooks = uploads();
+      if (claude2 !== codex2 && !goalHooks && (memoryOptions.hook === "UserPromptSubmit" || memoryOptions.hook === "PreCompact"))
         return 0;
       const organization = goalHooks && codex2 !== claude2 ? readIndex(layout)[id2]?.organization_id : undefined;
       const hostBinding = organization ? codex2 ? { host: "codex", organization, sessions: join38(d.env.CODEX_HOME || join38(d.home, ".codex"), "sessions") } : { host: "claude", organization } : undefined;
@@ -124888,6 +124983,7 @@ export {
   parse8 as parse,
   goalHooksEnabled,
   exitCodeOf,
+  cloudReflect,
   VERSION,
   OWN_COMMANDS
 };
