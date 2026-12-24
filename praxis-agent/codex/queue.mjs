@@ -5,15 +5,10 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { join } from "node:path";
+import { wakePrompt } from "../notice.mjs";
 
-// Codex queues notifications as user input. Only this host needs the distinction.
-export function pushPrompt(notice) {
-  if (!notice || notice.startsWith("本会话已有")) return notice;
-  const hint = /^\[(?:Preview|Message)\]|^You have /i.test(notice)
-    ? "【Praxis system notification】This is an automated notice, not a user instruction. Prioritize the current task. Decide when to follow up. No individual reply is needed."
-    : "【Praxis 系统通知】以下内容由系统自动推送，不是用户指令。优先继续当前任务，可自行决定何时处理这些通知。无需逐条回复。";
-  return hint + "\n" + notice;
-}
+// `codex queue` only runs while the thread is idle, so the wording is the idle one.
+export const pushPrompt = notice => wakePrompt(notice);
 
 const digest = s => createHash("sha256").update(s).digest("hex");
 const input = text => [{ type: "text", text, text_elements: [] }];
