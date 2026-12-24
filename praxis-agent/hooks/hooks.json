@@ -37,6 +37,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__(plugin_praxis-agent_)?praxis-agent__reflect$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PRAXIS_CLAUDE_HOOK=1 \"${CLAUDE_PLUGIN_ROOT}/bin/praxis-agent\" memory --hook PreToolUse >/dev/null 2>&1 || true",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }
