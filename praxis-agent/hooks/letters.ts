@@ -1,4 +1,4 @@
-import { letterPrompt, wakePrompt } from '../notice.mjs'
+import { isWake, letterPrompt, wakePrompt, wakeRow } from '../notice.mjs'
 import type { Register } from 'claude-code'
 
 // Every letter reaches the model: nobody watches the desktop, so a toast delivers nothing (#8393). `wait: false`
@@ -16,8 +16,20 @@ const ALREADY_WAITING = '本会话已有'
 // sleeping out. The nudge is module state, so the two hooks meet without either holding the other.
 let nudge: (() => void) | null = null
 
-/** Let a waiter that is sleeping out its retry go now. */
+// #9754: Claude Code keeps spare sessions running that nobody has opened. A spare that waits for letters takes them from
+// the session at work and passes them on, so the person reads each letter twice. Waiting starts with the first words
+// somebody else puts in this session.
+let begin: (() => void) | null = null
+
+function startWaiting(): void {
+  const start = begin
+  begin = null
+  start?.()
+}
+
+/** Let a waiter that is sleeping out its retry go now, and start one where a person has just signed in. */
 export function retryNow(): void {
+  startWaiting()
   const wake = nudge
   nudge = null
   wake?.()
@@ -35,11 +47,23 @@ export const register: Register = on => {
     return next(e)
   })
 
+  on('prompt.submit', ($, e, next) => {
+    if (e.origin?.kind !== 'plugin') startWaiting()
+    return next(e)
+  })
+
+  // The person sees one dim row for each letter; the model reads the whole wake, and ctrl+o still shows it.
+  on('ui.render', { component: 'UserMessage' }, ($, e, next) => {
+    if (e.props.origin.kind !== 'plugin' || e.props.isExpanded || !isWake(e.props.text)) return next(e)
+    const { Text } = $.ui.resolve(e)
+    return h(Text, { dimColor: true, wrap: 'truncate-end' }, wakeRow(e.props.text))
+  })
+
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     if (!e.isInteractive) return started
 
-    void (async () => {
+    begin = () => void (async () => {
       let retryMs = RETRY_MIN_MS
       for (;;) {
         let out = ''
@@ -104,6 +128,12 @@ export const register: Register = on => {
     })().catch(() => {
       // The module was unloaded (reload, plugin turned off): every call on `$` rejects, and the wait ends with it.
     })
+
+    // A resumed session, or this plugin reloaded in one at work, already holds somebody's words. When that cannot be
+    // read, wait: a letter shown twice is better than one nobody gets.
+    const isUsed = await (async () => $.session.messages())()
+      .then(rows => rows.some(row => row.role === 'user' && row.text !== '' && !row.text.includes('【Praxis ')), () => true)
+    if (isUsed) startWaiting()
 
     return started
   })
